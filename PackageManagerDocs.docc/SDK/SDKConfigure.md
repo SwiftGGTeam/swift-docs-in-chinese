@@ -5,7 +5,7 @@
     @Available("Swift", introduced: "6.1")
 }
 
-Manages configuration options for installed Swift SDKs.
+管理已安装 Swift SDK 的配置选项。
 
 ```
 sdk configure [--package-path=<package-path>]
@@ -27,102 +27,101 @@ sdk configure [--package-path=<package-path>]
 
 - term **--package-path=\<package-path\>**:
 
-*Specify the package path to operate on (default current directory). This changes the working directory before any other operation.*
+*指定要操作的包路径（默认为当前目录）。这会在执行任何其他操作之前更改工作目录。*
 
 
 - term **--cache-path=\<cache-path\>**:
 
-*Specify the shared cache directory path.*
+*指定共享缓存目录的路径。*
 
 
 - term **--config-path=\<config-path\>**:
 
-*Specify the shared configuration directory path.*
+*指定共享配置目录的路径。*
 
 
 - term **--security-path=\<security-path\>**:
 
-*Specify the shared security directory path.*
+*指定共享安全目录的路径。*
 
 
 - term **--scratch-path=\<scratch-path\>**:
 
-*Specify a custom scratch directory path. (default .build)*
+*指定自定义的暂存目录路径。（默认为 .build）*
 
 
 - term **--swift-sdks-path=\<swift-sdks-path\>**:
 
-*Path to the directory containing installed Swift SDKs.*
+*包含已安装 Swift SDK 的目录路径。*
 
 
 - term **--toolset=\<toolset\>**:
 
-*Specify a toolset JSON file to use when building for the target platform. Use the option multiple times to specify more than one toolset. Toolsets will be merged in the order they're specified into a single final toolset for the current build.*
+*指定为目标平台构建时使用的工具集 JSON 文件。多次使用该选项可以指定多个工具集。这些工具集会按照指定的顺序合并为当前构建所用的单个最终工具集。*
 
 
 - term **--pkg-config-path=\<pkg-config-path\>**:
 
-*Specify alternative path to search for pkg-config `.pc` files. Use the option multiple times to
-specify more than one path.*
+*指定搜索 pkg-config `.pc` 文件的备用路径。多次使用该选项可以指定多个路径。*
 
 
 - term **--sdk-root-path=\<sdk-root-path\>**:
 
-*A path to a directory containing the SDK root.*
+*包含 SDK 根目录的目录路径。*
 
 
 - term **--swift-resources-path=\<swift-resources-path\>**:
 
-*A path to a directory containing Swift resources for dynamic linking.*
+*包含用于动态链接的 Swift 资源的目录路径。*
 
 
 - term **--swift-static-resources-path=\<swift-static-resources-path\>**:
 
-*A path to a directory containing Swift resources for static linking.*
+*包含用于静态链接的 Swift 资源的目录路径。*
 
 
 - term **--include-search-path=\<include-search-path\>**:
 
-*A path to a directory containing headers. Multiple paths can be specified by providing this option multiple times to the command.*
+*包含头文件的目录路径。可以通过多次向命令提供该选项来指定多个路径。*
 
 
 - term **--library-search-path=\<library-search-path\>**:
 
-*"A path to a directory containing libraries. Multiple paths can be specified by providing this option multiple times to the command.*
+*包含库的目录路径。可以通过多次向命令提供该选项来指定多个路径。*
 
 
 - term **--toolset-path=\<toolset-path\>**:
 
-*"A path to a toolset file. Multiple paths can be specified by providing this option multiple times to the command.*
+*工具集文件的路径。可以通过多次向命令提供该选项来指定多个路径。*
 
 
 - term **--reset**:
 
-*Resets configuration properties currently applied to a given Swift SDK and target triple. If no specific property is specified, all of them are reset for the Swift SDK.*
+*重置当前应用于指定 Swift SDK 和目标三元组的配置属性。如果没有指定具体属性，则重置该 Swift SDK 的所有属性。*
 
 
 - term **--show-configuration**:
 
-*Prints all configuration properties currently applied to a given Swift SDK and target triple.*
+*打印当前应用于指定 Swift SDK 和目标三元组的所有配置属性。*
 
 
 - term **sdk-id**:
 
-*An identifier of an already installed Swift SDK. Use the `list` subcommand to see all available identifiers.*
+*已安装 Swift SDK 的标识符。使用 `list` 子命令查看所有可用的标识符。*
 
 
 - term **target-triple**:
 
-*The target triple of the Swift SDK to configure.*
+*要配置的 Swift SDK 的目标三元组。*
 
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*
 
 

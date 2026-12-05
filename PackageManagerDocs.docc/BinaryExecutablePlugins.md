@@ -1,20 +1,16 @@
-# Distributing executables to package plugins
+# 向包插件分发可执行文件
 
-Package prebuilt command-line tools in an artifact bundle so a package plugin can run them.
+将预构建的命令行工具打包到 artifact bundle 中，以便包插件运行它们。
 
-## Overview
+## 概述
 
-An artifact bundle can hold executables as well as libraries.
-A build tool plugin can run a bundled executable without building it from source.
-This works well for tools that need a different binary on each platform.
+artifact bundle 既可以包含库，也可以包含可执行文件。构建工具插件可以直接运行 bundle 中的可执行文件，而无需从源代码构建它。这非常适合那些在每个平台上需要不同二进制文件的工具。
 
-A bundle uses the `executable` artifact type for this.
-For the full manifest schema, read <doc:ArtifactBundleReference>.
+bundle 为此使用 `executable` 产物类型。完整的清单模式请阅读 <doc:ArtifactBundleReference>。
 
-### Structure the bundle
+### 组织 bundle 的结构
 
-Put one executable for each platform in a directory in the bundle:
-
+将每个平台对应的可执行文件放到 bundle 中的一个目录里：
 ```
 MyTool.artifactbundle/
 ├── info.json
@@ -24,9 +20,7 @@ MyTool.artifactbundle/
     ├── mytool-linux-x86_64
     └── mytool-linux-arm64
 ```
-
-Describe each executable in `info.json`:
-
+在 `info.json` 中描述每个可执行文件：
 ```json
 {
     "schemaVersion": "1.0",
@@ -56,16 +50,11 @@ Describe each executable in `info.json`:
     }
 }
 ```
+可执行文件变体不使用 `staticLibraryMetadata`。每个可执行文件变体都需要 `supportedTriples`。如果可执行文件变体省略了该字段，Swift 包管理器会报告错误。
 
-An executable variant doesn't use `staticLibraryMetadata`.
-Every executable variant needs `supportedTriples`.
-Swift Package Manager reports an error for an executable variant that omits it.
+### 声明二进制 target 和插件
 
-### Declare the binary target and plugin
-
-Declare the bundle as a binary target.
-Then list the binary target as a dependency of the plugin:
-
+将该 bundle 声明为二进制 target。然后将该二进制 target 列为插件的依赖：
 ```swift
 // Package.swift
 let package = Package(
@@ -87,15 +76,11 @@ let package = Package(
     ]
 )
 ```
+要计算校验和，请对归档文件运行 `swift package compute-checksum`。
 
-To compute the checksum, run `swift package compute-checksum` on the archive.
+### 在插件中运行工具
 
-### Run the tool from the plugin
-
-Ask the plugin context for the tool by name.
-The context returns the URL of the executable that matches the build host.
-Pass that URL to a build command:
-
+通过名称向插件上下文请求该工具。上下文会返回与构建主机匹配的可执行文件的 URL。将该 URL 传给构建命令：
 ```swift
 // Plugins/MyBuildToolPlugin/plugin.swift
 import Foundation
@@ -121,9 +106,7 @@ struct MyBuildToolPlugin: BuildToolPlugin {
     }
 }
 ```
-
-The URL-based `tool.url` and `directoryURL` properties require a `// swift-tools-version` of 6.0 or later.
-Earlier tools versions use the `path` properties, which are deprecated.
+基于 URL 的 `tool.url` 和 `directoryURL` 属性要求 `// swift-tools-version` 为 6.0 或更高版本。更早的工具版本使用 `path` 属性，这些属性已被弃用。
 
 ## See Also
 

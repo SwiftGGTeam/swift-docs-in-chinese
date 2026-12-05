@@ -1,14 +1,14 @@
-# Swift package example that uses system library dependency with pkg-config
+# 使用 pkg-config 依赖系统库的 Swift 包示例
 
-Create an Command-line executable package that uses libgit2 as a system library dependency.
+创建一个将 libgit2 用作系统库依赖的命令行可执行包。
 
-## Overview
+## 概述
 
-The following example walks through creating a binary executable that depends on [libgit2](https://github.com/libgit2/libgit2).
+下面的示例将逐步演示如何创建一个依赖 [libgit2](https://github.com/libgit2/libgit2) 的二进制可执行文件。
 
-### Set up the package
+### 设置包
 
-Create a directory called `example`, and initialize it as a package that builds an executable:
+创建一个名为 `example` 的目录，并将其初始化为一个构建可执行文件的包：
 
 ```bash
 $ mkdir example
@@ -16,7 +16,7 @@ $ cd example
 example$ swift package init --type executable
 ```
 
-Edit the `Sources/example/main.swift` so it consists of this code:
+编辑 `Sources/example/main.swift`，使其包含以下代码：
 
 ```swift
 import Clibgit
@@ -25,9 +25,9 @@ let options = git_repository_init_options()
 print(options)
 ```
 
-### Add a system library target
+### 添加系统库 target
 
-Add a `systemLibrary` target to `Package.swift` that uses the `pkgConfig` parameter to look up the location of the library. 
+在 `Package.swift` 中添加一个 `systemLibrary` target，它使用 `pkgConfig` 参数来查找库的位置。
 
 ```swift
 // swift-tools-version:6.1
@@ -49,22 +49,19 @@ let package = Package(
 
 ```
 
-The above example specifies two `providers` that Swift Package Manager can use to install the dependency, if needed.
+上面的示例指定了两个 `providers`，Swift 包管理器可以在需要时使用它们来安装该依赖。
 
-> Note: For Windows-only packages `pkgConfig` should be omitted as `pkg-config` is not expected to be available. 
-> If you can't or don't want to use the `pkgConfig` parameter, pass the path of a directory containing the
-> library using the `-L` flag in the command line when building your package instead.
+> Note: 对于仅支持 Windows 的包，应省略 `pkgConfig`，因为通常无法使用 `pkg-config`。如果你不能或不想使用 `pkgConfig` 参数，可以改为在构建包时，在命令行中使用 `-L` 标志传入包含该库的目录路径。
 > 
 > ```bash
 > % swift build -Xlinker -L/usr/local/lib/
 > ```
 
-This example follows the convention of prefixing modules with `C` and using camelcase for the rest of the library, following Swift module name conventions.
-This allows you to create and use another module more directly named after the library that provides idiomatic Swift wrappers around the underlying C functions.
+这个示例遵循 Swift 模块命名惯例：为模块加上前缀 `C`，库名的其余部分使用驼峰式命名。这样你就可以创建并使用另一个更直接地以该库命名的模块，在底层 C 函数之上提供符合 Swift 习惯的封装。
 
-### Create a module map and local header
+### 创建模块映射和本地头文件
 
-Create a directory `Sources/Clibgit` in your `example` project, and add a `module.modulemap` in the directory:
+在 `example` 项目中创建目录 `Sources/Clibgit`，并在该目录中添加一个 `module.modulemap`：
 
 ```
 module Clibgit [system] {
@@ -74,7 +71,7 @@ module Clibgit [system] {
 }
 ```
 
-In the same directory, create the header file, `git2.h`, that the above module map references: 
+在同一目录中，创建上面的模块映射所引用的头文件 `git2.h`：
 
 ```c
 // git2.h
@@ -82,10 +79,9 @@ In the same directory, create the header file, `git2.h`, that the above module m
 #include <git2.h>
 ```
 
-> Tip: Try to avoid specifying an absolute system path in the module map to the `git2.h` header provided by the library. 
-> Doing so will break compatibility of your project between machines that use a different file system layout or install libraries to different paths.
+> Tip: 尽量避免在模块映射中使用绝对系统路径来指定库所提供的 `git2.h` 头文件。这样做会破坏项目在使用不同文件系统布局、或将库安装到不同路径的机器之间的兼容性。
 
-The `example` directory structure should look like this now:
+现在，`example` 目录的结构应如下所示：
 
 ```
 .
@@ -97,11 +93,11 @@ The `example` directory structure should look like this now:
     └── main.swift
 ```
 
-### Add the system library dependency to the executable target
+### 将系统库依赖添加到可执行 target
 
-With the system library target fully defined, you can now use it as a dependency in other targets.
+系统库 target 完整定义好之后，你就可以在其他 target 中将它用作依赖了。
 
-For example, in `Package.swift`:
+例如，在 `Package.swift` 中：
 
 ```swift
 // swift-tools-version:6.1
@@ -128,9 +124,9 @@ let package = Package(
 
 ```
 
-### Run the example
+### 运行示例
 
-Now run the command `swift run` in the example directory to create and run the executable:
+现在，在 example 目录中运行命令 `swift run` 来创建并运行可执行文件：
 
 ```bash
 % example swift run

@@ -1,27 +1,24 @@
-# Releasing and publishing a Swift package
+# 发布 Swift 包
 
-Share a specific version of your package.
+共享包的某个特定版本。
 
-## Overview
+## 概述
 
-Swift Package Manager expects a package to be remotely shared as a single Git repository, with a tag that conforms to a full semantic version, and a `Package.swift` manifest in the root of the repository.
+Swift 包管理器要求远程共享的包是一个单独的 Git 仓库，带有符合完整语义化版本的标签，并且仓库根目录中有 `Package.swift` 清单。
 
 <!-- TODO: need a reference to sharing a dependency through a swift registry -->
 
-To publish a package that is hosted in a Git repository, create and push a semantic version tag.
-Swift package manager expects the tag to be a full semantic version, that includes major, minor, and patch versions in the tag.
+要发布托管在 Git 仓库中的包，请创建并推送一个语义化版本标签。Swift 包管理器要求标签是完整的语义化版本，即标签中包含主版本号、次版本号和修订号。
 
-The following commands illustrate adding a tag `1.0.0` and pushing those tags to the remote repository:
+以下命令演示了如何添加标签 `1.0.0` 并将标签推送到远程仓库：
 
 ```bash
 $ git tag 1.0.0
 $ git push origin --tags
 ```
 
-> Warning: A tag in the form of `1.0` isn't recognized by Swift Package Manager as a complete semantic version.
-> Include all three integers reflecting the major, minor, and patch version information.
+> Warning: Swift 包管理器不会把 `1.0` 形式的标签识别为完整的语义化版本。请包含全部三个整数，分别表示主版本号、次版本号和修订号。
 
-With the tag in place, other packages can depend on the package you tagged through your source repository.
-An example of a published package can be found at [github.com/apple/example-package-playingcard](https://github.com/apple/example-package-playingcard/) with multiple releases available.
+打好标签之后，其他包就可以通过你的源代码仓库依赖你所标记的包。[github.com/apple/example-package-playingcard](https://github.com/apple/example-package-playingcard/) 是一个已发布的包的示例，它提供了多个发布版本。
 
-To read more about adding a dependency to your package, read <doc:AddingDependencies>.
+要进一步了解如何向包中添加依赖，请阅读 <doc:AddingDependencies>。

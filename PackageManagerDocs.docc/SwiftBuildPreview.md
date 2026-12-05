@@ -1,32 +1,32 @@
-# [6.3] Preview the Swift Build System Integration
+# [6.3] 预览 Swift Build 构建系统集成
 
-Understand, use, and preview the next-generation build system for Package Manager.
+了解、使用并预览包管理器的下一代构建系统。
 
 @Metadata {
     @Available("Swift", introduced: "6.3")
 }
 
-## Overview
+## 概述
 
-Swift Package Manager is previewing a new build system [Swift Build](https://github.com/swiftlang/swift-build) as a replacement for the current native build system. This document outlines the current state of the preview, key differences, and known issues.
+Swift 包管理器正在预览新的构建系统 [Swift Build](https://github.com/swiftlang/swift-build)，用于替代当前的原生构建系统。本文档概述了预览的当前状态、主要差异以及已知问题。
 
 
-We encourage you to [try](#How-to-use-the-Swift-Build-build-system) the new build system in your project and [report any issues](#Reporting-issues) you encounter.
+我们鼓励你在自己的项目中[试用](#如何使用-Swift-Build-构建系统)新的构建系统，并[报告](#报告问题)你遇到的任何问题。
 
-For more information about the migration to Swift Build, see [this forum post](https://forums.swift.org/t/evolving-swiftpm-builds-with-swift-build/77596).
+有关迁移到 Swift Build 的更多信息，请参阅[这篇论坛帖子](https://forums.swift.org/t/evolving-swiftpm-builds-with-swift-build/77596)。
 
-## Migration plan
+## 迁移计划
 
-The Swift Build integration follows these phases:
+Swift Build 的集成分为以下几个阶段：
 
-1. **Preview Phase** (Current) - Testing and feedback collection
-2. **Feature Parity** - Address remaining gaps and platform issues
-3. **Default Migration** - Transition to Swift Build as default
-4. **Legacy Build System Deprecation** - Phase out `native` and `xcode` build systems
+1. **预览阶段**（当前）——测试并收集反馈
+2. **功能对等**——解决剩余的差距和平台问题
+3. **默认迁移**——将 Swift Build 切换为默认构建系统
+4. **弃用旧构建系统**——逐步淘汰 `native` 和 `xcode` 构建系统
 
-## How to use the Swift Build build system
+## 如何使用 Swift Build 构建系统
 
-To participate in the preview, run your Swift Package Manager commands with the `--build-system swiftbuild` flag:
+要参与预览，请在运行 Swift 包管理器命令时加上 `--build-system swiftbuild` 标志：
 
 ```bash
 swift build --build-system swiftbuild
@@ -34,85 +34,85 @@ swift test --build-system swiftbuild
 swift run --build-system swiftbuild
 ```
 
-## Key improvements and differences
+## 主要改进和差异
 
 
-- **`--static-swift-stdlib`**: Stricter validation (errors instead of silently ignoring)
-  - The native build system silently ignored this option on some platforms; Swift Build now produces an error.
-  - The Swift Build build system will generate an error on Windows until static libraries are supported. See [Upcoming changes to Windows Swift SDKs](https://forums.swift.org/t/upcoming-changes-to-windows-swift-sdks/81313).
+- **`--static-swift-stdlib`**：更严格的校验（报错而不是静默忽略）
+  - 原生构建系统在某些平台上会静默忽略此选项；Swift Build 现在会报错。
+  - 在支持静态库之前，Swift Build 构建系统在 Windows 上会报错。请参阅 [Windows Swift SDK 即将发生的变化](https://forums.swift.org/t/upcoming-changes-to-windows-swift-sdks/81313)。
 
-### Detailed differences
+### 详细差异
 
-#### Resource support parity with xcodebuild
-- When targeting Apple platforms using `--build-system swiftbuild`, SwiftPM now consistently applies the same set of resource rules as xcodebuild when a package contains resource types like asset catalogs, storyboards, Metal sources, etc.
+#### 与 xcodebuild 对等的资源支持
+- 使用 `--build-system swiftbuild` 以 Apple 平台为目标时，如果包中包含资源目录（asset catalog）、storyboard、Metal 源文件等类型的资源，SwiftPM 现在会始终应用与 xcodebuild 相同的资源规则。
 
-#### Swift Driver integration
-- The `--use-integrated-swift-driver` command-line option is considered deprecated. `--build-system swiftbuild` always uses the library-based Swift driver.
-- On supported platforms, `--build-system swiftbuild` will make use of explicitly-built Clang and Swift modules.
+#### Swift 驱动程序集成
+- `--use-integrated-swift-driver` 命令行选项被视为已弃用。`--build-system swiftbuild` 总是使用基于库的 Swift 驱动程序。
+- 在受支持的平台上，`--build-system swiftbuild` 会使用显式构建的 Clang 和 Swift 模块。
 
-#### Enhanced diagnostics
-- Logging and diagnostic differences between native and Swift Build build systems
+#### 增强的诊断信息
+- 原生构建系统与 Swift Build 构建系统在日志和诊断信息上存在差异
 
-#### Other
+#### 其他
 
-- When targeting Apple platforms, `--build-system swiftbuild` supports building universal binaries. Example invocation: `swift build --build-system swiftbuild --arch arm64 --arch x86_64`
-- The Swift Build build system outputs build artifacts to a different location.  Use the `swift build --show-bin-path <other build arguments>` to determine the build output location.
+- 以 Apple 平台为目标时，`--build-system swiftbuild` 支持构建通用二进制文件。调用示例：`swift build --build-system swiftbuild --arch arm64 --arch x86_64`
+- Swift Build 构建系统会将构建产物输出到不同的位置。使用 `swift build --show-bin-path <other build arguments>` 来确定构建输出的位置。
 
-## Known issues
+## 已知问题
 
 
-### Windows platform
-- Swift Build does not support CodeView debug information format.
-  - **Tracking**: [swiftlang/swift-package-manager#9302](https://github.com/swiftlang/swift-package-manager/issues/9302)
-  - **Impact**: Limited debugging capabilities on Windows.
+### Windows 平台
+- Swift Build 不支持 CodeView 调试信息格式。
+  - **跟踪**：[swiftlang/swift-package-manager#9302](https://github.com/swiftlang/swift-package-manager/issues/9302)
+  - **影响**：在 Windows 上的调试能力受限。
 
-### Linux platform
-- Coverage reporting issues on some Linux platforms
-  - **Tracking**: [swiftlang/swift-package-manager#9600](https://github.com/swiftlang/swift-package-manager/issues/9600)
+### Linux 平台
+- 在部分 Linux 平台上存在覆盖率报告问题
+  - **跟踪**：[swiftlang/swift-package-manager#9600](https://github.com/swiftlang/swift-package-manager/issues/9600)
 
-### Feature gaps
+### 功能差距
 
-- The `swift run --repl` command may fail to import some modules.
-  - **Tracking**: [swiftlang/swift-package-manager#8846](https://github.com/swiftlang/swift-package-manager/issues/8846)
+- `swift run --repl` 命令可能无法导入某些模块。
+  - **跟踪**：[swiftlang/swift-package-manager#8846](https://github.com/swiftlang/swift-package-manager/issues/8846)
 
-- Swift Build does not provide sanitizer support for `scudo` and `fuzzer`.
-  - **Tracking**: [swiftlang/swift-package-manager#9448](https://github.com/swiftlang/swift-package-manager/issues/9448)
-  - **Impact**: Limited testing and debugging capabilities.
+- Swift Build 不为 `scudo` 和 `fuzzer` 提供 sanitizer 支持。
+  - **跟踪**：[swiftlang/swift-package-manager#9448](https://github.com/swiftlang/swift-package-manager/issues/9448)
+  - **影响**：测试和调试能力受限。
 
-- Swift Build does not support the `--enable-parseable-module-interfaces` option.
-  - **Tracking**: [swiftlang/swift-package-manager#9324](https://github.com/swiftlang/swift-package-manager/issues/9324)
+- Swift Build 不支持 `--enable-parseable-module-interfaces` 选项。
+  - **跟踪**：[swiftlang/swift-package-manager#9324](https://github.com/swiftlang/swift-package-manager/issues/9324)
 
-- Test execution with coverage may fail on certain platforms.
-  - **Tracking**: [swiftlang/swift-package-manager#9588](https://github.com/swiftlang/swift-package-manager/issues/9588)
+- 在某些平台上，启用覆盖率执行测试可能会失败。
+  - **跟踪**：[swiftlang/swift-package-manager#9588](https://github.com/swiftlang/swift-package-manager/issues/9588)
 
-- Swift SDK's and toolset.json files aren't working for the most part.
-  - **Tracking**: [swiftlang/swift-package-manager#9346](https://github.com/swiftlang/swift-package-manager/issues/9346)
+- Swift SDK 和 toolset.json 文件在大多数情况下无法正常工作。
+  - **跟踪**：[swiftlang/swift-package-manager#9346](https://github.com/swiftlang/swift-package-manager/issues/9346)
 
-- Swift Build does not support test targets depending on other test targets.
-  - **Workaround**: Create a non-test target for the test target to depend on.
-  - **Tracking**: [swiftlang/swift-package-manager#9458](https://github.com/swiftlang/swift-package-manager/issues/9458)
+- Swift Build 不支持测试 target 依赖其他测试 target。
+  - **变通方法**：为该测试 target 创建一个非测试 target 供其依赖。
+  - **跟踪**：[swiftlang/swift-package-manager#9458](https://github.com/swiftlang/swift-package-manager/issues/9458)
 
-- Expected `native` build failure in `release` configuration may not fail with Swift Build
-  - **Tracking**: [swiftlang/swift-package-manager#8984](https://github.com/swiftlang/swift-package-manager/issues/8984)
+- 在 `release` 配置下预期会失败的 `native` 构建，使用 Swift Build 时可能不会失败
+  - **跟踪**：[swiftlang/swift-package-manager#8984](https://github.com/swiftlang/swift-package-manager/issues/8984)
 
-- Swift Build does not support the `--explicit-target-dependency-import-check` flag.
-  - **Tracking**: [swiftlang/swift-package-manager#9620](https://github.com/swiftlang/swift-package-manager/issues/9620)
+- Swift Build 不支持 `--explicit-target-dependency-import-check` 标志。
+  - **跟踪**：[swiftlang/swift-package-manager#9620](https://github.com/swiftlang/swift-package-manager/issues/9620)
 
-- Swift Build does not pass environment variables to plugin tools.
-  - **Tracking**: [swiftlang/swift-package-manager#9122](https://github.com/swiftlang/swift-package-manager/issues/9122)
+- Swift Build 不会将环境变量传递给插件工具。
+  - **跟踪**：[swiftlang/swift-package-manager#9122](https://github.com/swiftlang/swift-package-manager/issues/9122)
 
-- Swift Build does not support overlapping executable product names and library product names (case-insensitive).
-  - **Tracking**: [swiftlang/swift-package-manager#9184](https://github.com/swiftlang/swift-package-manager/issues/9184)
+- Swift Build 不支持可执行产品与库产品名称重叠（不区分大小写）。
+  - **跟踪**：[swiftlang/swift-package-manager#9184](https://github.com/swiftlang/swift-package-manager/issues/9184)
 
-## Reporting issues
+## 报告问题
 
-Please follow these steps when reporting issues:
+报告问题时请按照以下步骤操作：
 
-1. Review the [known issues](#Known-issues) listed above to ensure your issue has not already been identified.
-2. If your issue is not listed, [submit a new issue](https://github.com/swiftlang/swift-package-manager/issues) on GitHub.
-3. Include the following information in your report:
-   - The exact command that failed
-   - Complete error output
-   - System information (operating system, Swift version, etc.)
-   - Whether the same command works with the native build system
+1. 查看上面列出的[已知问题](#已知问题)，确认你的问题尚未被发现。
+2. 如果你的问题不在列表中，请在 GitHub 上[提交新问题](https://github.com/swiftlang/swift-package-manager/issues)。
+3. 在报告中包含以下信息：
+   - 失败的确切命令
+   - 完整的错误输出
+   - 系统信息（操作系统、Swift 版本等）
+   - 同一命令在原生构建系统下是否能正常工作
 

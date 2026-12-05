@@ -4,7 +4,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-Report information about the build cache.
+报告有关构建缓存的信息。
 
 ```
 package build-cache info [--version] [--help]
@@ -12,9 +12,9 @@ package build-cache info [--version] [--help]
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*

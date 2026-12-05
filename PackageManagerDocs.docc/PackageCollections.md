@@ -1,93 +1,86 @@
-# Package Collections
+# 包集合
 
 @Metadata {
     @Available("Swift", introduced: "5.5")
 }
 
-Learn to create, publish and use Swift package collections.
+了解如何创建、发布和使用 Swift 包集合。
 
-## Overview
+## 概述
 
-Package collections, introduced by [SE-0291](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0291-package-collections.md), are curated lists of packages and associated metadata that you can import to make discovery of existing packages easier. 
+包集合由 [SE-0291](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0291-package-collections.md) 引入，是经过精心挑选的包及其相关元数据的列表，你可以导入包集合，以便更容易地发现已有的包。
 
-Educators and community influencers can publish package collections to go along with course materials or blog posts, making it easier for their readers to use packages for the first time, or choosing which packages to use for a particular task. 
-Enterprises may use collections to provide a trusted set of packages, or a collection of packages consistently used by a team.
-You can author a package collection as a static JSON document and publish it to the web or distribute it on a local file system.
+教育工作者和社区意见领袖可以发布包集合来配合课程资料或博客文章，让读者更容易第一次使用某些包，或者为特定任务选择要使用的包。企业可以使用包集合来提供一组可信的包，或者团队一贯使用的一组包。你可以把包集合编写为静态 JSON 文档，发布到网上或在本地文件系统中分发。
 
-### Using the package-collection CLI
+### 使用 package-collection 命令行界面
 
-With the `swift package-collection` command-line interface, SwiftPM users can subscribe to package collections. 
-Contents of imported package 
-collections are accessible to any clients of [libSwiftPM](<doc:SwiftPMAsALibrary>).
+通过 `swift package-collection` 命令行界面，SwiftPM 用户可以订阅包集合。已导入的包集合的内容可供 [libSwiftPM](<doc:SwiftPMAsALibrary>) 的任何客户端访问。
 
-`swift package-collection` has the following subcommands:
-- [`add`](<doc:PackageCollectionAdd>): Add a new collection
-- [`describe`](<doc:PackageCollectionDescribe>): Get metadata for a collection or a package included in an imported collection
-- [`list`](<doc:PackageCollectionList>): List configured collections
-- [`refresh`](<doc:PackageCollectionRefresh>): Refresh configured collections
-- [`remove`](<doc:PackageCollectionRemove>): Remove a configured collection
-- [`search`](<doc:PackageCollectionSearch>): Search for packages by keywords or module names within imported collections
+`swift package-collection` 有以下子命令：
+- [`add`](<doc:PackageCollectionAdd>)：添加新的集合
+- [`describe`](<doc:PackageCollectionDescribe>)：获取某个集合或已导入集合中某个包的元数据
+- [`list`](<doc:PackageCollectionList>)：列出已配置的集合
+- [`refresh`](<doc:PackageCollectionRefresh>)：刷新已配置的集合
+- [`remove`](<doc:PackageCollectionRemove>)：移除一个已配置的集合
+- [`search`](<doc:PackageCollectionSearch>)：在已导入的集合中按关键字或模块名搜索包
 
-### Creating Package Collections
+### 创建包集合
 
-A package collection is a JSON document that contains a list of packages and metadata per package.
+包集合是一个 JSON 文档，其中包含一个包列表以及每个包的元数据。
 
-Package collections can be created and published by anyone. The [swift-package-collection-generator](https://github.com/apple/swift-package-collection-generator) project provides tooling 
-intended for package collection publishers:
-- [`package-collection-generate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionGenerator): Generate a package collection given a list of package URLs
-- [`package-collection-sign`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionSigner): Sign a package collection
-- [`package-collection-validate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionValidator): Perform basic validations on a package collection
-- [`package-collection-diff`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionDiff): Compare two package collections to see if their contents are different 
+任何人都可以创建和发布包集合。[swift-package-collection-generator](https://github.com/apple/swift-package-collection-generator) 项目为包集合发布者提供了以下工具：
+- [`package-collection-generate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionGenerator)：根据给定的包 URL 列表生成包集合
+- [`package-collection-sign`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionSigner)：为包集合签名
+- [`package-collection-validate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionValidator)：对包集合执行基本验证
+- [`package-collection-diff`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionDiff)：比较两个包集合，看它们的内容是否不同
 
-All package collections must adhere to the [collection data format](<doc:Input-Format>) for SwiftPM to be able to consume them.
-The recommended way to create package collections is to use [`package-collection-generate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionGenerator).
-For custom implementations, the data models are available through the [`PackageCollectionsModel` module](https://github.com/swiftlang/swift-package-manager/tree/main/Sources/PackageCollectionsModel).
+所有包集合都必须遵守[集合数据格式](<doc:输入格式>)，SwiftPM 才能使用它们。推荐使用 [`package-collection-generate`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionGenerator) 来创建包集合。如果要自行实现，可以通过 [`PackageCollectionsModel` 模块](https://github.com/swiftlang/swift-package-manager/tree/main/Sources/PackageCollectionsModel)使用其数据模型。
 
-#### Input Format
+#### 输入格式
 
-To begin, define the top-level metadata about the collection:
+首先，定义关于集合的顶层元数据：
 
-* `name`: The name of the package collection, for display purposes only.
-* `overview`: A description of the package collection. **Optional.**
-* `keywords`: An array of keywords that the collection is associated with. **Optional.**
-* `formatVersion`: The version of the format to which the collection conforms. Currently, `1.0` is the only allowed value.
-* `revision`: The revision number of this package collection. **Optional.**
-* `generatedAt`: The ISO 8601-formatted datetime string when the package collection was generated.
-* `generatedBy`: The author of this package collection. **Optional.**
-    * `name`: The author name.
-* `packages`: A non-empty array of package objects.
+* `name`：包集合的名称，仅用于显示。
+* `overview`：对包集合的描述。**可选。**
+* `keywords`：与该集合关联的关键字数组。**可选。**
+* `formatVersion`：该集合所遵循的格式版本。目前唯一允许的值是 `1.0`。
+* `revision`：该包集合的修订号。**可选。**
+* `generatedAt`：生成该包集合时的 ISO 8601 格式日期时间字符串。
+* `generatedBy`：该包集合的作者。**可选。**
+    * `name`：作者名称。
+* `packages`：一个非空的包对象数组。
 
-### Add packages to the collection
+### 向集合中添加包
 
-Each item in the `packages` array is a package object with the following properties:
+`packages` 数组中的每一项都是一个包对象，具有以下属性：
 
-* `url`: The URL of the package. Currently only Git repository URLs are supported. URL should be HTTPS and may contain `.git` suffix.
-* `identity`: The [identity](<doc:RegistryServerSpecification#3.6.-Package-identification>) of the package if published to a registry. **Optional.**
-* `summary`: A description of the package. **Optional.**
-* `keywords`: An array of keywords that the package is associated with. **Optional.**
-* `readmeURL`: The URL of the package's README. **Optional.**
-* `license`: The package's *current* license information. **Optional.**
-    * `url`: The URL of the license file.
-    * `name`: License name. [SPDX identifier](https://spdx.org/licenses/) (e.g., `Apache-2.0`, `MIT`, etc.) preferred. Omit if unknown. **Optional.**
-* `versions`: An array of version objects representing the most recent and/or relevant releases of the package.
+* `url`：包的 URL。目前只支持 Git 仓库 URL。URL 应当使用 HTTPS，可以带有 `.git` 后缀。
+* `identity`：如果包已发布到包注册中心，则为包的[标识](<doc:RegistryServerSpecification#3.6.-包标识>)。**可选。**
+* `summary`：对包的描述。**可选。**
+* `keywords`：与该包关联的关键字数组。**可选。**
+* `readmeURL`：包的 README 的 URL。**可选。**
+* `license`：包*当前*的许可证信息。**可选。**
+    * `url`：许可证文件的 URL。
+    * `name`：许可证名称。首选 [SPDX 标识符](https://spdx.org/licenses/)（例如 `Apache-2.0`、`MIT` 等）。如果未知则省略。**可选。**
+* `versions`：版本对象数组，表示该包最新和（或）相关的发布版本。
 
-### Add versions to a package
+### 为包添加版本
 
-A version object has metadata extracted from `Package.swift` and optionally additional metadata from other sources:
+版本对象包含从 `Package.swift` 中提取的元数据，还可以包含来自其他来源的额外元数据：
 
-* `version`: The semantic version string.
-* `summary`: A description of the package version. **Optional.**
-* `manifests`: A non-empty map of manifests by Swift tools version. The keys are (semantic) tools version (more on this below), while the values are:
-    * `toolsVersion`: The Swift tools version specified in the manifest.
-    * `packageName`: The name of the package.
-    * `targets`: An array of the package version's targets.
-        * `name`: The target name.
-        * `moduleName`: The module name if this target can be imported as a module. **Optional.**
-    * `products`: An array of the package version's products.
-        * `name`: The product name.
-        * `type`: The product type. This must have the same JSON representation as SwiftPM's `PackageModel.ProductType`.
-        * `target`: An array of the product’s targets.
-    * `minimumPlatformVersions`: An array of the package version’s supported platforms specified in `Package.swift`. **Optional.** 
+* `version`：语义化版本字符串。
+* `summary`：对该包版本的描述。**可选。**
+* `manifests`：一个按 Swift 工具版本组织清单的非空映射。键是（语义化的）工具版本（详见下文），值包括：
+    * `toolsVersion`：清单中指定的 Swift 工具版本。
+    * `packageName`：包的名称。
+    * `targets`：该包版本的 target 数组。
+        * `name`：target 名称。
+        * `moduleName`：如果该 target 可以作为模块导入，则为模块名称。**可选。**
+    * `products`：该包版本的产品数组。
+        * `name`：产品名称。
+        * `type`：产品类型。它的 JSON 表示必须与 SwiftPM 的 `PackageModel.ProductType` 相同。
+        * `target`：该产品的 target 数组。
+    * `minimumPlatformVersions`：在 `Package.swift` 中指定的该包版本所支持的平台数组。**可选。**
 
 ```json
 {
@@ -119,8 +112,8 @@ A version object has metadata extracted from `Package.swift` and optionally addi
 }
 ```
 
-* `defaultToolsVersion`: The Swift tools version of the default manifest. The `manifests` map must contain this in its keys. 
-* `verifiedCompatibility`: An array of compatible platforms and Swift versions that has been tested and verified for. Valid platform names include `macOS`, `iOS`, `tvOS`, `watchOS`, `Linux`, `Android`, and `Windows`. Swift version should be semantic version string and as specific as possible. **Optional.**
+* `defaultToolsVersion`：默认清单的 Swift 工具版本。`manifests` 映射的键中必须包含该版本。
+* `verifiedCompatibility`：经过测试和验证的兼容平台及 Swift 版本的数组。有效的平台名称包括 `macOS`、`iOS`、`tvOS`、`watchOS`、`Linux`、`Android` 和 `Windows`。Swift 版本应当是语义化版本字符串，并且尽可能具体。**可选。**
 
 ```json
 {
@@ -131,38 +124,37 @@ A version object has metadata extracted from `Package.swift` and optionally addi
 }
 ```
 
-* `license`: The package version's license. **Optional.**
-    * `url`: The URL of the license file.
-    * `name`: License name. [SPDX identifier](https://spdx.org/licenses/) (e.g., `Apache-2.0`, `MIT`, etc.) preferred. Omit if unknown. **Optional.**
-* `author`: The package version's author. **Optional.**
-    * `name`: The author of the package version.
-* `signer`: The signer of the package version. **Optional.** Refer to the [documentation](<doc:PackageSecurity#Package-signing>) on package signing for details.
-    * `type`: The signer type. Currently the only valid value is `ADP` (Apple Developer Program).
-    * `commonName`: The common name of the signing certificate's subject.
-    * `organizationalUnitName`: The organizational unit name of the signing certificate's subject.
-    * `organizationName`: The organization name of the signing certificate's subject.           
-* `createdAt`: The ISO 8601-formatted datetime string when the package version was created. **Optional.**
+* `license`：该包版本的许可证。**可选。**
+    * `url`：许可证文件的 URL。
+    * `name`：许可证名称。首选 [SPDX 标识符](https://spdx.org/licenses/)（例如 `Apache-2.0`、`MIT` 等）。如果未知则省略。**可选。**
+* `author`：该包版本的作者。**可选。**
+    * `name`：该包版本的作者。
+* `signer`：该包版本的签名者。**可选。**详情请参阅关于包签名的[文档](<doc:PackageSecurity#包签名>)。
+    * `type`：签名者类型。目前唯一有效的值是 `ADP`（Apple Developer Program）。
+    * `commonName`：签名证书主体的通用名称（common name）。
+    * `organizationalUnitName`：签名证书主体的组织单位名称（organizational unit name）。
+    * `organizationName`：签名证书主体的组织名称（organization name）。
+* `createdAt`：创建该包版本时的 ISO 8601 格式日期时间字符串。**可选。**
 
-### Version-specific manifests
+### 特定版本的清单
 
-Package collection generators should include data from the "default" manifest `Package.swift` as well as [version-specific manifest(s)](<doc:SwiftVersionSpecificPackaging#Version-specific-Manifest-Selection>)
+包集合生成器应当包含来自“默认”清单 `Package.swift` 的数据，以及来自[特定版本清单](<doc:SwiftVersionSpecificPackaging#特定于版本的清单选择>)的数据。
 
-The keys of the `manifests` map are Swift tools (semantic) versions:
-* For `Package.swift`, the tools version specified in `Package.swift` should be used.
-* For version-specific manifests, the tools version specified in the filename should be used. For example, for `Package@swift-4.2.swift` it would be `4.2`. The tools version in the manifest must match that in the filename. 
+`manifests` 映射的键是 Swift 工具（语义化）版本：
+* 对于 `Package.swift`，应使用 `Package.swift` 中指定的工具版本。
+* 对于特定版本的清单，应使用文件名中指定的工具版本。例如，对于 `Package@swift-4.2.swift`，工具版本是 `4.2`。清单中的工具版本必须与文件名中的一致。
 
-### Version-specific tags
+### 特定版本的标签
 
-[Version-specific tags](<doc:SwiftVersionSpecificPackaging#Version-specific-tags-when-resolving-remote-dependencies>) are not supported by package collections.
+包集合不支持[特定版本的标签](<doc:SwiftVersionSpecificPackaging#解析远程依赖时的特定于版本的标签>)。
 
-### Configuration File
+### 配置文件
 
-Configuration that pertains to package collections are stored in the file `~/.swiftpm/config/collections.json`. 
-It keeps track of user's list of configured collections and preferences such as those set by the `--trust-unsigned` and `--skip-signature-check` flags in the [`package-collection add` command](<doc:PackageCollectionAdd>). 
+与包集合相关的配置保存在文件 `~/.swiftpm/config/collections.json` 中。它记录了用户已配置的集合列表以及各种偏好设置，例如通过 [`package-collection add` 命令](<doc:PackageCollectionAdd>)的 `--trust-unsigned` 和 `--skip-signature-check` 标志所设置的偏好。
 
-> Note: This file is managed through Swift Package Manager commands and users are not expected to edit it by hand.
+> Note: 这个文件由 Swift 包管理器命令管理，用户不应手动编辑它。
 
-## Example
+## 示例
 
 ```json
 {
@@ -290,29 +282,26 @@ It keeps track of user's list of configured collections and preferences such as 
 }
 ```
 
-## Protecting package collections
+## 保护包集合
 
-### Signing a collection
+### 为集合签名
 
-[Sign package collections](<doc:PackageSecurity#Signed-package-collections>) to establish authenticity and protect their integrity. 
-Doing this is optional. 
-Users will be prompted for confirmation before they can add an [unsigned collection](<doc:PackageCollectionAdd#Unsigned-package-collections>).
-The signing certificate you use to sign a package collection must meet a list of [requirements](<doc:PackageSecurity#Requirements-on-signing-certificate>). If these requirements are not met, the package manager returns an error.
+[为包集合签名](<doc:PackageSecurity#已签名的包集合>)可以证明其真实性并保护其完整性。签名是可选的。用户在添加[未签名的集合](<doc:PackageCollectionAdd#未签名的包集合>)之前会被提示确认。用于为包集合签名的证书必须满足一系列[要求](<doc:PackageSecurity#签名证书的要求>)。如果不满足这些要求，包管理器会返回错误。
 
-For more details on the security features Package manager implements, see <doc:PackageSecurity>.
+关于包管理器实现的安全特性的更多信息，请参阅 <doc:PackageSecurity>。
 
-### Security risks
+### 安全风险
 
-While signing can provide some degree of protection on package collections and reduce the risks of their contents being modified by malicious actors, it doesn't prevent the following attack vectors:
-- **Signature stripping**: This involves attackers removing signature from a signed collection, causing it to be downloaded as an unsigned collection and bypassing signature check. In this case, publishers should make it known that the collection is signed, and SwiftPM users should abort the `add` operation when the "unsigned" warning appears on a supposedly signed collection.
-- **Signature replacement**: Attackers may modify a collection then re-sign it using a different certificate, either pretend to be the same entity or as some other entity, and SwiftPM will accept it as long as the [signature is valid](<doc:PackageCollectionAdd#Signed-package-collections>).
+虽然签名可以为包集合提供一定程度的保护，降低其内容被恶意攻击者修改的风险，但它无法防范以下攻击途径：
+- **签名剥离**：攻击者从已签名的集合中移除签名，使其作为未签名的集合被下载，从而绕过签名检查。对此，发布者应当公开说明该集合是已签名的；当一个本应已签名的集合出现“未签名”警告时，SwiftPM 用户应当中止 `add` 操作。
+- **签名替换**：攻击者可能修改集合，然后使用另一个证书重新签名，冒充同一实体或伪装成其他实体；只要[签名有效](<doc:PackageCollectionAdd#已签名的包集合>)，SwiftPM 就会接受它。
 
-To defend against these attacks, package manager has certificate-pinning configuration that allows collection publishers to:
-- Require signature check on their collections — this defends against "signature stripping".
-- Restrict what certificate can be used for signing — this defends against "signature replacement".
+为了防御这些攻击，包管理器提供了证书固定配置，让集合发布者可以：
+- 要求对其集合进行签名检查——用于防御“签名剥离”。
+- 限制可用于签名的证书——用于防御“签名替换”。
 
-The process for collection publishers to define their certificate-pinning configuration is as follows:
-1. Edit [`PackageCollectionSourceCertificatePolicy`](https://github.com/swiftlang/swift-package-manager/blob/main/Sources/PackageCollections/PackageCollections%2BCertificatePolicy.swift) and add an entry to the `defaultSourceCertPolicies` dictionary:
+集合发布者定义证书固定配置的流程如下：
+1. 编辑 [`PackageCollectionSourceCertificatePolicy`](https://github.com/swiftlang/swift-package-manager/blob/main/Sources/PackageCollections/PackageCollections%2BCertificatePolicy.swift)，在 `defaultSourceCertPolicies` 字典中添加一个条目：
 
 ```swift
 private static let defaultSourceCertPolicies: [String: CertificatePolicyConfig] = [
@@ -332,11 +321,9 @@ private static let defaultSourceCertPolicies: [String: CertificatePolicyConfig] 
 ]
 ```
 
-2. Open a pull request for review. The requestor must be able to provide proof of their identity and ownership on the domain:
-    - The requestor must provide the actual certificate files (DER-encoded). The SwiftPM team will verify that the certificate chain is valid and the values provided in the PR are correct.
-    - The requestor must add a TXT record referencing the pull request. The SwiftPM team will run `dig -t txt <DOMAIN>` to verify. This would act as proof of domain ownership.
-3. After the changes are accepted, they will take effect in the next SwiftPM release.
+2. 发起一个 pull request 以供审核。请求者必须能够证明自己的身份以及对该域名的所有权：
+    - 请求者必须提供实际的证书文件（DER 编码）。SwiftPM 团队会验证证书链是否有效，以及 PR 中提供的值是否正确。
+    - 请求者必须添加一条引用该 pull request 的 TXT 记录。SwiftPM 团队会运行 `dig -t txt <DOMAIN>` 进行验证。这可以作为域名所有权的证明。
+3. 更改被接受后，会在下一个 SwiftPM 版本中生效。
 
-Since certificate-pinning configuration is associated with web domains, it can only be applied to signed collections hosted on the web (i.e., URL begins with  `https://`) and does 
-not cover those found on local file system (i.e., URL begins with `file://`). 
-
+由于证书固定配置与网络域名相关联，它只能应用于托管在网上的已签名集合（即 URL 以 `https://` 开头），而不包括位于本地文件系统中的集合（即 URL 以 `file://` 开头）。

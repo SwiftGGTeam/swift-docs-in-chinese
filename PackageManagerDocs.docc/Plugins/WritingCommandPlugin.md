@@ -1,36 +1,32 @@
-# Writing a command plugin
+# 编写命令插件
 
 @Metadata {
     @Available("Swift", introduced: "5.6")
 }
 
-Create a command plugin to provide commands that extend the package manager.
+创建命令插件，提供扩展包管理器的命令。
 
-## Overview
+## 概述
 
-The first step when writing a package plugin is to decide what kind of plugin you need.  
+编写包插件的第一步是确定你需要哪种插件。
 
-Implement a command plugin to provide actions that users can perform at any time and that are not associated with a build.
+如果要提供用户可以随时执行、且与构建无关的操作，请实现命令插件。
 
-> Note: If your goal is to generate source files that should be part of a build, or to perform other actions at the start of every build, implement a build tool plugin.
-> See <doc:WritingBuildToolPlugin> for details about creating a build tool plugin.
+> Note: 如果你的目标是生成应成为构建一部分的源文件，或者在每次构建开始时执行其他操作，请实现构建工具插件。有关创建构建工具插件的详细信息，请参阅 <doc:WritingBuildToolPlugin>。
 
-Command plugins are invoked at will by the user, by invoking `swift` `package` `<command>` `<arguments>`.
-They are unrelated to the build graph, and often perform their work by invoking to command line tools as subprocesses.
+命令插件由用户通过运行 `swift` `package` `<command>` `<arguments>` 随时调用。它们与构建图无关，通常以子进程的形式调用命令行工具来完成工作。
 
-Command plugins are declared in a similar way to build tool plugins, except that they declare a `.command()` capability and implement a different entry point in the plugin script.
+命令插件的声明方式与构建工具插件类似，只是它们声明的是 `.command()` 能力，并在插件脚本中实现不同的入口点。
 
-A command plugin specifies the semantic intent of the command — this might be one of the predefined intents such as “documentation generation” or “source code formatting”, or it might be a custom intent with a specialized verb that can be passed to the `swift` `package` command.
-A command plugin can also specify any special permissions it needs, such as the permission to modify the files under the package directory.
+命令插件会指定命令的语义意图——可能是某个预定义的意图，例如“文档生成”或“源代码格式化”，也可能是带有专门动词的自定义意图，该动词可以传给 `swift` `package` 命令。命令插件还可以指定它需要的任何特殊权限，例如修改包目录下文件的权限。
 
-The command's intent declaration provides a way of grouping command plugins by their functional categories, so that package manager — or an IDE that supports package manager packages — can show the commands that are available for a particular purpose.
-For example, this approach supports having different command plugins for generating documentation for a package, while still allowing those different commands to be grouped and discovered by intent.
+命令的意图声明提供了一种按功能类别对命令插件进行分组的方式，这样包管理器（或支持包管理器包的 IDE）就可以展示可用于特定用途的命令。例如，这种方式允许用不同的命令插件为包生成文档，同时仍然能够按意图对这些命令进行分组和发现。
 
-A plugin is available to the package that defines it, and if there is a corresponding plugin product, it is also available to any other package that has a direct dependency on the package.
+插件可供定义它的包使用；如果存在对应的插件产品，那么任何直接依赖于该包的其他包也都可以使用它。
 
-### Declaring a command plugin in the package manifest
+### 在包清单中声明命令插件
 
-The manifest of a package that declares a command plugin might look like:
+声明了命令插件的包，其清单可能如下所示：
 
 ```swift
 import PackageDescription
@@ -68,31 +64,17 @@ let package = Package(
 )
 ```
 
-In the above example, the plugin declares its purpose is source code formatting, and that it needs permission to modify files in the package directory.
-The package manager runs plugins in a sandbox that prevents network access and most file system access.
-Package manager allows additional permissions to allow network access or file system acess when you declare them after it receives approval from the user.
+在上面的示例中，插件声明了它的用途是源代码格式化，并且需要修改包目录中文件的权限。包管理器在沙盒中运行插件，沙盒会阻止网络访问和大部分文件系统访问。如果你声明了额外的权限，包管理器会在获得用户批准后授予这些权限，以允许网络访问或文件系统访问。
 
-### Define plugin tool dependencies
+### 定义插件的工具依赖
 
-Declare command-line tools as direct dependencies of the plugin target when the
-plugin needs to work in Swift Package Manager, IDEs, and other hosts. Pass an
-executable target's name, an executable product's name, or an executable
-artifact's name to `PluginContext.tool(named:)`, as appropriate for the declared
-dependency. Executable dependencies are built for the host platform, and binary
-artifact bundles must provide a variant that supports the host platform.
+当插件需要在 Swift 包管理器、IDE 和其他宿主环境中工作时，请将命令行工具声明为插件 target 的直接依赖。根据所声明的依赖，将可执行 target 的名称、可执行产品的名称或可执行 artifact 的名称传给 `PluginContext.tool(named:)`。可执行依赖会针对主机平台进行构建，二进制 artifact bundle 则必须提供一个支持主机平台的变体。
 
-When Package Manager invokes a command plugin from the command line and no
-declared dependency matches, it searches the directory containing the selected
-Swift compiler followed by the directories in the invoking process's `PATH`.
-This fallback is specific to the Package Manager command-line interface; IDEs
-and other hosts may provide different search directories. If a command plugin
-intentionally requires a user-installed tool, document that requirement and
-report a clear diagnostic when `PluginContext.tool(named:)` can't find it.
+当包管理器从命令行调用命令插件、并且没有匹配的已声明依赖时，它会先搜索所选 Swift 编译器所在的目录，然后搜索调用进程的 `PATH` 中的目录。这种回退行为是包管理器命令行界面特有的；IDE 和其他宿主环境可能会提供不同的搜索目录。如果命令插件有意要求使用用户自行安装的工具，请在文档中说明这一要求，并在 `PluginContext.tool(named:)` 找不到该工具时报告清晰的诊断信息。
 
-### Implementing the command plugin script
+### 实现命令插件脚本
 
-The source that implements command plugins should be located under the `Plugins` subdirectory in the package.
-Conform the entry point of the plugin to the `CommandPlugin` protocol:
+实现命令插件的源代码应放在包的 `Plugins` 子目录下。让插件的入口点遵循 `CommandPlugin` 协议：
 
 ```swift
 import PackagePlugin
@@ -157,35 +139,27 @@ struct MyCommandPlugin: CommandPlugin {
 }
 ```
 
-Unlike build tool plugins, which apply to a single package target, a command plugin does not necessarily operate on just a single target.
-The `context` parameter provides access to the inputs, including to a distilled version of the package graph rooted at the package to which the command plugin is applied.
+构建工具插件应用于单个包 target，而命令插件不一定只作用于单个 target。`context` 参数提供了对输入的访问，其中包括一个精简版的包图，其根节点是应用该命令插件的包。
 
-Command plugins can accept arguments, which you use to control options for the plugin's actions or further narrow down what the plugin operates on.
-This example uses the convention of passing `--target` to limit the scope of the plugin to a set of targets in the package.
+命令插件可以接受参数，你可以用这些参数控制插件操作的选项，或者进一步缩小插件的作用范围。这个示例沿用了传递 `--target` 的约定，将插件的作用范围限制在包中的一组 target 上。
 
-Plugins can only use standard system libraries, not those from other packages such as `SwiftArgumentParser`.
-Consequently, the plugin example uses the built-in `ArgumentExtractor` helper in the *PackagePlugin* module to extract the argument.
+插件只能使用标准系统库，不能使用来自其他包的库，例如 `SwiftArgumentParser`。因此，这个插件示例使用 *PackagePlugin* 模块中内置的 `ArgumentExtractor` 辅助工具来提取参数。
 
-### Diagnostics
+### 诊断
 
-Plugin entry points are marked `throws`, and any errors thrown from the entry point causes the plugin invocation to be marked as having failed.
-The thrown error is presented to the user, and should include a clear description of what went wrong.
+插件入口点都标记为 `throws`，从入口点抛出的任何错误都会导致这次插件调用被标记为失败。抛出的错误会呈现给用户，它应清楚地说明出了什么问题。
 
-Additionally, plugins can use the `Diagnostics` API in PackagePlugin to emit warnings and errors that optionally include references to file paths and line numbers in those files.
+此外，插件可以使用 PackagePlugin 中的 `Diagnostics` API 发出警告和错误，这些警告和错误可以选择性地包含对文件路径以及这些文件中行号的引用。
 
-### Debugging and Testing
+### 调试与测试
 
-Package manager doesn't currently have any specific support for debugging and testing plugins.
-Many plugins act as adapters that construct command lines for invoking the tools that do the real work.
-In the cases in which there is non-trivial code in a plugin, a good approach is to factor out that code into separate source files that can be included in unit tests using symbolic links with relative paths.
+包管理器目前没有专门支持调试和测试插件的功能。许多插件充当适配器，为调用执行实际工作的工具构造命令行。如果插件中包含较为复杂的代码，一个好办法是将这些代码提取到单独的源文件中，然后通过使用相对路径的符号链接将它们包含到单元测试中。
 
-### Xcode Extensions to the PackagePlugin API
+### Xcode 对 PackagePlugin API 的扩展
 
-When you invoke a plugin in Apple’s Xcode IDE, the plugins has access to a library module provided by Xcode called *XcodeProjectPlugin*. 
-This module extends the *PackagePlugin* APIs to let plugins work on Xcode targets in addition to packages.
+在 Apple 的 Xcode IDE 中调用插件时，插件可以访问 Xcode 提供的一个名为 *XcodeProjectPlugin* 的库模块。该模块扩展了 *PackagePlugin* API，让插件除了处理包之外，还可以处理 Xcode target。
 
-In order to write a plugin that works with packages in every environment, and that conditionally works with Xcode projects when run in Xcode, the plugin should conditionally import the *XcodeProjectPlugin* module when it is available.
-For example:
+要编写一个在任何环境中都能处理包、并且在 Xcode 中运行时还能有条件地处理 Xcode 项目的插件，插件应在 *XcodeProjectPlugin* 模块可用时有条件地导入它。例如：
 
 ```swift
 import PackagePlugin
@@ -212,10 +186,8 @@ extension MyCommandPlugin: XcodeCommandPlugin {
 #endif
 ```
 
-The `XcodePluginContext` input structure is similar to the `PluginContext` structure, except that it provides access to an Xcode project. 
-The Xcode project uses Xcode naming and semantics for the project model, which is somewhat different from that of package manager.
-Some of the underlying types, such as `FileList`, or `Path`, are the same for `PackagePlugin` and `XcodeProjectPlugin`.
+`XcodePluginContext` 输入结构体与 `PluginContext` 结构体类似，只是它提供的是对 Xcode 项目的访问。Xcode 项目的项目模型使用 Xcode 的命名和语义，与包管理器的有些不同。一些底层类型（例如 `FileList` 或 `Path`）在 `PackagePlugin` 和 `XcodeProjectPlugin` 中是相同的。
 
-If any targets are chosen in the Xcode user interface, Xcode passes their names as `--target` arguments to the plugin.
+如果在 Xcode 用户界面中选择了某些 target，Xcode 会将它们的名称作为 `--target` 参数传给插件。
 
-Other IDEs or custom environments that use the package manager could similarly provide modules that define new entry points and extend the functionality of the core `PackagePlugin` APIs.
+其他使用包管理器的 IDE 或自定义环境也可以类似地提供模块，用来定义新的入口点，并扩展核心 `PackagePlugin` API 的功能。

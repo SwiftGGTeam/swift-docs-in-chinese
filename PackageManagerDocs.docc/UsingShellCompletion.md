@@ -1,15 +1,14 @@
-# Using shell completion scripts
+# 使用 shell 补全脚本
 
-Customize your shell to automatically complete swift package commands.
+自定义你的 shell，让它自动补全 swift package 命令。
 
-## Overview
+## 概述
 
-Package manager ships with completion scripts for Bash, Zsh, and Fish.
-Generate completion lists for your shell in order to use it.
+包管理器自带适用于 Bash、Zsh 和 Fish 的补全脚本。要使用补全功能，请为你的 shell 生成补全列表。
 
 ### Bash
 
-Use the following commands to install the Bash completions to `~/.swift-package-complete.bash` and automatically load them using your `~/.bash_profile` file.
+使用以下命令将 Bash 补全安装到 `~/.swift-package-complete.bash`，并通过 `~/.bash_profile` 文件自动加载它们。
 
 ```bash
 swift package completion-tool generate-bash-script > ~/.swift-package-complete.bash
@@ -17,7 +16,7 @@ echo -e "source ~/.swift-package-complete.bash\n" >> ~/.bash_profile
 source ~/.swift-package-complete.bash
 ```
 
-Alternatively, add the following commands to your `~/.bash_profile` file to directly load completions:
+或者，将以下命令添加到 `~/.bash_profile` 文件中，直接加载补全：
 
 ```bash
 # Source Swift completion
@@ -28,9 +27,7 @@ fi
 
 ### Zsh
 
-Use the following commands to install the Zsh completions to `~/.zsh/_swift`.
-You can chose a different folder, but the filename should be `_swift`.
-This will also add `~/.zsh` to your `$fpath` using your `~/.zshrc` file.
+使用以下命令将 Zsh 补全安装到 `~/.zsh/_swift`。你可以选择其他文件夹，但文件名必须是 `_swift`。这些命令还会通过 `~/.zshrc` 文件将 `~/.zsh` 添加到你的 `$fpath` 中。
 
 ```bash
 mkdir ~/.zsh

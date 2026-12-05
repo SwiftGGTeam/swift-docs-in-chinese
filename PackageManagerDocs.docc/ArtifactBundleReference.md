@@ -1,18 +1,14 @@
-# Artifact Bundle Reference
+# Artifact Bundle 参考
 
-Read and understand a JSON manifest in an artifact bundle.
+阅读并理解 artifact bundle 中的 JSON 清单。
 
-## Overview
+## 概述
 
-An artifact bundle is a directory with an `.artifactbundle` extension that holds one or more prebuilt binary artifacts.
-At the top of that directory is an `info.json` manifest that describes the bundle's artifacts.
+artifact bundle 是一个扩展名为 `.artifactbundle` 的目录，其中包含一个或多个预构建的二进制产物（artifact）。该目录的顶层是一个 `info.json` 清单，用于描述 bundle 中的产物。
 
-This article documents the schema of `info.json`.
-The artifact types `executable` and `staticLibrary` are used by `binaryTarget` declarations for command-line tools and C-ABI static libraries.
-For instructions on creating a C-language target that consumes a static library artifact bundle, read <doc:CreatingCLanguageTargets>.
-To add a binary target as a dependency, read <doc:AddingDependencies>.
+本文介绍 `info.json` 的模式（schema）。`binaryTarget` 声明使用 `executable` 和 `staticLibrary` 这两种产物类型来表示命令行工具和 C-ABI 静态库。关于如何创建使用静态库 artifact bundle 的 C 语言 target，请阅读 <doc:CreatingCLanguageTargets>。要将二进制 target 添加为依赖，请阅读 <doc:AddingDependencies>。
 
-## Manifest structure
+## 清单结构
 
 ```json
 {
@@ -23,8 +19,8 @@ To add a binary target as a dependency, read <doc:AddingDependencies>.
 }
 ```
 
-- term schemaVersion: A string that identifies the manifest schema version. Swift Package Manager accepts `1.0`, `1.1`, and `1.2`; any other value fails to parse. See [schemaVersion history](#schemaVersion-history) for the version differences.
-- term artifacts: A dictionary that maps an artifact name to an `Artifact` object. The name is the identifier that package authors reference in a `binaryTarget` declaration.
+- term schemaVersion: 标识清单模式版本的字符串。Swift 包管理器接受 `1.0`、`1.1` 和 `1.2`；其他任何值都会解析失败。各版本之间的差异请参阅 [schemaVersion 历史](#schemaVersion-历史)。
+- term artifacts: 将产物名称映射到 `Artifact` 对象的字典。该名称是包作者在 `binaryTarget` 声明中引用的标识符。
 
 ## Artifact
 
@@ -36,27 +32,25 @@ To add a binary target as a dependency, read <doc:AddingDependencies>.
 }
 ```
 
-- term type: The kind of artifact. See [Artifact type values](#Artifact-type-values).
-- term version: A string that presents the artifact's version, matching the format that a developer uses to select the artifact.
-- term variants: An array of `Variant` objects, one per platform/architecture build of the artifact.
+- term type: 产物的种类。请参阅 [Artifact 类型取值](#Artifact-类型取值)。
+- term version: 表示产物版本的字符串，其格式与开发者选择该产物时使用的格式一致。
+- term variants: `Variant` 对象的数组，产物的每个平台/架构构建对应一个对象。
 
-### Artifact type values
+### Artifact 类型取值
 
-| Value | Description | Reference |
+| 值 | 描述 | 参考 |
 |---|---|---|
-| `executable` | A command-line executable tool | [SE-0305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md) |
-| `staticLibrary` | A C-ABI static library, with headers and an optional module map | [SE-0482](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md) |
-| `swiftSDK` | A Swift SDK for cross-compilation | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
-| `crossCompilationDestination` | The original name for `swiftSDK`, which Swift Package Manager still accepts and warns about but doesn't formally deprecate. | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
-| `experimentalWindowsDLL` | Experimental support for Windows DLLs | |
+| `executable` | 命令行可执行工具 | [SE-0305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md) |
+| `staticLibrary` | C-ABI 静态库，带有头文件和可选的模块映射 | [SE-0482](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md) |
+| `swiftSDK` | 用于交叉编译的 Swift SDK | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
+| `crossCompilationDestination` | `swiftSDK` 的原始名称。Swift 包管理器仍然接受该名称并会发出警告，但并未正式弃用它。 | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
+| `experimentalWindowsDLL` | 对 Windows DLL 的实验性支持 | |
 
-`swiftSDK` and `crossCompilationDestination` bundles also carry a sibling `swift-sdk.json` file with additional fields not covered in this reference. See [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) for the full `swiftSDK` schema.
+`swiftSDK` 和 `crossCompilationDestination` bundle 还附带一个同级的 `swift-sdk.json` 文件，其中包含本参考未涵盖的其他字段。完整的 `swiftSDK` 模式请参阅 [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md)。
 
-The `experimentalWindowsDLL` type supports a specific use case: an executable target that needs DLLs at runtime.
-The bundle places the required DLLs in the same bin path as the executable, so the executable can load them.
-Nothing else replaces this form of prebuilt binary, so Swift Package Manager keeps accepting the type.
+`experimentalWindowsDLL` 类型用于一种特定场景：可执行 target 在运行时需要 DLL。bundle 会把所需的 DLL 放在与可执行文件相同的 bin 路径中，以便可执行文件加载它们。目前没有其他方式可以替代这种形式的预构建二进制文件，因此 Swift 包管理器会继续接受该类型。
 
-`ArtifactType` doesn't have a `dynamicLibrary` case.
+`ArtifactType` 没有 `dynamicLibrary` 成员。
 
 ## Variant
 
@@ -68,12 +62,12 @@ Nothing else replaces this form of prebuilt binary, so Swift Package Manager kee
 }
 ```
 
-- term path: The path to the binary for this variant, relative to the bundle root.
-- term supportedTriples: An array of target triple strings this variant supports. The manifest parser treats the field as optional, but the artifact type determines what happens when it's missing. Include it for every variant.
-  - For `executable` and `experimentalWindowsDLL` artifacts, a missing `supportedTriples` is an error.
-  - For `staticLibrary` artifacts, a missing `supportedTriples` isn't a manifest error. The variant doesn't match any platform, and Swift Package Manager doesn't warn about it. The build then fails, and the failure depends on the build system. The Swift Build system can fail at link time on archives built for other platforms. The native build system fails on the library's headers.
-  - Swift Package Manager ignores the OS version in a triple when it compares triples. A variant that lists `arm64-apple-macosx` matches a host triple of `arm64-apple-macosx15.0`.
-- term staticLibraryMetadata: An optional `StaticLibraryMetadata` object, present for `staticLibrary` variants that Swift targets import.
+- term path: 此变体的二进制文件路径，相对于 bundle 根目录。
+- term supportedTriples: 此变体支持的目标三元组字符串数组。清单解析器将该字段视为可选字段，但缺少该字段时会发生什么取决于产物类型。请为每个变体都提供该字段。
+  - 对于 `executable` 和 `experimentalWindowsDLL` 产物，缺少 `supportedTriples` 会产生错误。
+  - 对于 `staticLibrary` 产物，缺少 `supportedTriples` 不算清单错误。此时该变体不匹配任何平台，Swift 包管理器也不会对此发出警告。随后构建会失败，具体的失败方式取决于构建系统。Swift Build 构建系统可能会在链接时因为为其他平台构建的归档文件而失败；原生构建系统则会在处理库的头文件时失败。
+  - Swift 包管理器在比较三元组时会忽略其中的操作系统版本。列出了 `arm64-apple-macosx` 的变体可以匹配 `arm64-apple-macosx15.0` 这一主机三元组。
+- term staticLibraryMetadata: 可选的 `StaticLibraryMetadata` 对象，存在于供 Swift target 导入的 `staticLibrary` 变体中。
 
 ## StaticLibraryMetadata
 
@@ -84,10 +78,10 @@ Nothing else replaces this form of prebuilt binary, so Swift Package Manager kee
 }
 ```
 
-- term headerPaths: An array of paths, relative to the bundle root, to directories that contain the library's public headers.
-- term moduleMapPath: An optional path, relative to the bundle root, to a module map for the library. The module map allows Swift to import a library. Each variant supports exactly one module map.
+- term headerPaths: 路径数组，指向包含该库公共头文件的目录，路径相对于 bundle 根目录。
+- term moduleMapPath: 可选路径，指向该库的模块映射，路径相对于 bundle 根目录。模块映射让 Swift 可以导入库。每个变体只支持一个模块映射。
 
-## Manifest examples
+## 清单示例
 
 ### executable
 
@@ -115,7 +109,7 @@ Nothing else replaces this form of prebuilt binary, so Swift Package Manager kee
 
 ### staticLibrary
 
-A multi-platform, multi-architecture static library, adapted from `Fixtures/BinaryLibraries/Static/Package1/Simple.artifactbundle/info.json`:
+一个多平台、多架构的静态库，改编自 `Fixtures/BinaryLibraries/Static/Package1/Simple.artifactbundle/info.json`：
 
 ```json
 {
@@ -155,25 +149,25 @@ A multi-platform, multi-architecture static library, adapted from `Fixtures/Bina
 }
 ```
 
-The fixture also includes Linux `arm64`, Windows `arm64`, FreeBSD `arm64`, and FreeBSD `x86_64` variants. This example shares one variant per platform family for brevity.
+该测试夹具还包含 Linux `arm64`、Windows `arm64`、FreeBSD `arm64` 和 FreeBSD `x86_64` 变体。为简洁起见，本示例每个平台系列只展示一个变体。
 
-### Auditing static library artifacts
+### 审查静态库产物
 
-Swift Package Manager ships the `swift package experimental-audit-binary-artifact <path>` command, which scans a static library binary artifact for undefined symbols.
+Swift 包管理器提供了 `swift package experimental-audit-binary-artifact <path>` 命令，用于扫描静态库二进制产物中的未定义符号。
 
-## schemaVersion history
+## schemaVersion 历史
 
-| Version | Adds | Reference |
+| 版本 | 新增内容 | 参考 |
 |---|---|---|
-| `1.0` | Baseline: `executable` artifacts | [SE-0305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md) |
-| `1.1` | `swiftSDK`/`crossCompilationDestination` artifacts | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
-| `1.2` | `staticLibrary` artifacts and `staticLibraryMetadata` | [SE-0482](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md) |
+| `1.0` | 基线：`executable` 产物 | [SE-0305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md) |
+| `1.1` | `swiftSDK`/`crossCompilationDestination` 产物 | [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md) |
+| `1.2` | `staticLibrary` 产物和 `staticLibraryMetadata` | [SE-0482](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md) |
 
 ## See Also
 
-- [SE-0305: Package Manager Binary Target Improvements](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md)
-- [SE-0387: Swift SDKs for Cross-Compilation](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md)
-- [SE-0482: Binary Static Library Dependencies](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md)
+- [SE-0305：包管理器二进制 target 改进](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md)
+- [SE-0387：用于交叉编译的 Swift SDK](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md)
+- [SE-0482：二进制静态库依赖](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0482-swiftpm-static-library-binary-target-non-apple-platforms.md)
 - <doc:CreatingCLanguageTargets>
 - <doc:ModuleMapReference>
 - <doc:DebuggingModuleMaps>

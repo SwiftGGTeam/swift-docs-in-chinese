@@ -1,27 +1,27 @@
 # ``PackageManagerDocs``
 
 @Metadata {
-    @DisplayName("Package Manager (SwiftPM)")
+    @DisplayName("包管理器（SwiftPM）")
     @TitleHeading("Tool")
 }
 
-Organize, manage, and edit Swift packages.
+组织、管理和编辑 Swift 包。
 
-## Overview
+## 概述
 
-The Swift Package Manager lets you share your code as a package, depend on and use other shared packages, as well as build, test, document, and run your code.
+Swift 包管理器让你可以将代码作为包共享，依赖并使用其他共享的包，还可以构建、测试、编写文档以及运行你的代码。
 
-> Note: Swift Package Manager [introduced the Swift Build build system as a preview](<doc:SwiftBuildPreview>) in Swift 6.3, and [adopted it as the default build system ](<doc:6.4>) in Swift 6.4.
+> Note: Swift 包管理器在 Swift 6.3 中[以预览形式引入了 Swift Build 构建系统](<doc:SwiftBuildPreview>)，并在 Swift 6.4 中[将其采用为默认构建系统](<doc:6.4>)。
 
 ## Topics
 
-### Essentials
+### 基础知识
 
 - <doc:GettingStarted>
 - <doc:IntroducingPackages>
 - <doc:PackageSecurity>
 
-### Building Packages
+### 构建包
 
 - <doc:CreatingSwiftPackage>
 - <doc:SettingSwiftToolsVersion>
@@ -35,12 +35,12 @@ The Swift Package Manager lets you share your code as a package, depend on and u
 - <doc:ContinuousIntegration>
 - <doc:UsingShellCompletion>
 
-### Dependencies
+### 依赖
 - <doc:AddingDependencies>
 - <doc:UsingSwiftPackageRegistry>
 - <doc:BundlingResources>
 
-### Targets
+### Target
 - <doc:CreatingCLanguageTargets>
 - <doc:CreatingMixedLanguageTargets>
 - <doc:ModuleMaps>
@@ -49,11 +49,11 @@ The Swift Package Manager lets you share your code as a package, depend on and u
 - <doc:TroubleshootingArtifactBundles>
 - <doc:ModuleAliasing>
 
-### Sharing Packages
+### 共享包
 - <doc:ReleasingPublishingAPackage>
 - <doc:PackageCollections>
 
-### Extending Package Manager
+### 扩展包管理器
 - <doc:Plugins>
 - <doc:BinaryExecutablePlugins>
 - <doc:SwiftPMAsALibrary>
@@ -66,7 +66,7 @@ The Swift Package Manager lets you share your code as a package, depend on and u
 <!-- - <doc:swift-container-plugin> -->
 
 <!-- reference content for the CLI commands `swift ...` -->
-### Swift Commands
+### Swift 命令
 
 - <doc:SwiftBuild>
 - <doc:SwiftTest>
@@ -76,10 +76,10 @@ The Swift Package Manager lets you share your code as a package, depend on and u
 - <doc:SwiftPackageCollectionCommands>
 - <doc:SwiftRun>
 
-### Design
+### 设计
 
 - <doc:RegistryServerSpecification>
 
-### Releases
+### 发布版本
 
 - <doc:ReleaseNotes>

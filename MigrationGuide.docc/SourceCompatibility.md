@@ -1,140 +1,131 @@
-# Source Compatibility
+# 源码兼容性
 
-See an overview of potential source compatibility issues.
+概览可能出现的源码兼容性问题。
 
-Swift 6 includes a number of evolution proposals that could potentially affect
-source compatibility.
-These are all opt-in for the Swift 5 language mode.
+Swift 6 包含了一些可能影响源码兼容性的演进提案。在 Swift 5 语言模式下，这些提案都需要主动选择启用。
 
-> Note: For the previous release’s Migration Guide, see [Migrating to Swift 5][swift5].
+> Note: 关于上一个版本的迁移指南，请参阅[迁移到 Swift 5][swift5]。
 
 [swift5]: https://www.swift.org/migration-guide-swift5/
 
-## Handling Future Enum Cases
+## 处理未来的枚举成员
 
 [SE-0192][]: `NonfrozenEnumExhaustivity`
 
-Lack of a required `@unknown default` has changed from a warning to an error.
+缺少必需的 `@unknown default` 已从警告变为错误。
 
 [SE-0192]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0192-non-exhaustive-enums.md
 
-## Concise magic file names
+## 简洁的魔法文件名
 
 [SE-0274][]: `ConciseMagicFile`
 
-The special expression `#file` has changed to a human-readable string
-containing the filename and module name.
+特殊表达式 `#file` 已改为一个人类可读的字符串，其中包含文件名和模块名。
 
 [SE-0274]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0274-magic-file.md
 
-## Forward-scan matching for trailing closures
+## 尾随闭包的前向扫描匹配
 
 [SE-0286][]: `ForwardTrailingClosures`
 
-Could affect code involving multiple, defaulted closure parameters.
+可能会影响涉及多个带默认值的闭包参数的代码。
 
 [SE-0286]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0286-forward-scan-trailing-closures.md
 
-## Incremental migration to concurrency checking
+## 渐进式迁移到并发检查
 
 [SE-0337][]: `StrictConcurrency`
 
-Will introduce errors for any code that risks data races.
+会对任何存在数据竞争风险的代码报错。
 
 [SE-0337]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0337-support-incremental-migration-to-concurrency-checking.md
 
-> Note: This feature implicitly also enables [`IsolatedDefaultValues`](#Isolated-default-value-expressions),
-[`GlobalConcurrency`](#Strict-concurrency-for-global-variables),
-and [`RegionBasedIsolation`](#Region-based-Isolation).
+> Note: 此特性还会隐式启用 [`IsolatedDefaultValues`](#隔离的默认值表达式)、[`GlobalConcurrency`](#全局变量的严格并发检查)和 [`RegionBasedIsolation`](#基于区域的隔离)。
 
-## Implicitly Opened Existentials
+## 隐式打开的存在类型
 
 [SE-0352][]: `ImplicitOpenExistentials`
 
-Could affect overload resolution for functions that involve both
-existentials and generic types.
+可能会影响同时涉及存在类型和泛型类型的函数的重载决议。
 
 [SE-0352]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0352-implicit-open-existentials.md
 
-## Regex Literals
+## 正则表达式字面量
 
 [SE-0354][]: `BareSlashRegexLiterals`
 
-Could impact the parsing of code that was previously using a bare slash.
+可能会影响以前使用单独斜杠的代码的解析。
 
 [SE-0354]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0354-regex-literals.md
 
-## Deprecate @UIApplicationMain and @NSApplicationMain
+## 弃用 @UIApplicationMain 和 @NSApplicationMain
 
 [SE-0383][]: `DeprecateApplicationMain`
 
-Will introduce an error for any code that has not migrated to using `@main`.
+会对任何尚未迁移到使用 `@main` 的代码报错。
 
 [SE-0383]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0383-deprecate-uiapplicationmain-and-nsapplicationmain.md
 
-## Importing Forward Declared Objective-C Interfaces and Protocols
+## 导入前向声明的 Objective-C 接口和协议
 
 [SE-0384][]: `ImportObjcForwardDeclarations`
 
-Will expose previously-invisible types that could conflict with existing
-sources.
+会暴露以前不可见的类型，这些类型可能与现有源码冲突。
 
 [SE-0384]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0384-importing-forward-declared-objc-interfaces-and-protocols.md
 
-## Remove Actor Isolation Inference caused by Property Wrappers
+## 移除由属性包装器引起的 actor 隔离推断
 
 [SE-0401][]: `DisableOutwardActorInference`
 
-Could change the inferred isolation of a type and its members.
+可能会改变某个类型及其成员被推断出的隔离。
 
 [SE-0401]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0401-remove-property-wrapper-isolation.md
 
-## Isolated default value expressions
+## 隔离的默认值表达式
 
 [SE-0411][]: `IsolatedDefaultValues`
 
-Will introduce errors for code that risks data races.
+会对存在数据竞争风险的代码报错。
 
 [SE-0411]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0411-isolated-default-values.md
 
-##  Strict concurrency for global variables
+## 全局变量的严格并发检查
 
 [SE-0412][]: `GlobalConcurrency`
 
-Will introduce errors for code that risks data races.
+会对存在数据竞争风险的代码报错。
 
 [SE-0412]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0412-strict-concurrency-for-global-variables.md
 
-## Region based Isolation
+## 基于区域的隔离
 
 [SE-0414][]: `RegionBasedIsolation`
 
-Increases the constraints of the `Actor.assumeIsolated` function.
+增加了对 `Actor.assumeIsolated` 函数的约束。
 
 [SE-0414]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0414-region-based-isolation.md
 
-## Inferring `Sendable` for methods and key path literals
+## 为方法和键路径字面量推断 `Sendable`
 
 [SE-0418][]: `InferSendableFromCaptures`
 
-Could affect overload resolution for functions that differ only by sendability.
+可能会影响仅在可发送性上有所不同的函数的重载决议。
 
 [SE-0418]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0418-inferring-sendable-for-methods.md
 
-## Dynamic actor isolation enforcement from non-strict-concurrency contexts
+## 在非严格并发上下文中强制执行动态 actor 隔离
 
 [SE-0423][]: `DynamicActorIsolation`
 
-Introduces new assertions that could affect existing code if the runtime
-isolation does not match expectations.
+引入了新的断言，如果运行时的隔离与预期不符，可能会影响现有代码。
 
 [SE-0423]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0423-dynamic-actor-isolation.md
 
-## Usability of global-actor-isolated types
+## 全局 actor 隔离类型的易用性
 
 [SE-0434][]: `GlobalActorIsolatedTypesUsability`
 
-Could affect type inference and overload resolution for functions that are
-globally-isolated but not `@Sendable`. 
+可能会影响那些被全局隔离但不是 `@Sendable` 的函数的类型推断和重载决议。
 
 [SE-0434]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0434-global-actor-isolated-types-usability.md

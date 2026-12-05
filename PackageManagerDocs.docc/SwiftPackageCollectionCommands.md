@@ -1,6 +1,6 @@
 # swift package-collection
 
-Interact with package collections.
+与包集合交互。
 
 @Metadata {
     @PageImage(purpose: icon, source: command-icon)
@@ -8,25 +8,25 @@ Interact with package collections.
 
 ## Overview
 
-Overview of package manager commands here...
+包管理器命令概述……
 
 <!-- reference content for the CLI commands `swift package ...` -->
 
 ## Topics 
 
-### Adding a package collection
+### 添加包集合
 - <doc:PackageCollectionAdd>
 
-### Finding package collections
+### 查找包集合
 - <doc:PackageCollectionSearch>
 
-### Updating package collection
+### 更新包集合
 - <doc:PackageCollectionRefresh>
 
-### Inspecting package collections
+### 查看包集合
 - <doc:PackageCollectionList>
 - <doc:PackageCollectionDescribe>
 
-### Removing a package collection
+### 移除包集合
 - <doc:PackageCollectionRemove>
 

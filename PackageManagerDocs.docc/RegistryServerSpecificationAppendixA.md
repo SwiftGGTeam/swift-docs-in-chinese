@@ -1,11 +1,9 @@
-# Appendix A - OpenAPI Document
+# 附录 A - OpenAPI 文档
 
-Non-normative OpenAPI (v3) description of the registry service.
+包注册中心服务的非规范性 OpenAPI（v3）描述。
 
-The following [OpenAPI (v3) specification][OAS] is non-normative,
-and is provided for the convenience of
-developers interested in building their own package registry.
+以下 [OpenAPI（v3）规范][OAS] 是非规范性的，仅为方便有意构建自己的包注册中心的开发者而提供。
 
-See [registry.openapi.yaml](https://github.com/swiftlang/swift-package-manager/blob/main/Documentation/PackageRegistry/registry.openapi.yaml).
+参见 [registry.openapi.yaml](https://github.com/swiftlang/swift-package-manager/blob/main/Documentation/PackageRegistry/registry.openapi.yaml)。
 
 [OAS]: https://swagger.io/specification/ "OpenAPI Specification"

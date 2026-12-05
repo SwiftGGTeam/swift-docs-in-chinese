@@ -1,48 +1,37 @@
-# Resolving package dependency failures
+# 解决包依赖失败
 
-Understand dependency failure scenarios.
+了解依赖失败的各种情形。
 
-## Overview
+## 概述
 
-You define constraints for dependencies when you add them to your package, and those constraints can not always be met.
+在将依赖添加到包中时，你会为它们定义约束，而这些约束并不总能被满足。
 
-Prior to running a build or test, or when you run <doc:PackageResolve>, the package manager walks through the dependencies in your package, and all their dependencies recursively, to build a complete list.
-It then attempts to choose a version of each dependency that fits within the constraints of your package, and any constraints provided by your dependencies.
+在运行构建或测试之前，或者在你运行 <doc:PackageResolve> 时，包管理器会遍历你的包中的依赖，并递归地遍历它们的所有依赖，以构建一个完整的列表。然后，它会尝试为每个依赖选择一个既满足你的包的约束、又满足你的依赖所提供的任何约束的版本。
 
-If all the dependencies are available and resolved, the versions are recorded locally in the file `Package.resolved`.
-You can view these dependencies using the command <doc:PackageShowDependencies>, which provides a succint list of the entire set of dependencies.
+如果所有依赖都可用并已解析，这些版本会被记录在本地的 `Package.resolved` 文件中。你可以使用命令 <doc:PackageShowDependencies> 查看这些依赖，它会简洁地列出完整的依赖集合。
 
-If the dependencies can't be resolved, for example when the packages your package depends on have conflicting constraints, the package manager returns an error, describing the conflicting constraint: 
+如果无法解析依赖，例如当你的包所依赖的包之间存在相互冲突的约束时，包管理器会返回一个错误，描述发生冲突的约束：
 ```
 error: Dependencies could not be resolved because root depends on 'pkgb' 0.1.0.
 'pkgb' 0.1.0 cannot be used because 'pkgb' 0.1.0 depends on 'pkga' 0.3.0 and root depends on 'pkga' 0.4.0.
 ```
 
-Rework your dependencies, or update a package you want to depend upon, to resolve any conflicting constraints.
+请调整你的依赖，或者更新你想要依赖的包，以解决任何相互冲突的约束。
 
-### Failure Scenarios
+### 失败情形
 
-There are a variety of scenarios that may occur, including:
+可能出现的情形有很多种，包括：
 
-- term Inappropriate Versioning: A package may specify an inappropriate version for a release. 
-  For example, a version is tagged `1.2.3`, but introduces extensive, breaking API changes that should be reflected by a major version bump to `2.0.0`.
+- term 不恰当的版本号: 包可能为某个发布版本指定了不恰当的版本号。例如，某个版本的标签为 `1.2.3`，但它引入了大量破坏性的 API 变更，而这些变更本应通过将主版本号提升到 `2.0.0` 来体现。
 
-- term Incompatible Major Version Requirements: A package may have dependencies with incompatible version requirements for the same package. 
-  For example, if `Foo` depends on `Baz` at version `~>1.0` and `Bar` depends on `Baz` at version `~>2.0`, then there is no one version of `Baz` that can satisfy both requirements. 
-  This situation often arises when a dependency shared by many packages updates to a new major version, and it takes a long time for all of those packages to update their dependency.
+- term 不兼容的主版本要求: 包的多个依赖可能对同一个包有不兼容的版本要求。例如，如果 `Foo` 依赖 `~>1.0` 版本的 `Baz`，而 `Bar` 依赖 `~>2.0` 版本的 `Baz`，那么不存在一个能同时满足这两个要求的 `Baz` 版本。当许多包共享的某个依赖更新到新的主版本，而所有这些包都需要很长时间才能更新它们的依赖时，往往就会出现这种情况。
 
-- term Incompatible Minor or Update Version Requirements: A package may have dependencies that are specified too strictly, such that version requirements are incompatible for different minor or update versions. 
-  For example, if `Foo` depends on `Baz` at version `==2.0.1` and `Bar` depends on `Baz` at version `==2.0.2`, once again, there is no one version of `Baz` that can satisfy both requirements. 
-  This is often the result of a regression introduced in a patch release of a dependency, which causes a package to lock that dependency to a particular version.
+- term 不兼容的次版本或更新版本要求: 包的依赖可能指定得过于严格，以致对不同次版本或更新版本的版本要求互不兼容。例如，如果 `Foo` 依赖 `==2.0.1` 版本的 `Baz`，而 `Bar` 依赖 `==2.0.2` 版本的 `Baz`，同样不存在一个能同时满足这两个要求的 `Baz` 版本。这通常是由于某个依赖的补丁版本引入了回归问题，导致某个包将该依赖锁定在特定版本上。
 
-- term Namespace Collision: A package may have two or more dependencies that have the same name. 
-  For example, a `Person` package depends on an `Addressable` package that defines a protocol for assigning a mailing address to a person, as well as an `Addressable` package that defines a protocol for speaking formally to another person.
+- term 命名空间冲突: 包可能有两个或多个同名的依赖。例如，一个 `Person` 包依赖一个 `Addressable` 包，它定义了一个用于为某人分配邮寄地址的协议；同时还依赖另一个 `Addressable` 包，它定义了一个用于与他人正式交谈的协议。
 
-- term Broken Software: A package may have a dependency with an outstanding bug that is impacting usability, security, or performance.
-  This may simply be a matter of timeliness on the part of the package maintainers, or a disagreement about their expectations for the package.
+- term 有缺陷的软件: 包的某个依赖可能存在尚未解决的 bug，影响了可用性、安全性或性能。这可能只是包维护者处理是否及时的问题，也可能是双方对该包的预期存在分歧。
 
-- term Global State Conflict: A package may have two or more dependencies that presume to have exclusive access to the same global state.
-  For example, one package may not be able to accommodate another package writing to a particular file path while reading from that same file path.
+- term 全局状态冲突: 包可能有两个或多个依赖，它们都假定自己对同一个全局状态拥有独占访问权。例如，一个包在读取某个文件路径时，可能无法容忍另一个包同时向这个文件路径写入。
 
-- term Package Becomes Unavailable: A package may have a dependency on a package that becomes unavailable.
-  This may be caused by the source URL becoming inaccessible, or maintainers deleting a published version.
+- term 包变得不可用: 包可能依赖一个后来变得不可用的包。这可能是由于源 URL 变得无法访问，或者维护者删除了已发布的版本。

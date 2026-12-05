@@ -31,6 +31,23 @@
 | build system | 构建系统 | |
 | proposal | 提案 | |
 | pitch | 推介 | |
+| artifact（构建产物） | 产物 | artifact bundle 不译 |
+| scratch directory | 暂存目录 | |
+| toolset | 工具集 | |
+| target triple | 目标三元组 | |
+| umbrella header | 伞头文件 | |
+| bridging header | 桥接头文件 | |
+| checkout | 检出 | |
+| source control | 源代码控制 | |
+| package identity | 包标识 | |
+| package release | 包发布版本 | |
+| source archive | 源代码归档 | |
+| scope（注册中心） | 作用域 | |
+| credential store | 凭据存储 | |
+| trust-on-first-use (TOFU) | 首次使用时信任（TOFU） | |
+| signing identity | 签名身份 | |
+| SBOM | 软件物料清单（SBOM） | |
+| RFC 2119 关键词 | 必须（MUST）、不得（MUST NOT）、应当（SHOULD）、不应当（SHOULD NOT）、可以（MAY） | |
 
 ## 并发（迁移指南）
 
@@ -53,3 +70,11 @@
 | initializer | 构造器 | 与 TSPL 一致 |
 | optional | 可选类型 | |
 | closure | 闭包 | |
+| continuation | 续体 | |
+| critical section | 临界区 | |
+| retroactive conformance | 追溯遵循 | |
+| fix-it | 修复建议 | |
+
+## DocC 特殊标题
+
+`## Topics`、`## See Also` 是 DocC 的保留标题，保持英文；`## Overview` 译作「概述」，命令页的 `## Usage` 译作「用法」。

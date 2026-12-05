@@ -5,37 +5,32 @@
     @Available("Swift", introduced: "5.9")
 }
 
-Log in to a registry.
+登录到注册中心。
 
-## Overview
+## 概述
 
-The package manager verifies the credentials using the registry service's login API.
-If it returns a successful response, the credentials are persisted to the operating system's credential store (for example, Keychain in macOS). On non-macOS platforms, or if the `--netrc` flag is provided, the credentials are persisted to the user-level .netrc (which by default is located at `~/.netrc`).
-The user-level configuration file located at ~/.swiftpm/configuration/registries.json is also updated.
+包管理器会使用注册中心服务的登录 API 验证凭据。如果返回成功响应，凭据会被持久保存到操作系统的凭据存储中（例如 macOS 中的钥匙串）。在非 macOS 平台上，或者提供了 `--netrc` 标志时，凭据会被持久保存到用户级的 .netrc 文件中（默认位于 `~/.netrc`）。位于 ~/.swiftpm/configuration/registries.json 的用户级配置文件也会随之更新。
 
-The `url` should be the registry's base URL (for example, `https://example-registry.com`).
-If the location of the login API endpoint is not `/login` (for example, `https://example-registry.com/api/v1/login`), provide the full URL.
+`url` 应为注册中心的基础 URL（例如 `https://example-registry.com`）。如果登录 API 端点的位置不是 `/login`（例如 `https://example-registry.com/api/v1/login`），请提供完整的 URL。
 
-The URL must be HTTPS.
+URL 必须使用 HTTPS。
 
-The table below shows the supported authentication types and their required option(s):
+下表列出了支持的认证类型及其必需的选项：
 
-| Authentication Method   | Required Option(s)        |
+| 认证方式   | 必需的选项        |
 | ----------------------- | ------------------------- |
-| Basic                   |  --username, --password   |
-| Token                   |  --token                  |
+| 基本认证（Basic）                   |  --username, --password   |
+| 令牌认证（Token）                   |  --token                  |
 
-The tool analyzes the provided options to determine the authentication type and prompt (that is, interactive mode) for the password/token if it is missing.
-For example, if only `--username` is present, the tool assumes basic authentication and prompts for the password.
+该工具会分析所提供的选项来确定认证类型，并在缺少密码或令牌时提示输入（即交互模式）。例如，如果只提供了 `--username`，工具会假定使用基本认证，并提示输入密码。
 
-For non-interactive mode, provide the `--password` or `--token` option as required or make sure the secret is present in credential storage.
+在非交互模式下，请根据需要提供 `--password` 或 `--token` 选项，或者确保凭据存储中已有相应的密钥。
 
-If the operating system's credential store is not supported, the tool prompts the user for confirmation before writing credentials to the less secure netrc file.
-Use `--no-confirm` to disable this confirmation.
+如果不支持操作系统的凭据存储，工具会在把凭据写入安全性较低的 netrc 文件之前提示用户确认。使用 `--no-confirm` 可以禁用此确认。
 
-To force usage of netrc file instead of the operating system's credential store, pass the `--netrc` flag.
+要强制使用 netrc 文件而不是操作系统的凭据存储，请传入 `--netrc` 标志。
 
-### Example: basic authentication (macOS, interactive)
+### 示例：基本认证（macOS，交互式）
 
 ```bash
 > swift package-registry login https://example-registry.com \
@@ -46,9 +41,9 @@ Login successful.
 Credentials have been saved to the operating system's secure credential store.
 ```
 
-An entry for `example-registry.com` is added to Keychain.
+钥匙串中会添加一个 `example-registry.com` 条目。
 
-Package manager updated `registries.json` to indicate that `example-registry.com` requires basic authentication:
+包管理器更新了 `registries.json`，表明 `example-registry.com` 需要基本认证：
 
 {
   "authentication": {
@@ -60,7 +55,7 @@ Package manager updated `registries.json` to indicate that `example-registry.com
   ...
 }
 
-### Example: basic authentication (operating system's credential store not supported, interactive)
+### 示例：基本认证（不支持操作系统的凭据存储，交互式）
 
 ```bash
 > swift package-registry login https://example-registry.com \
@@ -75,7 +70,7 @@ Continue? (Yes/No): Yes
 
 Credentials have been saved to netrc file.
 ```
-An entry for `example-registry.com` is added to the netrc file:
+netrc 文件中会添加一个 `example-registry.com` 条目：
 
 ```bash
 machine example-registry.com
@@ -83,7 +78,7 @@ login jappleseed
 password alpine
 ```
 
-Package manager updates `registries.json` to indicate that example-registry.com requires basic authentication:
+包管理器会更新 `registries.json`，表明 example-registry.com 需要基本认证：
 
 ```json
 {
@@ -97,7 +92,7 @@ Package manager updates `registries.json` to indicate that example-registry.com 
 }
 ```
 
-### Example: basic authentication (use netrc file instead of operating system's credential store, interactive)
+### 示例：基本认证（使用 netrc 文件而不是操作系统的凭据存储，交互式）
 
 ```bash
 > swift package-registry login https://example-registry.com \
@@ -114,7 +109,7 @@ Continue? (Yes/No): Yes
 Credentials have been saved to netrc file.
 ```
 
-An entry for `example-registry.com` is added to the netrc file:
+netrc 文件中会添加一个 `example-registry.com` 条目：
 
 ```bash
 machine example-registry.com
@@ -122,7 +117,7 @@ login jappleseed
 password alpine
 ```
 
-Package manager updates `registries.json` to indicate that `example-registry.com` requires basic authentication:
+包管理器会更新 `registries.json`，表明 `example-registry.com` 需要基本认证：
 
 ```json
 {
@@ -136,7 +131,7 @@ Package manager updates `registries.json` to indicate that `example-registry.com
 }
 ```
 
-### Example: basic authentication (operating system's credential store not supported, non-interactive)
+### 示例：基本认证（不支持操作系统的凭据存储，非交互式）
 
 ```bash
 > swift package-registry login https://example-registry.com \
@@ -148,14 +143,14 @@ Login successful.
 Credentials have been saved to netrc file.
 ```
 
-An entry for `example-registry.com` is added to the netrc file:
+netrc 文件中会添加一个 `example-registry.com` 条目：
 
 ```bash
 machine example-registry.com
 login jappleseed
 password alpine
 ```
-Package manager updates `registries.json` to indicate that `example-registry.com` requires basic authentication:
+包管理器会更新 `registries.json`，表明 `example-registry.com` 需要基本认证：
 
 ```json
 {
@@ -169,7 +164,7 @@ Package manager updates `registries.json` to indicate that `example-registry.com
 }
 ```
 
-### Example: basic authentication (operating system's credential store not supported, non-interactive, non-default login URL)
+### 示例：基本认证（不支持操作系统的凭据存储，非交互式，非默认登录 URL）
 
 ```bash
 > swift package-registry login https://example-registry.com/api/v1/login \
@@ -180,14 +175,14 @@ Package manager updates `registries.json` to indicate that `example-registry.com
 Login successful.
 Credentials have been saved to netrc file.
 ```
-An entry for `example-registry.com` is added to the netrc file:
+netrc 文件中会添加一个 `example-registry.com` 条目：
 
 ```bash
 machine example-registry.com
 login jappleseed
 password alpine
 ```
-Package manager updates `registries.json` to indicate that `example-registry.com` requires basic authentication:
+包管理器会更新 `registries.json`，表明 `example-registry.com` 需要基本认证：
 
 ```json
 {
@@ -202,20 +197,20 @@ Package manager updates `registries.json` to indicate that `example-registry.com
 }
 ```
 
-### Example: token authentication
+### 示例：令牌认证
 
 ```bash
 > swift package-registry login https://example-registry.com \
     --token jappleseedstoken
 ```
-An entry for `example-registry.com` is added to the operating system's credential store if supported, or the user-level netrc file otherwise:
+如果支持操作系统的凭据存储，会在其中添加一个 `example-registry.com` 条目；否则会添加到用户级的 netrc 文件中：
 
 ```bash
 machine example-registry.com
 login token
 password jappleseedstoken
 ```
-Package manager updates `registries.json` to indicate that `example-registry.com` requires token authentication:
+包管理器会更新 `registries.json`，表明 `example-registry.com` 需要令牌认证：
 
 ```json
 {
@@ -229,7 +224,7 @@ Package manager updates `registries.json` to indicate that `example-registry.com
 }
 ```
 
-### Usage
+### 用法
 
 ```
 package-registry login [--package-path=<package-path>]
@@ -279,48 +274,47 @@ package-registry login [--package-path=<package-path>]
 
 - term **--package-path=\<package-path\>**:
 
-*Specify the package path to operate on (default current directory). This changes the working directory before any other operation.*
+*指定要操作的包路径（默认为当前目录）。这会在执行任何其他操作之前更改工作目录。*
 
 
 - term **--cache-path=\<cache-path\>**:
 
-*Specify the shared cache directory path.*
+*指定共享缓存目录的路径。*
 
 
 - term **--config-path=\<config-path\>**:
 
-*Specify the shared configuration directory path.*
+*指定共享配置目录的路径。*
 
 
 - term **--security-path=\<security-path\>**:
 
-*Specify the shared security directory path.*
+*指定共享安全目录的路径。*
 
 
 - term **--scratch-path=\<scratch-path\>**:
 
-*Specify a custom scratch directory path. (default .build)*
+*指定自定义的暂存目录路径。（默认为 .build）*
 
 
 - term **--swift-sdks-path=\<swift-sdks-path\>**:
 
-*Path to the directory containing installed Swift SDKs.*
+*包含已安装 Swift SDK 的目录路径。*
 
 
 - term **--toolset=\<toolset\>**:
 
-*Specify a toolset JSON file to use when building for the target platform. Use the option multiple times to specify more than one toolset. Toolsets will be merged in the order they're specified into a single final toolset for the current build.*
+*指定为目标平台构建时使用的工具集 JSON 文件。多次使用该选项可以指定多个工具集。这些工具集会按照指定的顺序合并为当前构建所用的单个最终工具集。*
 
 
 - term **--pkg-config-path=\<pkg-config-path\>**:
 
-*Specify alternative path to search for pkg-config `.pc` files. Use the option multiple times to
-specify more than one path.*
+*指定搜索 pkg-config `.pc` 文件的备用路径。多次使用该选项可以指定多个路径。*
 
 
 - term **--enable-dependency-cache|disable-dependency-cache**:
 
-*Use a shared cache when fetching dependencies.*
+*获取依赖时使用共享缓存。*
 
 
 - term **--enable-build-manifest-caching|disable-build-manifest-caching**:
@@ -328,58 +322,57 @@ specify more than one path.*
 
 - term **--manifest-cache=\<manifest-cache\>**:
 
-*Caching mode of Package.swift manifests. Valid values are: (shared: shared cache, local: package's build directory, none: disabled)*
+*Package.swift 清单的缓存模式。有效值为：（shared：共享缓存；local：包的构建目录；none：禁用）*
 
 
 - term **--enable-experimental-prebuilts|disable-experimental-prebuilts**:
 
-*Whether to use prebuilt swift-syntax libraries for macros.*
+*是否为宏使用预构建的 swift-syntax 库。*
 
 
 - term **--verbose**:
 
-*Increase verbosity to include informational output.*
+*提高输出的详细程度，包含信息性输出。*
 
 
 - term **--very-verbose|vv**:
 
-*Increase verbosity to include debug output.*
+*提高输出的详细程度，包含调试输出。*
 
 
 - term **--quiet**:
 
-*Decrease verbosity to only include error output.*
+*降低输出的详细程度，仅包含错误输出。*
 
 
 - term **--color-diagnostics|no-color-diagnostics**:
 
-*Enables or disables color diagnostics when printing to a TTY. 
-By default, color diagnostics are enabled when connected to a TTY and disabled otherwise.*
+*在输出到 TTY 时启用或禁用彩色诊断信息。默认情况下，连接到 TTY 时启用彩色诊断信息，否则禁用。*
 
 
 - term **--disable-sandbox**:
 
-*Disable using the sandbox when executing subprocesses.*
+*执行子进程时不使用沙盒。*
 
 
 - term **--netrc**:
 
-*Use netrc file even in cases where other credential stores are preferred.*
+*即使在优先使用其他凭据存储的情况下，也使用 netrc 文件。*
 
 
 - term **--enable-netrc|disable-netrc**:
 
-*Load credentials from a netrc file.*
+*从 netrc 文件加载凭据。*
 
 
 - term **--netrc-file=\<netrc-file\>**:
 
-*Specify the netrc file path.*
+*指定 netrc 文件路径。*
 
 
 - term **--enable-keychain|disable-keychain**:
 
-*Search credentials in macOS keychain.*
+*在 macOS 钥匙串中搜索凭据。*
 
 
 - term **--resolver-fingerprint-checking=\<resolver-fingerprint-checking\>**:
@@ -390,7 +383,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--enable-signature-validation|disable-signature-validation**:
 
-*Validate signature of a signed package release downloaded from registry.*
+*验证从注册中心下载的已签名包版本的签名。*
 
 
 - term **--enable-prefetching|disable-prefetching**:
@@ -398,57 +391,57 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file**:
 
-*Only use versions from the Package.resolved file and fail resolution if it is out-of-date.*
+*仅使用 Package.resolved 文件中的版本；如果该文件已过期，则解析失败。*
 
 
 - term **--skip-update**:
 
-*Skip updating dependencies from their remote during a resolution.*
+*在解析期间跳过从远程仓库更新依赖。*
 
 
 - term **--disable-scm-to-registry-transformation**:
 
-*Disable source control to registry transformation.*
+*禁用从源代码控制到注册中心的转换。*
 
 
 - term **--use-registry-identity-for-scm**:
 
-*Look up source control dependencies in the registry and use their registry identity when possible to help deduplicate across the two origins.*
+*在包注册中心中查找源代码控制依赖，并尽可能使用它们在注册中心中的标识，以帮助在这两种来源之间去重。*
 
 
 - term **--replace-scm-with-registry**:
 
-*Look up source control dependencies in the registry and use the registry to retrieve them instead of source control when possible.*
+*在注册中心中查找源代码控制依赖，并尽可能通过注册中心而不是源代码控制来获取它们。*
 
 
 - term **--default-registry-url=\<default-registry-url\>**:
 
-*Default registry URL to use, instead of the registries.json configuration file.*
+*要使用的默认包注册中心 URL，代替 registries.json 配置文件中的设置。*
 
 
 - term **--configuration=\<configuration\>**:
 
-*Build with configuration*
+*使用指定的构建配置进行构建*
 
 
 - term **--=\<Xcc\>**:
 
-*Pass flag through to all C compiler invocations.*
+*将标志传递给所有 C 编译器调用。*
 
 
 - term **--=\<Xswiftc\>**:
 
-*Pass flag through to all Swift compiler invocations.*
+*将标志传递给所有 Swift 编译器调用。*
 
 
 - term **--=\<Xlinker\>**:
 
-*Pass flag through to all linker invocations.*
+*将标志传递给所有链接器调用。*
 
 
 - term **--=\<Xcxx\>**:
 
-*Pass flag through to all C++ compiler invocations.*
+*将标志传递给所有 C++ 编译器调用。*
 
 
 - term **--triple=\<triple\>**:
@@ -462,17 +455,17 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--swift-sdk=\<swift-sdk\>**:
 
-*Filter for selecting a specific Swift SDK to build with.*
+*用于选择构建时所用的特定 Swift SDK 的过滤条件。*
 
 
 - term **--sanitize=\<sanitize\>**:
 
-*Turn on runtime checks for erroneous behavior, possible values: address, thread, undefined, scudo.*
+*开启针对错误行为的运行时检查，可选值：address、thread、undefined、scudo。*
 
 
 - term **--auto-index-store|enable-index-store|disable-index-store**:
 
-*Enable or disable indexing-while-building feature.*
+*启用或禁用边构建边索引功能。*
 
 
 - term **--enable-parseable-module-interfaces**:
@@ -480,7 +473,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--jobs=\<jobs\>**:
 
-*The number of jobs to spawn in parallel during the build process.*
+*构建过程中并行启动的任务数。*
 
 
 - term **--use-integrated-swift-driver**:
@@ -488,7 +481,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--explicit-target-dependency-import-check=\<explicit-target-dependency-import-check\>**:
 
-*A flag that indicates this build should check whether targets only import their explicitly-declared dependencies.*
+*一个标志，表示此次构建应检查各 target 是否只导入了其显式声明的依赖。*
 
 
 - term **--build-system=\<build-system\>**:
@@ -496,55 +489,55 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--=\<debug-info-format\>**:
 
-*The Debug Information Format to use.*
+*要使用的调试信息格式。*
 
 
 - term **--enable-dead-strip|disable-dead-strip**:
 
-*Disable/enable dead code stripping by the linker.*
+*禁用/启用链接器的死代码剥离。*
 
 
 - term **--disable-local-rpath**:
 
-*Disable adding $ORIGIN/@loader_path to the rpath by default.*
+*禁止默认将 $ORIGIN/@loader_path 添加到 rpath 中。*
 
 
 - term **url**:
 
-*The registry URL.*
+*注册中心的 URL。*
 
 
 - term **--username=\<username\>**:
 
-*The username for the registry.*
+*注册中心的用户名。*
 
 
 - term **--password=\<password\>**:
 
-*The password for the registry.*
+*注册中心的密码。*
 
 
 - term **--token=\<token\>**:
 
-*The access token for the registry.*
+*注册中心的访问令牌。*
 
 
 - term **--token-file=\<token-file\>**:
 
-*Path to the file containing access token.*
+*包含访问令牌的文件的路径。*
 
 
 - term **--no-confirm**:
 
-*Allow writing to netrc file without confirmation.*
+*允许不经确认就写入 netrc 文件。*
 
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*
 

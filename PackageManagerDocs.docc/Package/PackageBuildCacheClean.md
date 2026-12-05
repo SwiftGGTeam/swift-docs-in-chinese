@@ -4,7 +4,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-Delete the on-disk build cache.
+删除磁盘上的构建缓存。
 
 ```
 package build-cache clean [--version] [--help]
@@ -12,9 +12,9 @@ package build-cache clean [--version] [--help]
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*

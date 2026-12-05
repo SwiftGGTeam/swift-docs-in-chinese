@@ -1,46 +1,36 @@
-# Adding a dependency on a system library.
+# 添加对系统库的依赖
 
-Define the location for the library and provide module map to expose C headers to Swift. 
+定义库的位置，并提供模块映射以将 C 头文件暴露给 Swift。
 
-## Overview
+## 概述
 
-You can link against system libraries, using them as a dependency in your code, using the package manager. 
-To do so, add a `target` of type [systemLibrary](https://developer.apple.com/documentation/packagedescription/target/systemlibrary(name:path:pkgconfig:providers:)), and a `module.modulemap` for each system library you're using.
+你可以使用包管理器链接系统库，并在代码中将它们用作依赖。为此，请为你使用的每个系统库添加一个类型为 [systemLibrary](https://developer.apple.com/documentation/packagedescription/target/systemlibrary(name:path:pkgconfig:providers:)) 的 `target` 和一个 `module.modulemap`。
 
-### Using pkg-config to provide header and linker search paths
+### 使用 pkg-config 提供头文件和链接器搜索路径
 
-For Unix-like systems, Swift Package Manager can use [pkgConfig](https://en.wikipedia.org/wiki/Pkg-config) to provide the compiler with the paths for including library headers and linking to binaries.
-If your system doesn't provide pkgConfig, or the library doesn't include package config files, you can provide the options to the Swift compiler directly.
+在类 Unix 系统上，Swift 包管理器可以使用 [pkgConfig](https://en.wikipedia.org/wiki/Pkg-config) 为编译器提供引入库头文件和链接二进制文件所需的路径。如果你的系统没有提供 pkgConfig，或者库没有包含包配置文件，你可以直接向 Swift 编译器提供这些选项。
 
-`pkgConfig` looks up libraries by name, which is the parameter that you pass to the systemLibrary target.
-The following two examples illustrate using `libgit2` to manually look up paths for that library: 
+`pkgConfig` 按名称查找库，这个名称就是你传给 systemLibrary target 的参数。下面两个示例展示了如何为 `libgit2` 手动查找该库的路径：
 
 ```bash
 $ pkg-config --cflags libgit2
 -I/opt/homebrew/Cellar/libgit2/1.9.0/include
 ```
 
-To manually provide search paths for headers, use the `-Xcc -I/path/to/include/` as additional parameters to `swift build`.
-To match the above example from `pkgConfig`, the additional command line options would be:
-`-Xcc -I/opt/homebrew/Cellar/libgit2/1.9.0/include`
+要手动提供头文件的搜索路径，请将 `-Xcc -I/path/to/include/` 作为 `swift build` 的附加参数。要与上面 `pkgConfig` 的示例结果相匹配，附加的命令行选项应为：`-Xcc -I/opt/homebrew/Cellar/libgit2/1.9.0/include`
 
 ```bash
 $ pkg-config --libs-only-L libgit2
 -L/opt/homebrew/Cellar/libgit2/1.9.0/lib
 ```
 
-To manually provide search paths for linking to binaries, use the `-Xlinker -L/path/to/include/` as additional parameters to `swift build`.
-To match the above example from `pkgConfig`, the additional command line options would be:
-`-Xlinker -L/opt/homebrew/Cellar/libgit2/1.9.0/lib`.
+要手动提供链接二进制文件的搜索路径，请将 `-Xlinker -L/path/to/include/` 作为 `swift build` 的附加参数。要与上面 `pkgConfig` 的示例结果相匹配，附加的命令行选项应为：`-Xlinker -L/opt/homebrew/Cellar/libgit2/1.9.0/lib`。
 
-### Declaring the system library
+### 声明系统库
 
-The `systemLibrary` definition informs the Swift compiler of where to find the C library.
-When building on Unix-like systems, the package manager can use `pkg-config` to look up where a library is installed.
-Specify the name of the C library you want to look up for the `pkgConfig` parameter.
-To use the Swift Package Manager to install the package locally, if it isn't already installed, you can specify one or more providers.
+`systemLibrary` 定义会告诉 Swift 编译器在哪里找到 C 库。在类 Unix 系统上构建时，包管理器可以使用 `pkg-config` 查找库的安装位置。请为 `pkgConfig` 参数指定你要查找的 C 库的名称。如果希望在本地尚未安装该包时使用 Swift 包管理器来安装它，你可以指定一个或多个提供者（provider）。
 
-The following example provides a declaration for the `libgit2` library, installing the library with homebrew on macOS or apt on a Debian based Linux system:
+下面的示例为 `libgit2` 库提供了一个声明，它在 macOS 上使用 homebrew、在基于 Debian 的 Linux 系统上使用 apt 来安装该库：
 
 ```swift
 .systemLibrary(
@@ -53,17 +43,16 @@ The following example provides a declaration for the `libgit2` library, installi
 )
 ```
 
-### Authoring a module map
+### 编写模块映射
 
-The `module.modulemap` file declares the C library headers, and what parts of them, to expose as one or more clang modules that can be imported in Swift code.
-Each defines:
+`module.modulemap` 文件声明了 C 库的头文件，以及要将其中哪些部分暴露为一个或多个可以在 Swift 代码中导入的 clang 模块。每个模块定义了：
 
-- A name for the module to be exposed
-- One or more header files to reference
-- A reference to the name of the C library
-- One or more export lines that identify what to expose to Swift
+- 要暴露的模块名称
+- 要引用的一个或多个头文件
+- 对 C 库名称的引用
+- 一行或多行 export 语句，用于标识要暴露给 Swift 的内容
 
-For example, the following module map uses the header `git2.h`, links to `libgit2`, and exports all functions defined in the header `git2.h` to Swift:
+例如，下面的模块映射使用头文件 `git2.h`，链接到 `libgit2`，并将头文件 `git2.h` 中定义的所有函数暴露给 Swift：
 
 ```
 module Clibgit [system] {
@@ -73,28 +62,23 @@ module Clibgit [system] {
 }
 ```
 
-Try to reference headers that reside in the same directory or as a local path to provide the greatest flexibility.
-You can use an absolute path, although that makes the declaration more brittle, as different systems install system libraries in a variety of paths.
+尽量引用位于同一目录下的头文件，或者使用本地路径，以获得最大的灵活性。你也可以使用绝对路径，但这会让声明更加脆弱，因为不同的系统会把系统库安装到各种不同的路径下。
 
-> Note: Not all libraries are easily made into modules. You may have to create additional shim headers to provide the Swift compiler with the references needed to fully compile and link the library.
+> Note: 并不是所有的库都能轻松地转换成模块。你可能需要创建额外的垫片（shim）头文件，为 Swift 编译器提供完整编译和链接该库所需的引用。
 
-For more information on the structure of module maps, see the [LLVM](https://llvm.org/) documentation: [Module Map Language](https://clang.llvm.org/docs/Modules.html#module-map-language).
+关于模块映射结构的更多信息，请参阅 [LLVM](https://llvm.org/) 文档：[模块映射语言](https://clang.llvm.org/docs/Modules.html#module-map-language)。
 
-#### Versioning Modules from system libraries
+#### 为来自系统库的模块标注版本
 
-When creating a module map, follow the conventions of system packagers as you name the module with version information.
-For example, the Debian package for `python3` is called `python3`.
-In Debian, there is not a single package for python; the system packagers designed it to be installed side-by-side with other versions.
-Based on that, a recommended name for a module map for `python3` on a Debian system is `CPython3`.
+在创建模块映射时，请遵循系统打包者的惯例，在模块名称中包含版本信息。例如，Debian 中 `python3` 的包名为 `python3`。Debian 中没有单一的 python 包；系统打包者将其设计为可以与其他版本并行安装。基于这一点，在 Debian 系统上为 `python3` 推荐的模块映射名称是 `CPython3`。
 
-#### System Libraries With Optional Dependencies
+#### 带有可选依赖的系统库
 
 <!-- (heckj) I need to verify this is still the case for C libraries with optional dependencies - are distinct packages still needed? -->
 
-To reference a system library with optional dependencies, you need to make another package to represent the optional library.
+要引用带有可选依赖的系统库，你需要再创建一个包来表示这个可选的库。
 
-For example, the library `libarchive` optionally depends on `xz`, which means it can be compiled with `xz` support, but it isn't required. 
-To provide a package that uses libarchive with xz, make a `CArchive+CXz` package that depends on `CXz` and provides `CArchive`.
+例如，库 `libarchive` 可选地依赖 `xz`，这意味着它可以在编译时加入 `xz` 支持，但这并不是必需的。要提供一个使用带 xz 的 libarchive 的包，请创建一个依赖 `CXz` 并提供 `CArchive` 的 `CArchive+CXz` 包。
 
 
 <!--#### Packages That Provide Multiple Libraries-->

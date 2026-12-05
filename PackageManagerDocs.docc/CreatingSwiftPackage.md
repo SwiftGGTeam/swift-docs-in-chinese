@@ -1,29 +1,20 @@
-# Creating a Swift package
+# 创建 Swift 包
 
-Bundle executable or shareable code into a standalone Swift package.
+将可执行代码或可共享代码打包成一个独立的 Swift 包。
 
-## Overview
+## 概述
 
-A Swift package is a directory that contains sources, dependencies, and has a `Package.swift` manifest file at its root.
-Swift packages can provide libraries, executables, tests, plugins, and macros.
-The package manifest defines what is in the package, which is itself written in Swift.
-The [API reference for PackageDescription](https://developer.apple.com/documentation/packagedescription) defines the types, properties, and functions that go into assembling a package manifest.
+Swift 包是一个包含源代码和依赖的目录，其根目录下有一个 `Package.swift` 清单文件。Swift 包可以提供库、可执行文件、测试、插件和宏。包清单定义了包中包含的内容，而清单本身也是用 Swift 编写的。[PackageDescription 的 API 参考](https://developer.apple.com/cn/documentation/packagedescription)定义了用于组装包清单的类型、属性和函数。
 
-### Creating a Library Package
+### 创建库包
 
-Swift package manager supports creating packages using <doc:PackageInit>.
-By default, the package manager creates a package structure focused on providing a library.
-For example, you can create a directory and run the command `swift package init` to create a package:
-
+Swift 包管理器支持使用 <doc:PackageInit> 创建包。默认情况下，包管理器会创建一个侧重于提供库的包结构。例如，你可以创建一个目录，然后运行 `swift package init` 命令来创建包：
 ```bash
 $ mkdir MyPackage
 $ cd MyPackage
 $ swift package init
 ```
-
-The structure provided follows package manager conventions, and provides a fully operational example.
-In addition to the package manifest, Swift sources are collected by target name under the `Sources` directory, and tests collected, also by target name, under the `Tests` directory:
-
+所生成的结构遵循包管理器的约定，并提供了一个可以完整运行的示例。除了包清单之外，Swift 源文件按 target 名称归集在 `Sources` 目录下，测试同样按 target 名称归集在 `Tests` 目录下：
 ```
 ├── Package.swift
 ├── Sources
@@ -33,19 +24,14 @@ In addition to the package manifest, Swift sources are collected by target name 
     └── MyPackageTests
         └── MyPackageTests.swift
 ```
-
-You can immediately use both of <doc:SwiftBuild> and <doc:SwiftTest>:
-
+你可以立即使用 <doc:SwiftBuild> 和 <doc:SwiftTest>：
 ```bash
 $ swift build
 $ swift test
 ```
+### 创建可执行包
 
-### Creating an Executable Package
-
-Swift Package Manager can also create a new package with a simplified structure focused on creating executables.
-For example, create a directory and run the `init` command with the option `--type executable` to get a package that provides a "Hello World" executable:
-
+Swift 包管理器还可以创建一个结构更简单、侧重于构建可执行文件的新包。例如，创建一个目录，然后使用 `--type executable` 选项运行 `init` 命令，就能得到一个提供“Hello World”可执行文件的包：
 ```bash
 $ mkdir MyExecutable
 $ cd MyExecutable
@@ -53,15 +39,11 @@ $ swift package init --type executable
 $ swift run
 Hello, World!
 ```
+还有一个额外的选项，可以创建基于 `swift-argument-parser` 的命令行可执行文件，便于解析命令行参数和组织命令。在 <doc:PackageInit> 中将 `type` 选项设为 `tool` 即可。与 `executable` 模板一样，它也可以完整运行，并且同样会打印“Hello World”。
 
-There is an additional option for creating a command-line executable based on the `swift-argument-parser`, convenient for parsing command line arguments and structuring commands.
-Use `tool` for the `type` option in <doc:PackageInit>.
-Like the `executable` template, it is fully operational and also prints "Hello World".
+### 创建宏包
 
-### Creating a Macro Package
-
-Swift Package Manager can generate boilerplate for custom macros:
-
+Swift 包管理器可以为自定义宏生成样板代码：
 ```bash
 $ mkdir MyMacro
 $ cd MyMacro
@@ -70,17 +52,14 @@ $ swift build
 $ swift run
 The value 42 was produced by the code "a + b"
 ```
+这会创建一个包含以下内容的包：
 
-This creates a package with:
+- 一个 `.macro` 类型的 target，以及它对 [swift-syntax](https://github.com/swiftlang/swift-syntax) 的必要依赖；
+- 一个包含宏代码的库 `.target`；
+- 一个用于运行宏的 `.executableTarget`；
+- 一个用于测试宏实现的 `.testTarget`。
 
-- A `.macro` type target with its required dependencies on [swift-syntax](https://github.com/swiftlang/swift-syntax),
-- A library `.target`  containing the macro's code.
-- An `.executableTarget` for running the macro.
-- A `.testTarget` for test the macro implementation.
-
-> note: A `.testTarget` cannot depend on another `.testTarget`.  To work around this, create a non-test target
-  for the test target to depend on.  A runtime error (sample below) will occur if the "test only" target is added as a
-  dependency on non-test targets.
+> note: 一个 `.testTarget` 不能依赖另一个 `.testTarget`。要解决这个问题，请创建一个非测试 target，供该测试 target 依赖。如果将“仅用于测试”的 target 添加为非测试 target 的依赖，运行时会出现错误（示例如下）。
 >
 >    ```
 >    dyld[67034]: Library not loaded: @rpath/libTesting.dylib
@@ -89,6 +68,4 @@ This creates a package with:
 >    ```
 
 
-The sample macro, `StringifyMacro`, is documented in the Swift Evolution proposal for [Expression Macros](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0382-expression-macros.md)
-and the WWDC [Write Swift macros](https://developer.apple.com/videos/play/wwdc2023/10166) video.
-For further documentation, see macros in [The Swift Programming Language](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/macros/) book.
+示例宏 `StringifyMacro` 在 [表达式宏（Expression Macros）](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0382-expression-macros.md)的 Swift Evolution 提案以及 WWDC 视频 [编写 Swift 宏（Write Swift macros）](https://developer.apple.com/cn/videos/play/wwdc2023/10166) 中都有介绍。更多文档请参阅 [Swift 编程语言](https://doc.swiftgg.team/documentation/the-swift-programming-language/macros/)一书中有关宏的内容。
