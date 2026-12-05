@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - main
+  # 拉取请求只构建、不部署，用来检查翻译能否正常构建
+  pull_request:
+  # 与 docs.swift.org 一样每天构建一次，让尚未翻译的英文文档保持最新
+  schedule:
+    - cron: '0 4 * * *'
   # 允许手动触发
   workflow_dispatch:
 
@@ -15,31 +20,33 @@ permissions:
 
 # 同一时间只运行一个部署，不取消正在进行的部署
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    # 与 swiftlang/docs 构建 docs.swift.org/latest 使用的容器相同
+    container:
+      image: swift:6.4
     steps:
+      - name: Install Python
+        run: apt-get update && apt-get install -y python3
+
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
-      - name: Build with DocC
+      - name: Build documentation
         run: scripts/build.sh _site
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
