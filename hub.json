@@ -1,0 +1,127 @@
+{
+  "title": "Swift 文档",
+  "note": "与 docs.swift.org/latest/documentation/ 的分组和顺序保持一致。local 为本站 DocC 文档的路径；其他条目链接到已有的中文页面，没有中文版的链接到英文原版并在标题后标注「英文」。",
+  "sections": [
+    {
+      "title": null,
+      "items": [
+        {
+          "title": "Swift 编程语言（6.4）",
+          "url": "https://doc.swiftgg.team/documentation/the-swift-programming-language/",
+          "abstract": "用一门现代的通用编程语言，编写安全、快速、富有表现力的代码。"
+        },
+        {
+          "title": "API 设计指南",
+          "url": "https://swift.swiftgg.team/documentation/api-design-guidelines/",
+          "abstract": "通过有效的命名和一致的约定，设计在使用处清晰明了的 Swift API。"
+        }
+      ]
+    },
+    {
+      "title": "库",
+      "items": [
+        {
+          "title": "标准库（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swift",
+          "abstract": "浏览 Swift 标准库提供的基本类型。"
+        },
+        {
+          "title": "Swift Testing（英文）",
+          "url": "https://docs.swift.org/latest/documentation/testing",
+          "abstract": "为你的 Swift 包和 Xcode 项目创建并运行测试。"
+        },
+        {
+          "title": "项目库（英文）",
+          "url": "https://docs.swift.org/latest/documentation/libraries",
+          "abstract": "由 Swift 项目维护的官方库。"
+        }
+      ]
+    },
+    {
+      "title": "工具",
+      "items": [
+        {
+          "title": "Swiftly（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftlydocs",
+          "abstract": "安装和管理你的 Swift 编程语言工具链。"
+        },
+        {
+          "title": "VS Code 的 Swift 扩展（英文）",
+          "url": "https://docs.swift.org/latest/documentation/userdocs",
+          "abstract": "在 Visual Studio Code 中提供 Swift 语言支持。"
+        },
+        {
+          "local": "doc://org.swift.swiftpm/documentation/PackageManagerDocs"
+        },
+        {
+          "title": "DocC（英文）",
+          "url": "https://docs.swift.org/latest/documentation/docc",
+          "abstract": "为你的 Swift 框架或包生成丰富的 API 参考文档和交互式教程。"
+        }
+      ]
+    },
+    {
+      "title": "平台",
+      "items": [
+        {
+          "title": "Android（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftandroid",
+          "abstract": "用 Swift 为 Android 构建原生库和应用，从配置工具链到与 Android 工具集成。"
+        },
+        {
+          "title": "Apple 平台（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftappleplatforms",
+          "abstract": "为 iOS、iPadOS、macOS、watchOS、tvOS 和 visionOS 构建并发布应用。"
+        },
+        {
+          "title": "嵌入式 Swift（英文）",
+          "url": "https://docs.swift.org/latest/documentation/embeddedswift",
+          "abstract": "借助嵌入式 Swift 的编译模式和语言模式，用 Swift 开发裸机、嵌入式和独立运行的软件。"
+        },
+        {
+          "title": "Linux（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftlinux",
+          "abstract": "在 Linux 上构建和托管库、应用与服务。"
+        },
+        {
+          "title": "WebAssembly（Wasm）（英文）",
+          "url": "https://docs.swift.org/latest/documentation/wasmguide",
+          "abstract": "在浏览器内外运行 Swift：与 JavaScript 互操作，移植已有代码。"
+        },
+        {
+          "title": "Windows（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftwindows",
+          "abstract": "在 Windows 上构建和运行 Swift。"
+        }
+      ]
+    },
+    {
+      "title": "互操作",
+      "items": [
+        {
+          "title": "Swift Java（英文）",
+          "url": "https://docs.swift.org/latest/documentation/swiftjavadocumentation",
+          "abstract": "Swift-Java 项目让 Swift 与 Java 能够互操作。"
+        }
+      ]
+    },
+    {
+      "title": "参考",
+      "items": [
+        {
+          "title": "Swift 编译器诊断（英文）",
+          "url": "https://docs.swift.org/latest/documentation/diagnostics",
+          "abstract": "介绍编译器产生的诊断信息，以及控制这些诊断的设置。"
+        },
+        {
+          "local": "doc://org.swift.migration.6/documentation/MigrationGuide"
+        },
+        {
+          "title": "历史文章（英文）",
+          "url": "https://docs.swift.org/latest/documentation/priorarticles",
+          "abstract": "尚未迁入本文档合集的 swift.org 旧文章和指南。"
+        }
+      ]
+    }
+  ]
+}

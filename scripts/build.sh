@@ -27,9 +27,12 @@ build MigrationGuide.docc MigrationGuide org.swift.migration.6
 
 rm -rf "$OUT"
 xcrun docc merge "$WORK"/*.doccarchive \
-  --synthesized-landing-page-name "Swift 中文文档" \
+  --synthesized-landing-page-name "Swift 文档" \
   --synthesized-landing-page-kind "文档" \
   --output-path "$OUT"
+
+# 首页的分组与顺序和 docs.swift.org 保持一致（见 hub.json）
+python3 scripts/hub.py "$OUT"
 
 # 根路径跳转到文档首页
 cat > "$OUT/index.html" <<'HTML'
