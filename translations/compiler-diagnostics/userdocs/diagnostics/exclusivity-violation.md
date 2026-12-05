@@ -1,10 +1,10 @@
-# Overlapping accesses, but operation requires exclusive access (ExclusivityViolation)
+# 访问重叠，但操作需要独占访问（ExclusivityViolation）
 
-## Overview
+## 概述
 
-Swift requires exclusive access to a variable in order to modify that variable. An error is reported if a program attempts to access a variable while it is already in the process of being accessed via another name. These issues can often be resolved by making a local copy of a variable before modifying it.
+Swift 要求在修改一个变量时对它拥有独占访问权。如果程序试图在某个变量正通过另一个名称被访问的过程中访问该变量，就会报错。通常可以在修改变量之前先创建它的一个局部副本来解决这些问题。
 
-In the following example, `count` is accessed for modification by passing it as an `inout` argument to `modifyTwice`. This `inout` access to `count` lasts for the entire duration of the `modifyTwice` function call. The exclusivity violation occurs because the `modifier` closure also accesses `count` via the name `$0` while the first access is in progress.
+在下面的例子中，`count` 被作为 `inout` 实参传给 `modifyTwice`，从而被以修改为目的进行访问。这个对 `count` 的 `inout` 访问会持续整个 `modifyTwice` 函数调用期间。之所以发生独占性冲突，是因为在第一次访问仍在进行时，`modifier` 闭包又通过名称 `$0` 访问了 `count`。
 
 ```swift
 func modifyTwice(_ value: inout Int, by modifier: (inout Int) -> ()) {
@@ -19,7 +19,7 @@ func testCount() {
 }
 ```
 
-This exclusivity violation can be fixed by introducing a local variable to track the value the `modifier` closure should add to its argument.
+可以引入一个局部变量来记录 `modifier` 闭包应当加到其实参上的值，从而修复这个独占性冲突。
 
 ```swift
 func modifyTwice(_ value: inout Int, by modifier: (inout Int) -> ()) {
@@ -35,9 +35,9 @@ func testCount() {
 }
 ```
 
-In this updated program, `count` and `$0` no longer refer to the same variable, so accessing them at the same time does not violate exclusivity.
+在这个更新后的程序中，`count` 和 `$0` 不再指向同一个变量，因此同时访问它们不会违反独占性。
 
-Another common source of exclusivity violations occurs when a `mutating` method modifies `self`:
+另一个常见的独占性冲突来源是 `mutating` 方法修改 `self` 的情况：
 
 ```swift
 extension Array {
@@ -52,7 +52,7 @@ var numbers = [1, 2, 3]
 numbers.append(removingFrom: &numbers) // error: overlapping accesses to 'x', but modification requires exclusive access; consider copying to a local variable
 ```
 
-A `mutating` method accesses `self` for the duration of the method call, so in this example `numbers` has two conflicting long-lived accesses, one as `self` and one as an `inout` argument to the method. Again, a local variable can be introduced to eliminate the conflict:
+`mutating` 方法在整个方法调用期间都会访问 `self`，因此在这个例子中，`numbers` 有两个相互冲突的长时访问：一个作为 `self`，另一个作为传给该方法的 `inout` 实参。同样，可以引入一个局部变量来消除冲突：
 
 ```swift
 var numbers = [1, 2, 3]
@@ -60,10 +60,10 @@ var toAppend = numbers
 numbers.append(removingFrom: &toAppend)
 ```
 
-Exclusivity checks play an important role in enforcing memory safety and enabling compiler optimizations. See the Swift.org [blog][exclusivity-enforcement] to learn more.
+独占性检查在保障内存安全和实现编译器优化方面发挥着重要作用。要了解更多信息，请参阅 Swift.org 上的[博客文章][exclusivity-enforcement]。
 
 ## See Also
 
-- [Swift 5 exclusivity enforcement][exclusivity-enforcement]
+- [Swift 5 的独占性强制检查][exclusivity-enforcement]
 
-[exclusivity-enforcement]: https://www.swift.org/blog/swift-5-exclusivity/
+[exclusivity-enforcement]: https://swift.swiftgg.team/blog/swift-5-exclusivity/

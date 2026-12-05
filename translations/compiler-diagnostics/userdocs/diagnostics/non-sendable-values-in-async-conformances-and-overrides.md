@@ -1,12 +1,12 @@
-# Non-Sendable values in async conformances and overrides (NonSendableInAsyncConformanceOrOverride)
+# 异步遵循和重写中的非 Sendable 值（NonSendableInAsyncConformanceOrOverride）
 
-## Overview
+## 概述
 
-An `async` method that satisfies a protocol requirement (or overrides a superclass method) may be isolated to a different actor than the requirement it fulfills. This is allowed because calling an `async` method suspends the caller, letting the implementation resume in its specified isolation. (The same applies to `get async` accessors.)
+满足某个协议要求（或重写某个父类方法）的 `async` 方法，可以被隔离到与它所满足的要求不同的 actor 上。之所以允许这样做，是因为调用 `async` 方法会挂起调用者，让实现在其指定的隔离中恢复执行。（这同样适用于 `get async` 访问器。）
 
-When the two isolations differ, the method's parameters and results have to cross between them. That crossing is only safe for `Sendable` values, so the compiler rejects it for non-Sendable ones.
+当两种隔离不同时，方法的参数和结果就必须在它们之间跨越。只有对 `Sendable` 值来说这种跨越才是安全的，因此编译器会拒绝非 Sendable 值的跨越。
 
-For example:
+例如：
 
 ```swift
 class Plant {
@@ -25,13 +25,13 @@ class GardenJournal: PlantJournal {
 }
 ```
 
-Here, the `GardenJournal` implementation is isolated to the main actor, while the `PlantJournal` requirement is not. A caller in a different isolation that invokes `record(plant:)` would pass a non-Sendable `Plant` into the main-actor-isolated implementation. Since that value can't safely cross, the compiler diagnoses the implementation under complete concurrency checking. This is an error in the Swift 6 language mode.
+在这里，`GardenJournal` 的实现被隔离到主 actor，而 `PlantJournal` 的要求则没有。处于不同隔离中的调用者在调用 `record(plant:)` 时，会将一个非 Sendable 的 `Plant` 传入隔离到主 actor 的实现中。由于这个值无法安全地跨越，在完整并发检查下编译器会对该实现进行诊断。在 Swift 6 语言模式下，这是一个错误。
 
-There are a few possible ways to address this issue.
+有几种可行的方法可以解决这个问题。
 
-## Use an isolated conformance
+## 使用隔离遵循
 
-If you only need the conformance to be used from within a specific global actor isolation, you can write an isolated conformance. This means the protocol methods can only be called from that isolation, so non-Sendable values won't need to cross between isolations. This may be especially natural when the type already has a global actor isolation.
+如果你只需要在某个特定的全局 actor 隔离中使用该遵循，那么可以编写一个隔离遵循。这意味着协议方法只能从该隔离中调用，因此非 Sendable 值就无需在不同隔离之间跨越。当类型已经具有全局 actor 隔离时，这种做法可能尤为自然。
 
 ```swift
 class Plant {
@@ -50,11 +50,11 @@ class GardenJournal: @MainActor PlantJournal {
 }
 ```
 
-The upcoming feature `InferIsolatedConformances` will automatically infer an isolated conformance like the one above for a global-actor-isolated type, without needing to write `@MainActor` on the conformance itself.
+即将推出的特性 `InferIsolatedConformances` 会为隔离到全局 actor 的类型自动推断出像上面这样的隔离遵循，而无需在遵循本身上写出 `@MainActor`。
 
-## Make all parameters and results `Sendable`
+## 让所有参数和结果都是 `Sendable` 的
 
-If all the parameters and result types of the function are `Sendable`, it's safe to send them between any isolations. Often, using a value type like a `struct` or an `enum` is the simplest choice, because they are implicitly `Sendable`. Having a different isolation in the implementation is no longer a problem:
+如果函数的所有参数和结果类型都是 `Sendable` 的，那么在任何隔离之间发送它们都是安全的。通常，使用 `struct` 或 `enum` 这样的值类型是最简单的选择，因为它们隐式地是 `Sendable` 的。这样，实现具有不同的隔离就不再是问题了：
 
 ```swift
 struct Plant {
@@ -73,11 +73,11 @@ class GardenJournal: PlantJournal {
 }
 ```
 
-Reference types can be made `Sendable` by an explicit `Sendable` conformance, a global actor annotation like `@MainActor`, or with `@unchecked Sendable` when the type has been made thread safe by a different synchronization mechanism like a lock or a queue.
+可以通过显式的 `Sendable` 遵循或 `@MainActor` 这样的全局 actor 标注让引用类型成为 `Sendable` 的；如果类型已经通过锁或队列等其他同步机制实现了线程安全，也可以使用 `@unchecked Sendable`。
 
-## Match the isolation of both the protocol and the implementation
+## 让协议和实现的隔离保持一致
 
-Of course, making all parameters and results `Sendable` may not always be possible. Since the problem arises when the protocol or superclass method and its implementation have different isolations, another solution is to annotate either the protocol or the implementation to use the same isolation:
+当然，让所有参数和结果都成为 `Sendable` 并不总是可行的。由于问题出在协议或父类方法与其实现具有不同的隔离上，另一种解决方案是对协议或实现进行标注，让它们使用相同的隔离：
 
 ```swift
 class Plant {
@@ -97,11 +97,11 @@ class GardenJournal: PlantJournal {
 }
 ```
 
-This means any callers of these methods will also need to be in the same isolation. For the example above, calls to `journal.record(plant: plant)` need to be performed from a main-actor-isolated context.
+这意味着这些方法的所有调用者也都需要处于相同的隔离中。对于上面的例子，对 `journal.record(plant: plant)` 的调用需要在隔离到主 actor 的上下文中进行。
 
-## Make non-Sendable parameters or results `sending`
+## 将非 Sendable 的参数或结果标记为 `sending`
 
-If the parameters or results can't be made `Sendable`, and the implementation needs a different isolation than the protocol or superclass, it may still be possible to make those parameters or results `sending`. The compiler will ensure that crossings of a non-Sendable value into a different isolation using `sending` are safe, by making those values unavailable in their original isolation after being sent. However, since `sending` has to be declared on the requirement, it's part of the protocol's contract for every conformance, even ones whose isolation already matches and wouldn't otherwise have needed it.
+如果参数或结果无法成为 `Sendable` 的，而实现又需要与协议或父类不同的隔离，那么仍然可以将这些参数或结果标记为 `sending`。编译器会确保使用 `sending` 将非 Sendable 值跨入不同的隔离是安全的，方法是让这些值在被发送之后，在其原来的隔离中不再可用。不过，由于 `sending` 必须声明在要求上，它就成了协议对每个遵循的约定的一部分，即使是那些隔离本来就一致、原本并不需要它的遵循也不例外。
 
 ```swift
 class Plant {
@@ -122,6 +122,6 @@ class GardenJournal: PlantJournal {
 
 ## See Also
 
-- [Protocol conformances crossing into actor-isolated code (ConformanceIsolation)](conformance-isolation.md)
-- [Sending value risks causing data races (SendingRisksDataRace)](sending-risks-data-race.md)
-- [Isolated conformances (IsolatedConformances)](isolated-conformances.md)
+- [跨入 actor 隔离代码的协议遵循（ConformanceIsolation）](conformance-isolation.md)
+- [发送值有导致数据竞争的风险（SendingRisksDataRace）](sending-risks-data-race.md)
+- [隔离遵循（IsolatedConformances）](isolated-conformances.md)

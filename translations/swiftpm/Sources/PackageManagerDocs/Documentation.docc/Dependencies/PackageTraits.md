@@ -18,7 +18,7 @@ trait 名称的命名空间限定在定义它的包内。一个包中的 trait �
 
 ### 声明 trait
 
-创建 trait 来定义额外的功能，并在包清单的 [traits](https://docs.swift.org/latest/documentation/packagedescription/package/traits) 属性中定义它。使用 [`.default(enabledTraits:)`](https://docs.swift.org/latest/documentation/packagedescription/trait/default(enabledtraits:)) 提供包默认使用的 trait 集合。如果你没有定义默认启用的 trait 集合，Swift 包管理器默认不会启用任何 trait。
+创建 trait 来定义额外的功能，并在包清单的 [traits](https://docs.swiftgg.team/latest/documentation/packagedescription/package/traits) 属性中定义它。使用 [`.default(enabledTraits:)`](https://docs.swift.org/latest/documentation/packagedescription/trait/default(enabledtraits:)) 提供包默认使用的 trait 集合。如果你没有定义默认启用的 trait 集合，Swift 包管理器默认不会启用任何 trait。
 
 下面的示例展示了一个默认启用的 trait `FeatureA`：
 

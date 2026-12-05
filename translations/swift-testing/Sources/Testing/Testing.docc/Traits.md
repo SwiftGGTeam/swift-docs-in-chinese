@@ -1,4 +1,4 @@
-# Traits
+# Trait
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,18 +10,15 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Annotate test functions and suites, and customize their behavior.
+为测试函数和套件添加注解，并自定义它们的行为。
 
-## Overview
+## 概述
 
-Pass built-in traits to test functions or suite types to comment, categorize, 
-classify, and modify the runtime behavior of test suites and test functions.
-Implement the ``TestTrait``, and ``SuiteTrait`` protocols to create your own
-types that customize the behavior of your tests.
+将内置 trait 传给测试函数或套件类型，可以为测试套件和测试函数添加注释、进行归类、分类，以及修改它们的运行时行为。实现 ``TestTrait`` 和 ``SuiteTrait`` 协议，可以创建你自己的类型来自定义测试的行为。
 
 ## Topics
 
-### Customizing runtime behaviors
+### 自定义运行时行为
 
 - <doc:EnablingAndDisabling>
 - <doc:LimitingExecutionTime>
@@ -32,12 +29,12 @@ types that customize the behavior of your tests.
 - ``Trait/disabled(_:sourceLocation:_:)``
 - ``Trait/timeLimit(_:)-4kzjp``
 
-### Running tests serially or in parallel
+### 串行或并行运行测试
 
 - <doc:Parallelization>
 - ``Trait/serialized``
 
-### Annotating tests
+### 为测试添加注解
 
 - <doc:AddingTags>
 - <doc:AddingComments>
@@ -48,19 +45,19 @@ types that customize the behavior of your tests.
 - ``Trait/bug(_:id:_:)-10yf5``
 - ``Trait/bug(_:id:_:)-3vtpl``
 
-### Handling issues
+### 处理问题
 
 - ``Trait/compactMapIssues(_:)``
 - ``Trait/filterIssues(_:)``
 
-### Creating custom traits
+### 创建自定义 trait
 
 - ``Trait``
 - ``TestTrait``
 - ``SuiteTrait``
 - ``TestScoping``
 
-### Supporting types
+### 支持类型
 
 - ``Bug``
 - ``Comment``

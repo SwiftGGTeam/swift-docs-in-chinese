@@ -1,7 +1,7 @@
-# Module not testable (ModuleNotTestable)
+# 模块不可测试（ModuleNotTestable）
 
-## Overview
+## 概述
 
-Modules imported using `@testable import` must have been compiled using the `-enable-testing` compiler flag.
+使用 `@testable import` 导入的模块必须使用 `-enable-testing` 编译器标志进行编译。
 
-`@testable import` allows clients of a module to access `internal` API when writing tests. A `@testable import` will report an error if the imported module was not compiled with the `-enable-testing` compiler flag. Use of `-enable-testing` is recommended only in debug builds or other builds not intended for production use.
+`@testable import` 让模块的客户端在编写测试时可以访问 `internal` API。如果被导入的模块没有使用 `-enable-testing` 编译器标志进行编译，`@testable import` 就会报错。建议只在调试构建或其他不用于生产环境的构建中使用 `-enable-testing`。

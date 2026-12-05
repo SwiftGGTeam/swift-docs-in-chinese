@@ -6,6 +6,8 @@
 
 向清单中添加一个新的 target 依赖。
 
+## 概述
+
 ```
 package add-target-dependency [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

@@ -1,83 +1,56 @@
-# Deploying Swift services as static binaries
+# 以静态二进制文件部署 Swift 服务
 
-Build fully self-contained Swift executables and deploy them
-to minimal containers or directly to Linux machines.
+构建完全自包含的 Swift 可执行文件，并将其部署到最小化容器中或直接部署到 Linux 机器上。
 
-## Overview
+## 概述
 
-The Static Linux SDK produces Swift executables with no external dependencies —
-not even the C library.
-This lets you run the binary on any Linux machine regardless of distribution,
-which opens deployment options that aren't possible with dynamically linked builds.
+Static Linux SDK 生成的 Swift 可执行文件没有任何外部依赖——连 C 库都不需要。这让你可以在任何 Linux 机器上运行该二进制文件，而无论其发行版是什么，从而带来了动态链接构建无法实现的部署选择。
 
-You can copy the binary into a `scratch` or distroless container image that contains nothing but your executable.
-Or skip containers entirely and copy the binary to a virtual machine.
-Either way, the result is the smallest possible deployment artifact with the smallest possible attack surface.
+你可以把二进制文件复制到 `scratch` 或 distroless 容器镜像中，镜像里除了你的可执行文件之外什么都没有。也可以完全不用容器，直接把二进制文件复制到虚拟机上。无论采用哪种方式，得到的都是体积尽可能小、攻击面也尽可能小的部署产物。
 
-This article walks you through installing the SDK, building a static binary, and deploying it.
+本文将带你完成安装 SDK、构建静态二进制文件以及部署它的全过程。
 
-### Install the Static Linux SDK
+### 安装 Static Linux SDK
 
-The Static Linux SDK requires an open source Swift toolchain.
-The toolchain bundled with Xcode doesn't support SDK-based cross-compilation.
-Use `swiftly` to install an open source Swift toolchain, then install the Static Linux SDK for that toolchain.
-Go to [swift.org](https://www.swift.org/install/) for the links and commands to install both.
+Static Linux SDK 需要开源的 Swift 工具链。Xcode 自带的工具链不支持基于 SDK 的交叉编译。使用 `swiftly` 安装开源的 Swift 工具链，然后为该工具链安装 Static Linux SDK。前往 [swift.org](https://swift.swiftgg.team/install/) 获取安装这两者的链接和命令。
 
-Install the SDK with `swift sdk install`, providing the URL for your Swift version.
-The command follows this form:
+使用 `swift sdk install` 安装 SDK，并提供与你的 Swift 版本对应的 URL。该命令的形式如下：
 
 ```bash
 swift sdk install <url> --checksum <checksum>
 ```
 
-After installation, verify the SDK is available:
+安装完成后，验证 SDK 是否可用：
 
 ```bash
 swift sdk list
 ```
 
-The output includes SDK names like `x86_64-swift-linux-musl`
-and `aarch64-swift-linux-musl` that you use in build commands.
+输出中包含 `x86_64-swift-linux-musl` 和 `aarch64-swift-linux-musl` 之类的 SDK 名称，你会在构建命令中用到它们。
 
-### Build a static binary
+### 构建静态二进制文件
 
-Build your service with the `--swift-sdk` flag,
-specifying the target architecture:
+使用 `--swift-sdk` 参数构建你的服务，并指定目标架构：
 
 ```bash
 swift build -c release --swift-sdk aarch64-swift-linux-musl
 ```
 
-For x86_64 targets, use the corresponding SDK name:
+对于 x86_64 目标，使用对应的 SDK 名称：
 
 ```bash
 swift build -c release --swift-sdk x86_64-swift-linux-musl
 ```
 
-This produces a statically linked ELF binary in `.build/release/`
-that you can copy to any Linux system and run directly.
-The SDK uses [Musl](https://musl.libc.org) instead of Glibc
-and statically links everything the executable needs —
-including the Swift standard library, Foundation, and system libraries
-like libcurl and libxml2.
+这会在 `.build/release/` 中生成一个静态链接的 ELF 二进制文件，你可以把它复制到任何 Linux 系统上直接运行。该 SDK 使用 [Musl](https://musl.libc.org) 代替 Glibc，并静态链接了可执行文件所需的一切——包括 Swift 标准库、Foundation，以及 libcurl 和 libxml2 等系统库。
 
-> Note: Because Musl replaces Glibc,
-> some packages that import C libraries need changes —
-> for example, changing import lines from `Glibc` to `Musl`.
-> The Swift standard library and Foundation handle this automatically.
+> Note: 由于 Musl 取代了 Glibc，一些导入 C 库的包需要做出修改——例如把导入语句从 `Glibc` 改为 `Musl`。Swift 标准库和 Foundation 会自动处理这一点。
 
-### Deploy to a distroless container image
+### 部署到 distroless 容器镜像
 
-A distroless container image contains no operating system utilities —
-no package manager, no shell, nothing but what you put in it.
-This eliminates an entire class of potential vulnerabilities
-because there are no extra programs an attacker could exploit.
+distroless 容器镜像不包含任何操作系统工具——没有包管理器，没有 shell，除了你放进去的东西之外什么都没有。这消除了一整类潜在的漏洞，因为镜像中没有可供攻击者利用的多余程序。
 
-Because the Static Linux SDK cross-compiles from your development machine,
-you don't need a multi-stage Dockerfile with a Swift SDK builder image.
-Build the binary locally, then use a minimal `Dockerfile`
-that copies the pre-built executable into a `scratch` image —
-a completely empty base image:
+由于 Static Linux SDK 是在你的开发机上进行交叉编译的，你不需要使用带有 Swift SDK 构建器镜像的多阶段 Dockerfile。在本地构建二进制文件，然后使用一个最小化的 `Dockerfile`，把预先构建好的可执行文件复制到 `scratch` 镜像——一个完全空白的基础镜像——中：
 
 ```bash
 swift build -c release --swift-sdk aarch64-swift-linux-musl
@@ -91,11 +64,9 @@ EXPOSE 8080
 ENTRYPOINT ["/<executable-name>"]
 ```
 
-The final image contains a single file: your executable.
+最终的镜像只包含一个文件：你的可执行文件。
 
-If your service makes outbound TLS connections,
-the image also needs CA certificates.
-Copy them from any Linux image at build time:
+如果你的服务需要发起出站 TLS 连接，镜像中还需要 CA 证书。在构建时从任意 Linux 镜像中复制它们：
 
 ```Dockerfile
 FROM ubuntu:noble AS certs
@@ -109,23 +80,17 @@ EXPOSE 8080
 ENTRYPOINT ["/<executable-name>"]
 ```
 
-Build the container image:
+构建容器镜像：
 
 ```bash
 container build -t <my-app>:latest .
 ```
 
-> Note: A `scratch`-based image doesn't include a shell,
-> so you can't use `container run --rm -it <my-app> /bin/sh` to debug.
-> If you need a shell for troubleshooting,
-> use a slim base image during development and switch to `scratch` for production.
+> Note: 基于 `scratch` 的镜像不包含 shell，因此你无法使用 `container run --rm -it <my-app> /bin/sh` 进行调试。如果你需要 shell 来排查问题，请在开发期间使用精简的基础镜像，在生产环境中再切换到 `scratch`。
 
-### Include swift-backtrace for crash diagnostics
+### 包含 swift-backtrace 以进行崩溃诊断
 
-A static binary in a `scratch` container has no toolchain layout for the runtime to fall back on.
-As a result, the runtime's default path to find `swift-backtrace` doesn't exist in the image.
-To get backtraces from crashes, copy the static helper from a Swift container image
-into your final image and explicitly pass its path to the runtime:
+`scratch` 容器中的静态二进制文件没有可供运行时回退使用的工具链目录布局。因此，运行时用来查找 `swift-backtrace` 的默认路径在镜像中并不存在。要在崩溃时获得回溯信息，请从 Swift 容器镜像中把静态辅助程序复制到你的最终镜像中，并显式地把它的路径传递给运行时：
 
 ```Dockerfile
 FROM swift:6.2-noble AS toolchain
@@ -140,22 +105,15 @@ EXPOSE 8080
 ENTRYPOINT ["/<executable-name>"]
 ```
 
-The `swift-backtrace=/swift-backtrace` setting overrides the runtime's default search
-and points it to the correct location.
-The `symbolicate=off` setting keeps crash handling fast; you resolve addresses against the original binary later.
+`swift-backtrace=/swift-backtrace` 设置会覆盖运行时的默认查找方式，并将其指向正确的位置。`symbolicate=off` 设置可以让崩溃处理保持快速；之后你再针对原始二进制文件解析地址。
 
-For the full set of `SWIFT_BACKTRACE` options, see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
-To debug your service using a captured trace, see <doc:debugging-a-service-using-a-backtrace>.
+关于 `SWIFT_BACKTRACE` 的全部选项，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。要使用捕获的跟踪信息调试服务，请参阅 <doc:debugging-a-service-using-a-backtrace>。
 
-### Build and publish with Swift Container Plugin
+### 使用 Swift Container Plugin 构建和发布
 
-The [Swift Container Plugin](https://github.com/apple/swift-container-plugin)
-combines building, packaging, and pushing to a registry into a single command.
-It builds your service with the Static Linux SDK,
-packages the executable into a container image,
-and publishes the image to a container registry — all without a Dockerfile.
+[Swift Container Plugin](https://github.com/apple/swift-container-plugin) 把构建、打包和推送到注册中心合并成了一条命令。它使用 Static Linux SDK 构建你的服务，把可执行文件打包到容器镜像中，并把镜像发布到容器注册中心——整个过程无需 Dockerfile。
 
-Add the plugin to your `Package.swift`:
+把该插件添加到你的 `Package.swift` 中：
 
 ```swift
 dependencies: [
@@ -163,38 +121,33 @@ dependencies: [
 ],
 ```
 
-Then build and publish:
+然后构建并发布：
 
 ```bash
 swift package --swift-sdk aarch64-swift-linux-musl \
     build-container-image --repository registry.example.com/my-app
 ```
 
-The plugin produces a minimal image equivalent to one from a `scratch`-based Dockerfile
-and pushes it to the specified registry.
-Run the published image with any container runtime:
+该插件生成的最小化镜像与基于 `scratch` 的 Dockerfile 生成的镜像相当，并会把它推送到指定的注册中心。使用任意容器运行时运行发布的镜像：
 
 ```bash
 container run -p 8080:8080 registry.example.com/my-app
 ```
 
-> Tip: The container plugin is especially useful in CI pipelines
-> where you want a single, repeatable command
-> that produces a ready-to-deploy image.
+> Tip: 在 CI 流水线中，如果你希望用一条可重复执行的命令生成可直接部署的镜像，容器插件尤其有用。
 
-### Deploy directly to a Linux machine
+### 直接部署到 Linux 机器
 
-A static binary runs on any Linux machine, so you can copy it directly to a virtual machine or bare-metal server:
+静态二进制文件可以在任何 Linux 机器上运行，因此你可以把它直接复制到虚拟机或裸机服务器上：
 
 ```bash
 scp .build/release/<executable-name> user@server:/usr/local/bin/
 ```
 
-On the server, run the executable directly:
+在服务器上直接运行该可执行文件：
 
 ```bash
 ssh user@server /usr/local/bin/<executable-name>
 ```
 
-Use your preferred configuration management tool, such as Ansible, Chef, Puppet, or shell scripts,
-to automate deployment across multiple hosts.
+使用你偏好的配置管理工具（例如 Ansible、Chef、Puppet 或 shell 脚本）在多台主机之间自动化部署。

@@ -1,18 +1,20 @@
-# Embedded Swift language restrictions (EmbeddedRestrictions)
+# 嵌入式 Swift 语言限制（EmbeddedRestrictions）
 
-Embedded Swift is a subset of the Swift language that that introduces some restrictions on the use of language features to eliminate the need for the Swift runtime. These restrictions are captured by the `EmbeddedRestrictions` diagnostic group.
+嵌入式 Swift（Embedded Swift）是 Swift 语言的一个子集，它对语言特性的使用施加了一些限制，以消除对 Swift 运行时的需求。这些限制由 `EmbeddedRestrictions` 诊断组来体现。
 
-The Embedded Swift compilation model can produce extremely small binaries without external dependencies, suitable for restricted environments including embedded (microcontrollers) and baremetal setups (no operating system at all), and low-level environments (firmware, kernels, device drivers, low-level components of userspace OS runtimes). While the vast majority of Swift language features are available in Embedded Swift, there are some language features that require the full Swift standard library and runtime, which are not available in Embedded Swift.
+## 概述
 
-Diagnostics in the `EmbeddedRestrictions` group describe those language features that cannot be used in Embedded Swift. These include:
+嵌入式 Swift 的编译模型可以生成没有外部依赖的极小二进制文件，适用于各种受限环境，包括嵌入式（微控制器）和裸机环境（完全没有操作系统），以及底层环境（固件、内核、设备驱动程序、用户空间操作系统运行时的底层组件）。虽然绝大多数 Swift 语言特性都可以在嵌入式 Swift 中使用，但有些语言特性需要完整的 Swift 标准库和运行时，而这些在嵌入式 Swift 中是不可用的。
 
-* `weak` and `unowned` references, because Embedded Swift uses a simplified reference-counting model that cannot support them. For example:
+`EmbeddedRestrictions` 组中的诊断描述了那些不能在嵌入式 Swift 中使用的语言特性。其中包括：
+
+* `weak` 和 `unowned` 引用，因为嵌入式 Swift 使用的是一种简化的引用计数模型，无法支持它们。例如：
 
       class Node {
         weak var parent: Node?    // error: attribute 'weak' cannot be used in Embedded Swift
       }
 
-* Dynamic casts to a type involving a protocol are not supported, because Embedded Swift does not include runtime metadata about protocol conformances. For example:
+* 不支持动态转换到涉及协议的类型，因为嵌入式 Swift 不包含关于协议遵循的运行时元数据。例如：
 
       protocol P: AnyObject { }
       func casting(object: AnyObject) {
@@ -21,7 +23,7 @@ Diagnostics in the `EmbeddedRestrictions` group describe those language features
         }
       }
 
-* Non-final generic methods in a class, which are prohibited because they cannot be specialized for every possible call site. For example:
+* 类中的非 final 泛型方法。它们被禁止，是因为无法针对每一个可能的调用处进行特化。例如：
 
       class MyGenericClass<T> {
         func f<U>(value: U) { } // warning: generic instance method 'f(value:)' in a class must be 'final' in Embedded Swift
@@ -31,7 +33,7 @@ Diagnostics in the `EmbeddedRestrictions` group describe those language features
         class func h() where T: P { } // warning: generic class method 'h()' in a class must be 'final' in Embedded Swift
       }
 
-* Generic methods used on values of protocol type, which are prohibited because they cannot be specialized for every possible call site. For example:
+* 在协议类型的值上使用的泛型方法。它们被禁止，是因为无法针对每一个可能的调用处进行特化。例如：
 
       protocol P: AnyObject {
         func doNothing()
@@ -50,4 +52,4 @@ Diagnostics in the `EmbeddedRestrictions` group describe those language features
 
 ## See Also
 
-- [A Vision for Embedded Swift](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md)
+- [嵌入式 Swift 愿景](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md)

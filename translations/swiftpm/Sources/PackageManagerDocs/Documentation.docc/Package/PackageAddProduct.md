@@ -6,6 +6,8 @@
 
 向清单中添加一个新产品。
 
+## 概述
+
 ```
 package add-product [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

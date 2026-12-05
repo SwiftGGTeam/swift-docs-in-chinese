@@ -1,15 +1,17 @@
-# Blinking an LED on the Raspberry Pi 4B
+# 让 Raspberry Pi 4B 上的 LED 闪烁
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-4b-blink", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "RPi4bBlinkGuide-card", alt: "A Raspberry Pi 4B board.")
 }
 
-Run a baremetal Swift MMIO program that blinks the Raspberry Pi 4B's status LED, with no SDK or operating system.
+运行一个裸机 Swift MMIO 程序，让 Raspberry Pi 4B 的状态 LED 闪烁，无需任何 SDK 或操作系统。
 
-This example demonstrates how to build a baremetal Embedded Swift kernel image for the Raspberry Pi 4B using Swift MMIO for type-safe register access, without depending on an SDK. The Swift code toggles the board's green (ACT) status LED, which is wired to GPIO42 through the BCM2711's GPIO controller.
+## 概述
 
-The GPIO registers are described as Swift MMIO register types, and an `Application` entry point configures the pin as an output and toggles it in an infinite loop:
+本示例演示了如何使用 Swift MMIO 进行类型安全的寄存器访问，在不依赖 SDK 的情况下，为 Raspberry Pi 4B 构建一个裸机嵌入式 Swift 内核镜像。这段 Swift 代码会切换开发板上的绿色（ACT）状态 LED，该 LED 通过 BCM2711 的 GPIO 控制器连接到 GPIO42。
+
+GPIO 寄存器被描述为 Swift MMIO 寄存器类型，而 `Application` 入口点会将该引脚配置为输出，并在无限循环中切换其状态：
 
 ```swift
 @RegisterBlock
@@ -38,35 +40,35 @@ struct Application {
 }
 ```
 
-> Note: This is a baremetal example — there's no SDK or operating system involved. See <doc:Baremetal> for general guidance on baremetal Embedded Swift development.
+> Note: 这是一个裸机示例——不涉及任何 SDK 或操作系统。关于裸机嵌入式 Swift 开发的一般性指导，请参阅 <doc:Baremetal>。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。
 
-## Prepare an SD card
+## 准备 SD 卡
 
-Prepare an SD card with a Raspberry Pi OS install on it, so the required boot partition and configuration files already exist. Back up `kernel8.img` and `config.txt` from the SD card if you need the Linux install later, since this example replaces `kernel8.img`.
+准备一张装有 Raspberry Pi OS 的 SD 卡，这样所需的引导分区和配置文件就已经存在了。由于本示例会替换 `kernel8.img`，如果你之后还需要使用其中的 Linux 系统，请先备份 SD 卡上的 `kernel8.img` 和 `config.txt`。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory and build it:
+进入示例目录并构建：
 
 ```shell
 $ cd rpi-4b-blink
 $ make
 ```
 
-This produces `.build/aarch64-none-none-elf/release/Application.bin`, the raw kernel image extracted from the built ELF executable.
+这会生成 `.build/aarch64-none-none-elf/release/Application.bin`，它是从构建出的 ELF 可执行文件中提取出的原始内核镜像。
 
-## Run on a device
+## 在设备上运行
 
-Copy the kernel image to the SD card's boot partition, replacing the existing `kernel8.img`:
+将内核镜像复制到 SD 卡的引导分区，替换现有的 `kernel8.img`：
 
 ```shell
 $ cp .build/aarch64-none-none-elf/release/Application.bin /Volumes/bootfs/kernel8.img
 ```
 
-If the original OS install isn't 64-bit, set `arm_64bit=1` in `config.txt` on the boot partition.
+如果原先安装的操作系统不是 64 位的，请在引导分区上的 `config.txt` 中设置 `arm_64bit=1`。
 
-Place the SD card in the Raspberry Pi 4B and connect it to power. After the boot sequence, the green (ACT) LED blinks in a regular pattern.
+将 SD 卡插入 Raspberry Pi 4B 并接通电源。启动过程结束后，绿色（ACT）LED 会以规律的模式闪烁。

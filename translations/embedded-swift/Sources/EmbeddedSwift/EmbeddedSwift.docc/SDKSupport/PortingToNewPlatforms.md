@@ -1,33 +1,33 @@
-# Bringing Embedded Swift to a new platform
+# 将嵌入式 Swift 移植到新平台
 
-Implement the small set of runtime entry points that Embedded Swift expects from any platform, hosted or baremetal.
+实现嵌入式 Swift 要求任何平台（无论是托管环境还是裸机）提供的一小组运行时入口点。
 
-## Overview
+## 概述
 
-A _platform_  is anything from a couple of hand-written functions in a single-file baremetal program, up to a full SDK or RTOS. What every platform has in common is that it supplies the low-level functions that the Embedded Swift compiler and standard library call into whenever a program uses a feature that needs help from the outside world, such as allocating memory, calling `print()`, or creating a `Mutex`.
+*平台*可以小到单文件裸机程序中几个手写的函数，也可以大到完整的 SDK 或 RTOS。所有平台的共同点是：它们都提供底层函数，每当程序使用了需要外界协助的特性（例如分配内存、调用 `print()` 或创建 `Mutex`）时，嵌入式 Swift 编译器和标准库就会调用这些函数。
 
-If your target already has these functions available, either because it exposes an existing C SDK or because your toolchain already ships a matching shim (see "Reuse the built-in shims" below), see <doc:IntegratingWithPlatforms> and <doc:Baremetal> instead: they describe how to connect Swift code to an *existing* SDK, or how to write the startup code and register access for a *specific* board, on top of the layer described here.
+如果你的目标平台已经提供了这些函数——无论是因为它公开了现有的 C SDK，还是因为你的工具链已经附带了相应的适配层（shim）（见下文“复用内置适配层”）——请改为参阅 <doc:IntegratingWithPlatforms> 和 <doc:Baremetal>：它们在本文所述这一层的基础上，介绍如何将 Swift 代码与*现有* SDK 连接，或者如何为*特定*开发板编写启动代码和寄存器访问代码。
 
-Recent Swift toolchains formalize this contract as the Embedded Swift Platform Abstraction Layer, declared in [EmbeddedPlatform.h](https://github.com/swiftlang/swift/blob/main/stdlib/public/EmbeddedPlatform/swift/EmbeddedPlatform.h). Every function declared in that header file matches the signature of a familiar POSIX function, so on a POSIX-like platform many of these can be one-line pass-throughs. None of them are required unconditionally. The linker only pulls in the ones your program actually exercises, so a program that never allocates on the heap doesn't need `_swift_allocate`, and a program that never creates a mutex doesn't need those functions.
+较新的 Swift 工具链将这份约定正式定义为嵌入式 Swift 平台抽象层，声明于 [EmbeddedPlatform.h](https://github.com/swiftlang/swift/blob/main/stdlib/public/EmbeddedPlatform/swift/EmbeddedPlatform.h) 中。该头文件中声明的每个函数都与一个常见 POSIX 函数的签名相对应，因此在类 POSIX 平台上，其中许多函数只需一行代码转发即可。这些函数都不是无条件必需的。链接器只会拉入程序实际用到的那些函数，因此从不在堆上分配内存的程序不需要 `_swift_allocate`，从不创建互斥锁的程序也不需要互斥锁相关的函数。
 
-## Reuse the built-in shims
+## 复用内置适配层
 
-Because every entry point is just a function with a specified signature, you rarely need to write all of them from scratch. The Swift repository ships several ready-made shims under [`stdlib/public/EmbeddedPlatform`](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform) that you can link directly (where your toolchain provides prebuilt libraries for your target) or copy as a starting point:
+由于每个入口点都只是一个具有指定签名的函数，你很少需要从零开始把它们全部写一遍。Swift 仓库在 [`stdlib/public/EmbeddedPlatform`](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform) 下提供了几个现成的适配层，你可以直接链接它们（如果你的工具链为你的目标平台提供了预构建库），也可以将其复制过来作为起点：
 
-- [EmbeddedPlatformPOSIX.swift](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformPOSIX.swift) (`swiftEmbeddedPlatformPOSIX`) implements allocation, randomness, console output, and exit on top of `posix_memalign`, `arc4random_buf`, `putchar`, and `exit`. These are a good fit for any platform with a POSIX-like libc.
-- [EmbeddedPlatformSingleThreaded.swift](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformSingleThreaded.swift) (`swiftEmbeddedPlatformSingleThreaded`) implements the mutex and thread-local-storage functions with a simple lock-count check and a fixed-size array, with no real locking — correct as long as your program never runs on more than one core and never gets preempted mid-critical-section.
-- [EmbeddedPlatformMultiThreadedPOSIX.c](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformMultiThreadedPOSIX.c) (`swiftEmbeddedPlatformMultiThreadedPOSIX`) implements the mutex and thread-local-storage functions on top of `pthread_mutex_t` and `pthread_key_t`, for platforms with a real pthreads implementation.
-- [EmbeddedPlatformMultiThreadedDarwin.c](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformMultiThreadedDarwin.c) (`swiftEmbeddedPlatformMultiThreadedDarwin`) implements the mutex functions on top of `os_unfair_lock` (falling back to a `pthread_mutex_t` for the recursive case), for Darwin targets.
+- [EmbeddedPlatformPOSIX.swift](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformPOSIX.swift)（`swiftEmbeddedPlatformPOSIX`）基于 `posix_memalign`、`arc4random_buf`、`putchar` 和 `exit` 实现内存分配、随机数、控制台输出和退出。它们非常适合任何带有类 POSIX libc 的平台。
+- [EmbeddedPlatformSingleThreaded.swift](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformSingleThreaded.swift)（`swiftEmbeddedPlatformSingleThreaded`）用简单的加锁计数检查和一个固定大小的数组来实现互斥锁和线程局部存储函数，并没有真正的加锁——只要你的程序从不在多个核心上运行，并且从不会在临界区中途被抢占，这就是正确的。
+- [EmbeddedPlatformMultiThreadedPOSIX.c](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformMultiThreadedPOSIX.c)（`swiftEmbeddedPlatformMultiThreadedPOSIX`）基于 `pthread_mutex_t` 和 `pthread_key_t` 实现互斥锁和线程局部存储函数，适用于具有真正 pthreads 实现的平台。
+- [EmbeddedPlatformMultiThreadedDarwin.c](https://github.com/swiftlang/swift/tree/main/stdlib/public/EmbeddedPlatform/EmbeddedPlatformMultiThreadedDarwin.c)（`swiftEmbeddedPlatformMultiThreadedDarwin`）基于 `os_unfair_lock` 实现互斥锁函数（递归情况下回退到 `pthread_mutex_t`），适用于 Darwin 目标平台。
 
-These pieces are independent, so you can mix and match. For example, if your platform has a POSIX-ish libc but no real concurrency, link the POSIX shim for allocation and printing together with the single-threaded shim for mutexes and thread-local storage. If your toolchain ships prebuilt versions of these libraries for your target, this is as simple as adding them to your link line (e.g. `-lswiftEmbeddedPlatformPOSIX -lswiftEmbeddedPlatformSingleThreaded`); check your toolchain's library search path for the exact names and availability.
+这些部分彼此独立，因此你可以自由组合。例如，如果你的平台有类 POSIX 的 libc，但没有真正的并发，就可以把用于内存分配和打印的 POSIX 适配层，与用于互斥锁和线程局部存储的单线程适配层一起链接。如果你的工具链为你的目标平台提供了这些库的预构建版本，只需将它们添加到链接命令中即可（例如 `-lswiftEmbeddedPlatformPOSIX -lswiftEmbeddedPlatformSingleThreaded`）；确切的名称和可用性，请查看工具链的库搜索路径。
 
-It's only if your platform doesn't fit any of these shims — because it lacks a POSIX-like libc, or needs a threading model none of them cover — that you need to implement the entry points yourself, as described in the rest of this article.
+只有当你的平台不适合其中任何一个适配层时——因为它缺少类 POSIX 的 libc，或者需要一种这些适配层都未涵盖的线程模型——你才需要按照本文其余部分的说明自行实现这些入口点。
 
-## Implement entry points in C or in Swift
+## 用 C 或 Swift 实现入口点
 
-You can implement any of these functions in C. Define a function matching the declaration in `EmbeddedPlatform.h` and link it into your firmware, the same way you would provide any other C symbol the linker asks for.
+你可以用 C 实现其中任何一个函数。定义一个与 `EmbeddedPlatform.h` 中声明相匹配的函数，并将其链接到固件中，就像提供链接器所需的任何其他 C 符号一样。
 
-You can also implement them directly in Swift, using the `@implementation @c` attribute so the C header stays the single source of truth for the signature, instead of hand-declaring an `@_extern(c:)` twin of it:
+你也可以直接用 Swift 实现它们，使用 `@implementation @c` 特性，让 C 头文件始终是签名的唯一可信来源，而不必手动声明一个与之对应的 `@_extern(c:)` 副本：
 
 ```swift
 // -import-bridging-header path/to/EmbeddedPlatform.h
@@ -40,11 +40,11 @@ public func _swift_exit(_ code: Int) {
 }
 ```
 
-`@export(interface)` gives the function a single, externally visible definition, which is what lets the separately-compiled standard library link against it by symbol name.
+`@export(interface)` 会给函数一个唯一的、对外可见的定义，正是这一点让单独编译的标准库能够按符号名与之链接。
 
-## Provide memory allocation
+## 提供内存分配
 
-`_swift_allocate(alignment:size:flags:)` and `_swift_deallocate(pointer:alignment:size:flags:)` back every heap allocation Embedded Swift performs implicitly: class instances, copy-on-write buffers for `Array`/`Dictionary`/`Set`/`String`, and explicit calls like `UnsafeMutablePointer.allocate`. A `SWIFT_ALLOC_ZERO_MEMORY` flag asks for zeroed memory, similar to `calloc`. `_swift_typedAllocate` is only needed if you enable the `TypedAllocation` feature; otherwise it can simply forward to `_swift_allocate`.
+`_swift_allocate(alignment:size:flags:)` 和 `_swift_deallocate(pointer:alignment:size:flags:)` 支撑着嵌入式 Swift 隐式执行的每一次堆分配：类实例、`Array`/`Dictionary`/`Set`/`String` 的写时复制缓冲区，以及像 `UnsafeMutablePointer.allocate` 这样的显式调用。`SWIFT_ALLOC_ZERO_MEMORY` 标志表示请求清零的内存，类似于 `calloc`。只有在启用 `TypedAllocation` 特性时才需要 `_swift_typedAllocate`；否则它可以直接转发给 `_swift_allocate`。
 
 ```c
 void *_swift_allocate(size_t alignment, size_t size, swift_alloc_flags_t flags) {
@@ -59,9 +59,9 @@ void _swift_deallocate(void *ptr, size_t alignment, size_t size, swift_dealloc_f
 }
 ```
 
-## Provide console output
+## 提供控制台输出
 
-`_swift_writeToStandardOutput(chars:count:)` is only needed if you use `print()` or `debugPrint()`. It receives a buffer of UTF-8 code points (not null-terminated) and should return the number of bytes written.
+只有在使用 `print()` 或 `debugPrint()` 时才需要 `_swift_writeToStandardOutput(chars:count:)`。它接收一个 UTF-8 码点缓冲区（不以空字符结尾），并应返回写入的字节数。
 
 ```c
 size_t _swift_writeToStandardOutput(const unsigned char *chars, size_t count) {
@@ -70,33 +70,33 @@ size_t _swift_writeToStandardOutput(const unsigned char *chars, size_t count) {
 }
 ```
 
-## Provide randomness
+## 提供随机数
 
-`_swift_generateRandom(buffer:nbytes:)` is only needed if your program uses `SystemRandomNumberGenerator`, the default random source behind `shuffle()` and friends. It's encouraged to use a cryptographically secure source but isn't required to; it can typically forward to a hardware RNG or `arc4random_buf` where available.
+只有当程序使用 `SystemRandomNumberGenerator`（`shuffle()` 等方法背后的默认随机源）时，才需要 `_swift_generateRandom(buffer:nbytes:)`。建议使用密码学安全的随机源，但这不是必需的；通常可以把它转发给硬件 RNG，或在可用时转发给 `arc4random_buf`。
 
-`_swift_generateRandomHashSeed(buffer:nbytes:)` is a separate entry point that seeds the hashing used by `Set` and `Dictionary`. It doesn't need to be cryptographically secure, and can even return a fixed value if you want deterministic hashing.
+`_swift_generateRandomHashSeed(buffer:nbytes:)` 是一个单独的入口点，用于为 `Set` 和 `Dictionary` 使用的哈希提供种子。它不需要是密码学安全的，如果你想要确定性的哈希，甚至可以返回一个固定值。
 
-## Provide mutexes
+## 提供互斥锁
 
-`_swift_mutex_init`, `_swift_mutex_destroy`, `_swift_mutex_lock`, `_swift_mutex_unlock`, and `_swift_mutex_tryLock` are only needed if you use `Synchronization.Mutex`. The caller allocates the storage for you — at least `EMBEDDED_SWIFT_MUTEX_NUM_WORDS` pointer-sized words (8 by default; override with `-Xcc -DEMBEDDED_SWIFT_MUTEX_NUM_WORDS=<n>` if your mutex representation needs more) — and hands it to `_swift_mutex_init` along with a `.checked` flag to opt into misuse diagnostics.
+只有在使用 `Synchronization.Mutex` 时，才需要 `_swift_mutex_init`、`_swift_mutex_destroy`、`_swift_mutex_lock`、`_swift_mutex_unlock` 和 `_swift_mutex_tryLock`。调用方会为你分配存储空间——至少 `EMBEDDED_SWIFT_MUTEX_NUM_WORDS` 个指针大小的字（默认为 8；如果你的互斥锁表示需要更多空间，可以用 `-Xcc -DEMBEDDED_SWIFT_MUTEX_NUM_WORDS=<n>` 覆盖）——并将其连同一个 `.checked` 标志一起交给 `_swift_mutex_init`，该标志用于选择启用误用诊断。
 
-A separate `_swift_mutexRecursive_init`, `_swift_mutexRecursive_destroy`, `_swift_mutexRecursive_lock`, and `_swift_mutexRecursive_unlock` family backs reentrant locking, i.e. a mutex that the same execution context can acquire more than once without deadlocking. Its storage is sized independently, by `EMBEDDED_SWIFT_MUTEX_RECURSIVE_NUM_WORDS`. `Synchronization.Mutex` only needs the non-recursive family; the recursive functions are currently used internally by the Concurrency library, so you can skip them unless you're also bringing up Concurrency support.
+另一组单独的函数 `_swift_mutexRecursive_init`、`_swift_mutexRecursive_destroy`、`_swift_mutexRecursive_lock` 和 `_swift_mutexRecursive_unlock` 支撑可重入加锁，即同一执行上下文可以多次获取而不会死锁的互斥锁。它的存储空间大小单独由 `EMBEDDED_SWIFT_MUTEX_RECURSIVE_NUM_WORDS` 决定。`Synchronization.Mutex` 只需要非递归的那一组；递归函数目前由 Concurrency 库在内部使用，因此除非你也要提供 Concurrency 支持，否则可以跳过它们。
 
-If your program is single-threaded and never preempted, you don't need a real lock at all: it's enough to track whether the mutex is currently held and trap on misuse, which is exactly what the standard library's single-threaded shim does. If you do have real concurrency, implement these on top of whatever your platform provides — a hardware spinlock, an RTOS mutex, or `pthread_mutex_t` on a POSIX-like target.
+如果你的程序是单线程的，并且从不会被抢占，那么根本不需要真正的锁：只需记录互斥锁当前是否被持有，并在误用时触发陷阱即可，这正是标准库的单线程适配层所做的。如果你确实有真正的并发，就基于平台提供的机制来实现这些函数——硬件自旋锁、RTOS 互斥锁，或者在类 POSIX 目标平台上使用 `pthread_mutex_t`。
 
-## Provide thread-local storage
+## 提供线程局部存储
 
-`_swift_tls_init`, `_swift_tls_get`, and `_swift_tls_set` give the runtime a small, fixed set of thread-local storage slots — `SWIFT_TLS_KEY_COUNT` of them — used internally for things like exclusivity checking (when the compiler is built with `-enforce-exclusivity=checked`), Concurrency's task-local values, and other runtime bookkeeping. The key values are dense in the range `[0, SWIFT_TLS_KEY_COUNT)`, so you can use them directly as array indices. `_swift_thread_isMain` reports whether the calling execution context is the platform's designated main thread.
+`_swift_tls_init`、`_swift_tls_get` 和 `_swift_tls_set` 为运行时提供一小组固定的线程局部存储槽——共 `SWIFT_TLS_KEY_COUNT` 个——在内部用于独占性检查（当编译器以 `-enforce-exclusivity=checked` 构建时）、Concurrency 的任务局部值以及其他运行时簿记工作。键值紧密分布在 `[0, SWIFT_TLS_KEY_COUNT)` 范围内，因此可以直接把它们用作数组索引。`_swift_thread_isMain` 报告调用它的执行上下文是否是平台指定的主线程。
 
-On a single-threaded platform, storage for these keys can just be a fixed-size array of pointers, since there's only ever one execution context. On a multi-threaded platform, back them with real thread-local storage, e.g. `pthread_key_t` together with `pthread_getspecific`/`pthread_setspecific` on a POSIX-like target.
+在单线程平台上，这些键的存储可以只是一个固定大小的指针数组，因为始终只有一个执行上下文。在多线程平台上，要用真正的线程局部存储来支撑它们，例如在类 POSIX 目标平台上使用 `pthread_key_t` 配合 `pthread_getspecific`/`pthread_setspecific`。
 
-## Provide exiting
+## 提供退出
 
-`_swift_exit(code:)` terminates the program and must not return. On a hosted platform this is a direct call to `exit()`; on baremetal it's usually an infinite loop or a reset.
+`_swift_exit(code:)` 终止程序，并且不得返回。在托管平台上，这就是直接调用 `exit()`；在裸机上，它通常是一个无限循环或一次复位。
 
-## Check the platform layer version
+## 检查平台层版本
 
-The standard library itself exposes `swift_getPlatformLayerVersion(major:minor:)`, which reports the `EMBEDDED_SWIFT_PLATFORM_VERSION_MAJOR`/`MINOR` that it was built expecting. Call it from your own startup code to confirm the linked standard library agrees with the header version you built your shims against. A mismatched major version means the ABI of these entry points has changed and your shims need updating:
+标准库本身公开了 `swift_getPlatformLayerVersion(major:minor:)`，它报告标准库构建时所预期的 `EMBEDDED_SWIFT_PLATFORM_VERSION_MAJOR`/`MINOR`。在你自己的启动代码中调用它，以确认链接的标准库与你构建适配层时所用的头文件版本一致。主版本号不匹配意味着这些入口点的 ABI 已发生变化，你的适配层需要更新：
 
 ```swift
 var major = 0

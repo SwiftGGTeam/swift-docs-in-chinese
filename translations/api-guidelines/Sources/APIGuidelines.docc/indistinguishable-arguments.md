@@ -1,12 +1,12 @@
-# Omit labels for indistinguishable arguments
+# 无法区分的实参省略标签
 
-Omit all labels when arguments can't be usefully distinguished.
+当实参无法被有效区分时，省略所有标签。
 
-## Overview
+## 概述
 
-For example: `min(number1, number2)`, `zip(sequence1, sequence2)`.
+例如：`min(number1, number2)`、`zip(sequence1, sequence2)`。
 
-Argument labels appear at a function or method's point of use:
+实参标签出现在函数或方法的使用处：
 
 ```swift
 func move(**from** start: Point, **to** end: Point)

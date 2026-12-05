@@ -1,21 +1,21 @@
 # ``docc/Downloads``
 
-Displays a set of related download links in the resources section of a tutorial's table of contents page.
+在教程目录页面的资源部分显示一组相关的下载链接。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - destination: A URL to a page of related downloads. **(required)**
+    - destination: 指向相关下载页面的 URL。（**必需**）
 
-## Overview
+## 概述
 
-Use the `Downloads` directive to add links to related downloads in the resources section at the bottom of your tutorial's table of contents page.
+使用 `Downloads` 指令，在教程目录页面底部的资源部分添加指向相关下载内容的链接。
 
-DocC renders the URL you specify in the `destination` parameter as a "View downloads" link at the bottom of the downloads section. Within the directive, add descriptive text and, optionally, use standard Markdown syntax to provide links to one or more more specific downloads or download pages.
+DocC 会将你在 `destination` 参数中指定的 URL 渲染为下载部分底部的“View downloads”链接。在该指令中添加描述性文本，也可以选择使用标准 Markdown 语法，提供指向一个或多个具体下载内容或下载页面的链接。
 
-A single "View downloads" link:
+单个“View downloads”链接：
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -34,7 +34,7 @@ A single "View downloads" link:
 }
 ````
 
-A "View downloads" link with additional specific download links: 
+一个“View downloads”链接，外加若干具体的下载链接：
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -57,11 +57,11 @@ A "View downloads" link with additional specific download links:
 }
 ````
 
-You can include downloads alongside other types of resources, like ``Documentation``,  ``Forums``, ``SampleCode``, and ``Videos``.
+你可以将下载内容与其他类型的资源放在一起，比如 ``Documentation``、``Forums``、``SampleCode`` 和 ``Videos``。
 
-### Containing Elements
+### 容器元素
 
-The following items can contain download resources:
+以下项目可以包含下载资源：
 
 * ``Resources``
 

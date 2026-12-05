@@ -7,6 +7,8 @@
 
 从文件系统中移除先前安装的 Swift SDK bundle。
 
+## 概述
+
 ```
 sdk remove [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

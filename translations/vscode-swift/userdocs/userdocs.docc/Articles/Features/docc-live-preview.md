@@ -1,20 +1,21 @@
-# Documentation Live Preview
+# 文档实时预览
 
 @Metadata {
     @Available("Swift", introduced: "6.2")
 }
 
-Show a live preview of your Swift documentation while editing.
+在编辑 Swift 文档时显示其实时预览。
 
 
-The Swift toolchain provides DocC, which compiles documentation for your Swift package. You can distribute compiled documentation to developers, or host the content. It's what this project used to make its documentation! You can learn more about DocC by reading [the documentation on the Swift organization's website](https://www.swift.org/documentation/docc/).
+## 概述
 
-View a side-by-side live preview of your documentation as you edit it with the Swift extension for VS Code.
-Access this feature using the Preview Swift Documentation button at the top right of an editor, or by invoking `Swift: Preview Documentation` in the command palette.
+Swift 工具链提供了 DocC，它可以为你的 Swift 包编译文档。你可以把编译好的文档分发给开发者，也可以托管这些内容。本项目的文档正是用它制作的！阅读 [Swift 组织网站上的文档](https://www.swift.org/documentation/docc/)，可以进一步了解 DocC。
 
-This opens up a new editor pane with your rendered documentation:
+借助 VS Code 的 Swift 扩展，你可以在编辑文档的同时并排查看它的实时预览。
+你可以通过编辑器右上角的 Preview Swift Documentation 按钮，或在命令面板中调用 `Swift: Preview Documentation` 来使用此功能。
 
-![An animation showing how to launch documentation live preview.](docc-live-preview.gif)
+这会打开一个新的编辑器窗格，显示渲染后的文档：
 
-> Note: This feature is only available when using a Swift toolchain 6.2 or higher running on macOS or Linux.
+![演示如何启动文档实时预览的动画。](docc-live-preview.gif)
 
+> Note: 此功能仅在 macOS 或 Linux 上使用 Swift 6.2 或更高版本的工具链时可用。

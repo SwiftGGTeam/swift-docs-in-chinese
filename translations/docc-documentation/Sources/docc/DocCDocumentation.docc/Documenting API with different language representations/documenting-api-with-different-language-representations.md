@@ -1,17 +1,16 @@
-# Documenting API with Different Language Representations
+# 为具有不同语言表示的 API 编写文档
 
-Create documentation for API that's callable from more than one source language.
+为可以从多种源语言调用的 API 编写文档。
 
-## Overview
+## 概述
 
-When a symbol has representations in more than one source language, DocC adds a source language toggle to the symbol's page so that the reader can select which language's representation of the symbol to view.  
+当一个符号在多种源语言中都有表示时，DocC 会在该符号的页面上添加一个源语言切换开关，让读者可以选择查看该符号在哪种语言中的表示。
 
-The documentation you write for the symbol---both in-source, alongside its declaration, and in a documentation extension file---is displayed in all language versions of that symbol's page. 
+你为该符号编写的文档——无论是写在源代码中声明旁边的，还是写在文档扩展文件中的——都会显示在该符号页面的所有语言版本中。
 
-### Linking to Symbols with Different Language Representations
+### 链接到具有不同语言表示的符号
 
-You can use either source language's spelling of the symbol path to refer to the symbol in a symbol link. 
-For example, consider a `Sloth` class with `@objc` attributes:
+在符号链接中引用某个符号时，你可以使用任意一种源语言中该符号路径的写法。例如，考虑一个带有 `@objc` 特性的 `Sloth` 类：
 
 ```swift
 @objc(TLASloth) public class Sloth: NSObject {
@@ -23,17 +22,17 @@ For example, consider a `Sloth` class with `@objc` attributes:
 }
 ```
 
-Both ` ``Sloth/init(name:color:power:)`` ` and ` ``TLASloth/initWithName:color:power:`` ` refer to the same Sloth initializer. 
+` ``Sloth/init(name:color:power:)`` ` 和 ` ``TLASloth/initWithName:color:power:`` ` 引用的都是同一个 Sloth 构造器。
 
-Regardless of which source language's spelling you use in the symbol link, DocC matches the on-page link text to the symbol name in the source language version of the page that the reader selected. If the symbol doesn't have a representation in the source language that the reader selected, the link text will use the symbol name in the language that declared the symbol.
+无论你在符号链接中使用哪种源语言的写法，DocC 都会让页面上的链接文本与读者所选源语言版本页面中的符号名称保持一致。如果该符号在读者所选的源语言中没有表示，链接文本将使用声明该符号的语言中的符号名称。
 
-For more information about linking to symbols, see <doc:linking-to-symbols-and-other-content>.
+有关链接到符号的更多信息，请参阅 <doc:linking-to-symbols-and-other-content>。
 
-### Document Language Specific Parameters and Return Values
+### 为特定语言的参数和返回值编写文档
 
-When a symbol has different parameters or return values in different source language representations, DocC hides the documentation for the parameters or return values that don't apply to the source language version of the page that the reader selected. For example, consider an Objective-C method with an `error` parameter and a `BOOL` return value that correspond to a throwing function without a return value in Swift:
+当一个符号在不同源语言的表示中具有不同的参数或返回值时，DocC 会隐藏那些不适用于读者所选源语言版本页面的参数或返回值文档。例如，考虑一个带有 `error` 参数和 `BOOL` 返回值的 Objective-C 方法，它在 Swift 中对应一个没有返回值的抛出函数：
 
-**Objective-C definition**
+**Objective-C 定义**
 
 ```objc
 /// - Parameters:
@@ -44,13 +43,13 @@ When a symbol has different parameters or return values in different source lang
                   error:(NSError **)error;
 ```
 
-**Generated Swift interface**
+**生成的 Swift 接口**
 
 ```swift
 func doSomething(with someValue: Int) throws
 ```
 
-Because the Swift representation of this method only has the "someValue" parameter and no return value, DocC hides the "error" parameter documentation and the return value documentation from the Swift version of this symbol's page.
+由于该方法的 Swift 表示只有“someValue”参数，并且没有返回值，DocC 会在该符号页面的 Swift 版本中隐藏“error”参数的文档和返回值的文档。
 
 @Row {
   @Column {
@@ -61,12 +60,9 @@ Because the Swift representation of this method only has the "someValue" paramet
   }    
 }
 
-You don't need to document the Objective-C representation's "error" parameter or the Objective-C specific return value for methods that correspond to throwing functions in Swift.
-DocC automatically adds a generic description for the "error" parameter for the Objective-C version of that symbol's page. 
-If you want to customize this documentation you can manually document the "error" parameter.
-Doing so won't change the Swift version of that symbol's page.
+对于在 Swift 中对应抛出函数的方法，你不需要为 Objective-C 表示中的“error”参数或 Objective-C 特有的返回值编写文档。DocC 会自动在该符号页面的 Objective-C 版本中为“error”参数添加一段通用描述。如果你想自定义这段文档，可以手动为“error”参数编写文档。这样做不会改变该符号页面的 Swift 版本。
 
-When the Swift representation returns `Void`---which corresponds to a `BOOL` return value in Objective-C (like in the example above)---DocC adds a generic description of the `BOOL` return value to the Objective-C version of that symbol's page. 
+当 Swift 表示返回 `Void` 时——这对应 Objective-C 中的 `BOOL` 返回值（就像上面的示例一样）——DocC 会在该符号页面的 Objective-C 版本中添加一段关于 `BOOL` 返回值的通用描述。
 
 @Row {
   @Column {
@@ -77,10 +73,9 @@ When the Swift representation returns `Void`---which corresponds to a `BOOL` ret
   }    
 }
 
-When the Swift representation returns a value---which corresponds to a `nullable` return value in Objective-C---DocC extends your return value documentation, for the Objective-C version of that symbol's page, to describe that the methods returns `nil` if an error occurs unless your documentation already covers this behavior. 
-For example, consider this throwing function in Swift and its corresponding Objective-C interface:
+当 Swift 表示返回一个值时——这对应 Objective-C 中的 `nullable` 返回值——DocC 会在该符号页面的 Objective-C 版本中扩展你的返回值文档，说明该方法在发生错误时返回 `nil`，除非你的文档已经涵盖了这一行为。例如，考虑下面这个 Swift 抛出函数及其对应的 Objective-C 接口：
 
-**Swift definition**
+**Swift 定义**
 
 ```swift
 /// - Parameters:
@@ -89,17 +84,14 @@ For example, consider this throwing function in Swift and its corresponding Obje
 @objc func doSomething(with someValue: Int) throws -> String
 ```
 
-**Generated Objective-C interface**
+**生成的 Objective-C 接口**
 
 ```objc
 - (nullable NSString *)doSomethingWith:(NSInteger)someValue
                                  error:(NSError **)error;
 ```
 
-For the Swift representation, with one parameter and a non-optional return value,
-DocC displays the "someValue" parameter documentation and return value documentation as-is.
-For the Objective-C representation, with two parameters and a nullable return value,
-DocC displays the "someValue" parameter documentation, generic "error" parameter documentation, and extends the return value documentation with a generic description about the Objective-C specific `nil` return value when the method encounters an error. 
+对于具有一个参数和非可选返回值的 Swift 表示，DocC 会原样显示“someValue”参数的文档和返回值的文档。对于具有两个参数和可为空返回值的 Objective-C 表示，DocC 会显示“someValue”参数的文档和通用的“error”参数文档，并在返回值文档中追加一段通用描述，说明该方法遇到错误时会返回 Objective-C 特有的 `nil` 返回值。
 
 @Row {
   @Column {
@@ -110,15 +102,8 @@ DocC displays the "someValue" parameter documentation, generic "error" parameter
   }    
 }
 
-> Tip:
-> If you document the Objective-C specific `nil` return value for a method that corresponds to a throwing function in Swift,
-> but don't provide more information to the reader than "On failure, this method returns `nil`", 
-> consider removing that written documentation to let DocC display its generic description about the Objective-C specific `nil` return value, 
-> only on the Objective-C version of that symbol's page.
+> Tip: 如果你为一个在 Swift 中对应抛出函数的方法编写了 Objective-C 特有的 `nil` 返回值文档，但提供给读者的信息并不比“On failure, this method returns `nil`”更多，可以考虑删除这段手写的文档，让 DocC 只在该符号页面的 Objective-C 版本中显示它关于 Objective-C 特有 `nil` 返回值的通用描述。
 
-The return value documentation you write displays on both the Swift and Objective-C versions of that symbol's page.
-DocC won't add its generic `nil` return value description to the Objective-C page, 
-if your return value documentation already describes that the method returns `nil` when it fails or encounters an error,
-but that Objective-C specific documentation you've written will display on the Swift version of that page where the symbol has a non-optional return type.
+你编写的返回值文档会同时显示在该符号页面的 Swift 版本和 Objective-C 版本中。如果你的返回值文档已经说明了该方法在失败或遇到错误时返回 `nil`，DocC 就不会在 Objective-C 页面中添加它的通用 `nil` 返回值描述，但你编写的这段 Objective-C 特有的文档会显示在该页面的 Swift 版本中，而在 Swift 版本中该符号的返回类型是非可选的。
 
 <!-- Copyright (c) 2024 Apple Inc and the Swift Project authors. All Rights Reserved. -->

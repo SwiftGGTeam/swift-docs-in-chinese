@@ -8,6 +8,8 @@
 
 调用命令插件，或对命令插件执行其他操作。
 
+## 概述
+
 ```
 package plugin [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

@@ -1,15 +1,17 @@
-# Blinking an LED on the ESP32
+# 让 ESP32 上的 LED 闪烁
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/esp32-led-blink-sdk", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "ESP32Guide-card", alt: "An ESP32-C6-Bug board with its onboard LED lit.")
 }
 
-Run a Swift LED-blink program on a RISC-V ESP32 device using the ESP-IDF SDK.
+使用 ESP-IDF SDK，在基于 RISC-V 的 ESP32 设备上运行一个让 LED 闪烁的 Swift 程序。
 
-This example demonstrates how to integrate with the ESP-IDF SDK using CMake along with the standard GPIO library to control an LED from Swift. The target is the ESP32-C6-Bug board, which has a built-in LED on GPIO pin 8. Any RISC-V based Espressif chip works.
+## 概述
 
-The Swift code is structured as a thin `Led` struct that wraps the ESP-IDF GPIO API, and an `app_main` entry point — the standard C entry point for ESP-IDF applications — that toggles the LED in an infinite loop:
+本示例演示了如何使用 CMake 与 ESP-IDF SDK 集成，并结合标准 GPIO 库从 Swift 中控制 LED。目标开发板是 ESP32-C6-Bug，它在 GPIO 引脚 8 上有一个板载 LED。任何基于 RISC-V 的 Espressif 芯片都可以使用。
+
+Swift 代码由两部分组成：一个封装了 ESP-IDF GPIO API 的轻量 `Led` 结构体，以及一个在无限循环中切换 LED 状态的 `app_main` 入口点（ESP-IDF 应用程序的标准 C 入口点）：
 
 ```swift
 @_cdecl("app_main")
@@ -24,57 +26,57 @@ func main() {
 }
 ```
 
-## Install ESP-IDF
+## 安装 ESP-IDF
 
-Set up the [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) development environment by following the [ESP-IDF "Get Started" guide](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32c6/get-started/index.html).
+按照 [ESP-IDF“快速入门”指南](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32c6/get-started/index.html)设置 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) 开发环境。
 
-> Important: Configure your environment specifically for RISC-V based Espressif chips. Embedded Swift doesn't support Xtensa-based products.
+> Important: 请专门针对基于 RISC-V 的 Espressif 芯片配置你的环境。嵌入式 Swift 不支持基于 Xtensa 的产品。
 
-Before adding Swift, confirm that your setup can build the standard C/C++ sample projects. A good test is building and running the `get-started/blink` example from ESP-IDF.
+在加入 Swift 之前，请先确认你的环境能够构建标准的 C/C++ 示例项目。一个不错的测试方法是构建并运行 ESP-IDF 中的 `get-started/blink` 示例。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it should report a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它应当报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Source the ESP-IDF environment script to make `idf.py` available in your shell:
+执行（source）ESP-IDF 环境脚本，使 `idf.py` 在你的 shell 中可用：
 
 ```shell
 $ . <path-to-esp-idf>/export.sh
 ```
 
-Navigate to the example directory and set your target board. Any RISC-V based Espressif chip is supported:
+进入示例目录并设置目标开发板。支持任何基于 RISC-V 的 Espressif 芯片：
 
 ```shell
 $ cd esp32-led-blink-sdk
 $ idf.py set-target esp32c6  # or esp32c3, esp32p4, etc.
 ```
 
-Build the project:
+构建项目：
 
 ```shell
 $ idf.py build
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect your ESP32 board to your Mac using USB. If you need serial output, connect the RX pin of a USB-UART converter to the TX0 pin on your board, and connect the GND pins together.
+用 USB 将 ESP32 开发板连接到你的 Mac。如果你需要串口输出，请将 USB-UART 转换器的 RX 引脚连接到开发板上的 TX0 引脚，并将两者的 GND 引脚连接在一起。
 
-Flash the firmware:
+烧录固件：
 
 ```shell
 $ idf.py flash
 ```
 
-The LED on GPIO pin 8 blinks repeatedly, toggling every 500 milliseconds. If your board doesn't have a built-in LED on pin 8, connect an external LED to that pin.
+GPIO 引脚 8 上的 LED 会反复闪烁，每 500 毫秒切换一次。如果你的开发板在引脚 8 上没有板载 LED，请在该引脚上连接一个外部 LED。
 
-## Simulate with Wokwi
+## 使用 Wokwi 进行模拟
 
-If you don't have a physical device, you can simulate the firmware directly in VS Code. To do this:
+如果你没有实体设备，可以直接在 VS Code 中模拟运行固件。具体步骤如下：
 
-1. Build the project to generate the firmware binaries as shown above.
-2. Install the [Wokwi for VS Code](https://docs.wokwi.com/vscode/getting-started/) extension.
-3. Open the `diagram.json` file in VS Code.
-4. Click the Play button to start the simulation.
-5. Click the Pause button at any time to freeze the simulation and inspect the current state of the GPIO pins.
+1. 按上文所示构建项目，生成固件二进制文件。
+2. 安装 [Wokwi for VS Code](https://docs.wokwi.com/vscode/getting-started/) 扩展。
+3. 在 VS Code 中打开 `diagram.json` 文件。
+4. 点击 Play 按钮开始模拟。
+5. 随时点击 Pause 按钮即可冻结模拟，并检查 GPIO 引脚的当前状态。

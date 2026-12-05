@@ -2,11 +2,11 @@
 
 将你的项目迁移到即将推出的语言特性。
 
-可以通过 `-enable-upcoming-feature <FeatureName>` 标志在 Swift 编译器中启用即将推出的语言特性。其中一些特性还支持迁移模式。这种模式并不会真正启用相应的特性，而是产生带有必要修复建议（fix-it）的编译器警告，使现有代码在源码层面和二进制层面都与该特性兼容。这类迁移的具体语义取决于各个特性，详情请参阅[相应的文档](https://docs.swift.org/compiler/documentation/diagnostics/upcoming-language-features)。
+可以通过 `-enable-upcoming-feature <FeatureName>` 标志在 Swift 编译器中启用即将推出的语言特性。其中一些特性还支持迁移模式。这种模式并不会真正启用相应的特性，而是产生带有必要修复建议（fix-it）的编译器警告，使现有代码在源码层面和二进制层面都与该特性兼容。这类迁移的具体语义取决于各个特性，详情请参阅[相应的文档](https://docs.swiftgg.team/latest/documentation/diagnostics/upcoming-language-features)。
 
 ## SwiftPM
 
-> Note: 此功能仍在积极开发中。为获得最佳效果，请使用 [nightly 快照](https://www.swift.org/install)进行测试。
+> Note: 此功能仍在积极开发中。为获得最佳效果，请使用 [nightly 快照](https://swift.swiftgg.team/install)进行测试。
 
 `swift package migrate` 会进行构建并应用迁移修复建议，从而实现半自动化迁移。请确保从干净的工作区（没有任何已暂存或未暂存的改动）和可以正常构建的状态开始：应用修复建议要求没有构建错误，并且会*原地*修改包中的文件。
 

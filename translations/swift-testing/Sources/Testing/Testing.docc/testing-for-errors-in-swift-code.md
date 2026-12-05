@@ -1,4 +1,4 @@
-# Testing for errors in Swift code
+# 测试 Swift 代码中的错误
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,24 +10,17 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Ensure that your code handles errors in the way you expect.
+确保你的代码按你预期的方式处理错误。
 
-## Overview
+## 概述
 
-Write tests for your code that validate the conditions in which the
-code throws errors, and the conditions in which it returns without
-throwing an error. Use overloads of the ``expect(_:_:sourceLocation:)`` and
-``require(_:_:sourceLocation:)-5l63q`` macros that check for errors.
+为你的代码编写测试，验证代码在哪些条件下抛出错误，又在哪些条件下不抛出错误而正常返回。请使用 ``expect(_:_:sourceLocation:)`` 和 ``require(_:_:sourceLocation:)-5l63q`` 宏中用于检查错误的重载。
 
-### Validate that your code throws an expected error
+### 验证代码会抛出预期的错误
 
-Create a test function that `throws` and `try` the code under test.
-If the code throws an error, then your test fails.
+创建一个标记为 `throws` 的测试函数，并使用 `try` 调用被测试的代码。如果代码抛出错误，测试就会失败。
 
-To check that the code under test throws a specific error, or to continue a
-longer test function after the code throws an error, pass that error as the
-first argument of ``expect(throws:_:sourceLocation:performing:)-7du1h``, and
-pass a closure that calls the code under test:
+要检查被测试的代码是否抛出特定的错误，或者要在代码抛出错误后继续执行较长的测试函数，请将该错误作为 ``expect(throws:_:sourceLocation:performing:)-7du1h`` 的第一个参数传入，并传入一个调用被测试代码的闭包：
 
 ```swift
 @Test func cannotAddToppingToPizzaBeforeStartOfList() {
@@ -38,18 +31,11 @@ pass a closure that calls the code under test:
 }
 ```
 
-If the closure completes without throwing an error, the testing library
-records an issue. Other overloads of ``expect(_:_:sourceLocation:)`` let you
-test that the code throws an error of a given type, or matches an arbitrary
-Boolean test. Similar overloads of ``require(_:_:sourceLocation:)-5l63q`` stop
-running your test if the code doesn't throw the expected error.
+如果闭包执行完毕而没有抛出错误，测试库就会记录一个问题。``expect(_:_:sourceLocation:)`` 的其他重载让你可以测试代码是否抛出给定类型的错误，或者是否满足任意的布尔测试。如果代码没有抛出预期的错误，``require(_:_:sourceLocation:)-5l63q`` 的类似重载会停止运行你的测试。
 
-### Validate that your code throws any error
+### 验证代码会抛出任意错误
 
-To check that the code under test throws an error of any type, pass
-`(any Error).self` as the first argument to either
-``expect(throws:_:sourceLocation:performing:)-1hfms`` or
-``require(throws:_:sourceLocation:performing:)-7n34r``:
+要检查被测试的代码是否抛出任意类型的错误，请将 `(any Error).self` 作为第一个参数传给 ``expect(throws:_:sourceLocation:performing:)-1hfms`` 或 ``require(throws:_:sourceLocation:performing:)-7n34r``：
 
 ```swift
 @Test func cannotAddToppingToPizzaBeforeStartOfList() {
@@ -60,12 +46,9 @@ To check that the code under test throws an error of any type, pass
 }
 ```
 
-### Validate that your code doesn't throw an error
+### 验证代码不会抛出错误
 
-A test function that throws an error fails, which is usually sufficient for
-testing that the code under test doesn't throw. If you need to record a
-thrown error as an issue without stopping the test function, compare
-the error to `Never`:
+抛出错误的测试函数会失败，这通常足以测试被测试的代码不会抛出错误。如果你需要将抛出的错误记录为问题，而又不停止测试函数，请将该错误与 `Never` 进行比较：
 
 ```swift
 @Test func canAddToppingToPizzaInPositionZero() throws {
@@ -78,17 +61,11 @@ the error to `Never`:
 }
 ```
 
-If the closure throws _any_ error, the testing library records an issue.
-If you need the test to stop when the code throws an error, include the
-code inline in the test function instead of wrapping it in a call to
-``expect(throws:_:sourceLocation:performing:)-7du1h``.
+如果闭包抛出了*任何*错误，测试库都会记录一个问题。如果你需要在代码抛出错误时停止测试，请将该代码直接内联写在测试函数中，而不是将其包裹在对 ``expect(throws:_:sourceLocation:performing:)-7du1h`` 的调用中。
 
-## Inspect an error thrown by your code
+## 检查代码抛出的错误
 
-When you use `#expect(throws:)` or `#require(throws:)` and the error matches the
-expectation, it is returned to the caller so that you can perform additional
-validation. If the expectation fails because no error was thrown or an error of
-a different type was thrown, `#expect(throws:)` returns `nil`:
+当你使用 `#expect(throws:)` 或 `#require(throws:)` 并且错误与预期相符时，该错误会被返回给调用方，以便你进行额外的验证。如果因为没有抛出错误或者抛出了不同类型的错误而导致预期失败，`#expect(throws:)` 会返回 `nil`：
 
 ```swift
 @Test func cannotAddMarshmallowsToPizza() throws {
@@ -100,4 +77,4 @@ a different type was thrown, `#expect(throws:)` returns `nil`:
 }
 ```
 
-If you aren't sure what type of error will be thrown, pass `(any Error).self`.
+如果你不确定会抛出什么类型的错误，请传入 `(any Error).self`。

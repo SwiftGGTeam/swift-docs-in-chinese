@@ -1,27 +1,27 @@
 # ``docc/Intro``
 
-Displays an introduction section at the top of a table of contents or tutorial page.
+在目录页面或教程页面的顶部显示一个介绍部分。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - title: A title to show at the top of the introduction. **(required)**
+    - title: 显示在介绍部分顶部的标题。（**必需**）
 
-## Overview
+## 概述
 
-You can display an introduction at the top of every table of contents by using the ``Tutorials`` directive and at the top of every tutorial page by using the ``Tutorial`` directive. It's the first thing a reader sees on these pages, so it needs to draw them into the content that follows.
+你可以在使用 ``Tutorials`` 指令的每个目录页面顶部，以及使用 ``Tutorial`` 指令的每个教程页面顶部显示介绍部分。介绍是读者在这些页面上看到的第一样内容，因此它需要吸引读者阅读后面的内容。
 
-Example of an introduction section on a table of contents page:
+目录页面上的介绍部分示例：
 
-![A screenshot showing the introduction section on a table of contents page.](tutorial-intro-toc)
+![屏幕截图，展示了目录页面上的介绍部分。](tutorial-intro-toc)
 
-Example of an introduction section on a tutorial page:
+教程页面上的介绍部分示例：
 
-![A screenshot showing the introduction section on a tutorial page.](tutorial-intro-tutorialpage)
+![屏幕截图，展示了教程页面上的介绍部分。](tutorial-intro-tutorialpage)
 
-Use the `Intro` directive to insert an introduction section. In the `title` parameter, specify a title to show at the top of the introduction. Next, provide some engaging text. Finally, add an `Image` to serve as the section's background, or a `Video` directive to display a link to an introduction video. See ``Image`` and ``Video`` for supported media file formats and naming conventions.
+使用 `Intro` 指令插入介绍部分。在 `title` 参数中指定显示在介绍部分顶部的标题。接着，提供一些引人入胜的文本。最后，添加一个 `Image` 作为该部分的背景，或者添加一个 `Video` 指令来显示介绍视频的链接。关于支持的媒体文件格式和命名约定，请参阅 ``Image`` 和 ``Video``。
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -37,25 +37,25 @@ Use the `Intro` directive to insert an introduction section. In the `title` para
 }
 ````
 
-DocC automatically adds additional elements to introduction sections during rendering. For example, on a table of contents page, the introduction calculates and displays the total estimated time to complete all pages of the tutorial. It derives this value by combining the time estimates you provide on individual tutorial pages. The table of contents introduction also includes a Get Started button that takes readers to the first tutorial page.
+渲染时，DocC 会自动向介绍部分添加额外的元素。例如，在目录页面上，介绍部分会计算并显示完成该教程所有页面的总预计用时。这个值是将你在各个教程页面上提供的预计用时相加得出的。目录页面的介绍部分还包含一个 Get Started 按钮，可以将读者带到第一个教程页面。
 
-### Contained Elements
+### 包含的元素
 
-An introduction can contain the following items:
+介绍部分可以包含以下项目：
 
-- term ``Image``: An image to serve as a background. **(optional)**
-- term ``Video``: A link to view an introduction video. **(optional)**
+- term ``Image``: 用作背景的图片。（**可选**）
+- term ``Video``: 用于观看介绍视频的链接。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following pages must include an introduction section:
+以下页面必须包含介绍部分：
 
 - ``Tutorial``
 - ``Tutorials``
 
 ## Topics
 
-### Displaying Media
+### 显示媒体
 
 - ``Image``
 - ``Video``

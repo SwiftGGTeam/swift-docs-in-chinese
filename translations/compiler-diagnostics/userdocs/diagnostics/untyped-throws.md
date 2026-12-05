@@ -1,14 +1,16 @@
-# Untyped throws (UntypedThrows)
+# 无类型的 throws（UntypedThrows）
 
-A Swift function can declare that it can throw an error using `throws`, optionally providing a specific thrown error type:
+Swift 函数可以使用 `throws` 声明它可能抛出错误，并且可以选择性地提供一个具体的抛出错误类型：
+
+## 概述
 
 ```swift
 func canThrowAnything() throws { ... }          // untyped throws
 func canThrowMyError() throws(MyError) { ... }  // typed throws (only throws MyError)
 ```
 
-When a specific thrown error type is omitted, `any Error` will be used instead. Throwing an error of type `any Error` involves a heap allocation as well as reference-counting overhead. Therefore, highly performance-sensitive code should prefer to use typed throws over untyped throws.
+当省略具体的抛出错误类型时，将改用 `any Error`。抛出 `any Error` 类型的错误会涉及一次堆分配以及引用计数开销。因此，对性能高度敏感的代码应当优先使用有类型的 throws，而不是无类型的 throws。
 
 ## See Also
 
-- [SE-0413: Typed Throws](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0413-typed-throws.md)
+- [SE-0413：有类型的 throws](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0413-typed-throws.md)

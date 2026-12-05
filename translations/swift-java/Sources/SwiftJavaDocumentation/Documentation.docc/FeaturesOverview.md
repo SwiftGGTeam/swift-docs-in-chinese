@@ -1,44 +1,33 @@
-# Features Overview
+# 功能概览
 
-Choosing the right swift-java tool for your interop task.
+为你的互操作任务选择合适的 swift-java 工具。
 
-## Overview
+## 概述
 
-swift-java has two directions of interop, each with a preferred entry point.
-Start here to figure out which tool matches your task, then follow the links
-to the per-tool documentation.
+swift-java 支持两个方向的互操作，每个方向都有一个首选的切入点。请从这里开始，弄清楚哪个工具适合你的任务，然后按照链接查看各个工具的文档。
 
-### Which mode should I use?
+### 我应该使用哪种模式？
 
-#### Calling Swift from Java
+#### 从 Java 调用 Swift
 
-To call Swift code from Java you use **jextract**, in either its `jni` or `ffm` mode:
+要从 Java 调用 Swift 代码，你需要使用 **jextract**，它有 `jni` 和 `ffm` 两种模式：
 
-- JNI mode is the broader-compatibility choice: it works on Android, and supports a
-  wider set of language features. The generated Java sources target the
-  `javaSourceLevel` setting, which supports JDK 17 through 25.
-- FFM mode is the high-performance choice: it supports a smaller set of features,
-  and requires JDK 25+ because it relies on [JEP 454: Foreign Function & Memory](https://openjdk.org/jeps/454) APIs.
-  It can avoid some copying between the two runtimes, so consider it when
-  shipping large amounts of data across the boundary.
+- JNI 模式是兼容性更广的选择：它可以在 Android 上使用，并支持更多的语言特性。生成的 Java 源代码以 `javaSourceLevel` 设置为目标，该设置支持 JDK 17 到 25。
+- FFM 模式是高性能的选择：它支持的特性较少，并且需要 JDK 25 及以上版本，因为它依赖 [JEP 454: Foreign Function & Memory](https://openjdk.org/jeps/454) API。它可以避免两个运行时之间的部分复制，因此当需要跨边界传输大量数据时，可以考虑使用它。
 
-Start with JNI mode unless you have a specific need only FFM mode can meet.
-Switching modes means passing `--mode jni` or `--mode ffm` to the command line tool,
-or setting `"mode": "jni"` / `"mode": "ffm"` in `swift-java.config` when using the
-<doc:SwiftPMPlugin>.
+除非你有只有 FFM 模式才能满足的特定需求，否则请从 JNI 模式开始。切换模式的方法是向命令行工具传递 `--mode jni` 或 `--mode ffm`，或者在使用 <doc:SwiftPMPlugin> 时，在 `swift-java.config` 中设置 `"mode": "jni"` / `"mode": "ffm"`。
 
-#### Calling Java from Swift
+#### 从 Swift 调用 Java
 
-Swift can call Java types directly as long as your Swift program creates or obtains
-an in-process reference to a JVM. This also works on Android.
+只要你的 Swift 程序创建或获取了一个进程内 JVM 的引用，Swift 就可以直接调用 Java 类型。这在 Android 上同样适用。
 
-**JavaKit macros vs wrap-java.**
+**JavaKit 宏与 wrap-java 的对比。**
 
-SwiftJava offers a collection of **Swift macros** for calling Java types from Swift directly. The full set of macros and their capabilities is covered in <doc:FeaturesJavaKitMacros>.
+SwiftJava 提供了一组 **Swift 宏**，用于从 Swift 直接调用 Java 类型。<doc:FeaturesJavaKitMacros> 介绍了全部宏及其功能。
 
-- Hand-write `@JavaClass` and friends when you only need one or two entry points in a Java library (see <doc:FeaturesJavaKitMacros>).
-- Use `swift-java wrap-java` source generation to generate Swift wrapper types for a whole Java API surface. See <doc:SwiftJavaWrapJava>.
+- 如果你只需要 Java 库中的一两个入口点，可以手写 `@JavaClass` 及相关的宏（参阅 <doc:FeaturesJavaKitMacros>）。
+- 使用 `swift-java wrap-java` 源代码生成功能，为整个 Java API 接口面生成 Swift 包装类型。参阅 <doc:SwiftJavaWrapJava>。
 
-### Talks and videos
+### 演讲与视频
 
-- [Explore Swift and Java interoperability](https://www.youtube.com/watch?v=QSHO-GUGidA) session from WWDC25.
+- WWDC25 的 [Explore Swift and Java interoperability](https://www.youtube.com/watch?v=QSHO-GUGidA) 讲座。

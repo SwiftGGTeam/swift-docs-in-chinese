@@ -1,12 +1,12 @@
-# Useless conditional statement (UselessConditionalStatement)
+# 无用的条件语句（UselessConditionalStatement）
 
-Warnings that identify conditional statements (`if`, `while`, and `guard`) whose conditions can never be false.
+用于识别那些条件永远不可能为假的条件语句（`if`、`while` 和 `guard`）的警告。
 
-## Overview
+## 概述
 
-When the condition of an `if`, `while`, or `guard` statement is statically known to always be true, the conditional structure is unnecessary. For `if` and `while`, the body always executes (and a `while` loop with no `break` would never terminate); for `guard`, the `else` branch is unreachable.
+当 `if`、`while` 或 `guard` 语句的条件在静态上已知总是为真时，这个条件结构就是不必要的。对于 `if` 和 `while`，其主体总会执行（而一个没有 `break` 的 `while` 循环永远不会终止）；对于 `guard`，其 `else` 分支是不可达的。
 
-## Examples
+## 示例
 
 ```
 let x = 0
@@ -23,14 +23,14 @@ guard case _ = x else { // warning: 'guard' condition is always true, body is un
 }
 ```
 
-In the examples above, the pattern matching conditions (`case _ = ...`) can never fail.
+在上面的示例中，模式匹配条件（`case _ = ...`）永远不会失败。
 
 ## See Also
 
-- [If Statement][if-statement]
-- [Guard Statement][guard-statement]
-- [While Statement][while-statement]
+- [If 语句][if-statement]
+- [Guard 语句][guard-statement]
+- [While 语句][while-statement]
 
-[if-statement]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#If-Statement
-[guard-statement]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#Guard-Statement
-[while-statement]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#While-Statement
+[if-statement]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/statements/#If-语句
+[guard-statement]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/statements/#Guard-语句
+[while-statement]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/statements/#While-语句

@@ -1,20 +1,16 @@
-# Writing Symbol Documentation in Your Source Files
+# 在源文件中编写符号文档
 
-Add reference documentation to your symbols that explains how to use them.
+为你的符号添加参考文档，说明如何使用它们。
 
-## Overview
+## 概述
 
-A common characteristic of a well-crafted API is that it's easy to read and 
-practically self-documenting. However, an API alone can't convey important 
-information like clear documentation does, such as:
+精心设计的 API 有一个共同的特点：易于阅读，几乎可以自我说明。然而，单凭 API 本身无法像清晰的文档那样传达重要的信息，例如：
 
-* The overall architecture of a framework or package
-* Relationships and dependencies between components in the API
-* Boundary conditions, side effects, and errors that occur when using the API
+* 框架或包的整体架构
+* API 中各组件之间的关系和依赖
+* 使用 API 时出现的边界条件、副作用和错误
 
-For example, DocC generates an entry in the documentation for the following
-method, but it doesn't convey any details about what happens when you call the
-method, or whether there are any limits on the values you pass to it:
+例如，DocC 会在文档中为下面的方法生成一个条目，但这个条目并没有传达任何细节，既没有说明调用该方法时会发生什么，也没有说明传给它的值是否有任何限制：
 
 ```swift
 // Eat the provided specialty sloth food.
@@ -23,49 +19,30 @@ mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 }
 ``` 
 
-To help the people who use your API have a better understanding of it, follow the steps in the sections below to 
-add documentation comments to the public symbols in your project. DocC compiles 
-those comments and generates formatted documentation that you share with your users. 
+为了帮助使用你的 API 的人更好地理解它，请按照下面各节中的步骤，为项目中的公开符号添加文档注释。DocC 会编译这些注释，并生成格式化的文档，供你分享给用户。
 
-### Add a Basic Description for Each Symbol
+### 为每个符号添加基本描述
 
-The first step toward writing great documentation is to add single-sentence abstracts or summaries, and 
-where necessary, _Discussion_ sections, or additional details about a symbol and its use, to each of your framework's public 
-symbols. Discussion sections are areas in documentation that provide additional detail about a symbol and its usage.
+编写优秀文档的第一步，是为框架中的每个公开符号添加一句话的摘要或概要，并在必要时添加*讨论*（Discussion）部分，即关于该符号及其用法的更多细节。讨论部分是文档中提供关于符号及其用法的更多细节的区域。
 
-A summary describes a symbol and augments its name with additional 
-details. Try to keep summaries short and precise; use a single sentence or 
-sentence fragment that's ideally 150 characters or fewer. Use plain text, and 
-avoid including links, technical terms, or other symbol names. Summaries appear in the documentation pages that DocC generates.
+摘要用于描述一个符号，并在其名称的基础上补充更多细节。尽量让摘要简短而精确；使用一个句子或句子片段，最好不超过 150 个字符。使用纯文本，避免包含链接、技术术语或其他符号名称。摘要会出现在 DocC 生成的文档页面中。
 
-If a symbol already has a source comment that begins with two forward slashes 
-(`//`), insert an additional forward slash (`/`) to convert it to a 
-documentation comment. DocC uses the first line of a documentation comment as 
-the summary.
+如果某个符号已经有一条以两个正斜杠（`//`）开头的源代码注释，请再插入一个正斜杠（`/`），将其转换为文档注释。DocC 会将文档注释的第一行用作摘要。
 
 ```swift
 /// Eat the provided specialty sloth food.
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ```
 
-> Tip: DocC also supports multiline documentation comments. Begin a comment 
-with a forward slash and two asterisks (`/**`), and terminate it with an asterisk 
-and a forward slash (`*/`). Content you add in between becomes the 
-documentation.
+> Tip: DocC 也支持多行文档注释。以一个正斜杠和两个星号（`/**`）开始注释，并以一个星号和一个正斜杠（`*/`）结束注释。你在两者之间添加的内容就会成为文档。
 
-When you need to provide additional content for a symbol, add one 
-or more paragraphs directly below a symbol's summary to create a Discussion 
-section. The content you include depends on the type of symbol you're 
-documenting:
+当你需要为某个符号提供更多内容时，可以在符号的摘要下方直接添加一个或多个段落，以创建讨论部分。你要包含的内容取决于你正在编写文档的符号类型：
 
-* For a property, explain how it affects the behavior of its parent. 
-Describe typical usage and any permitted or default values.
-* For a method, describe its usage patterns and any side effects or additional 
-behaviors. Highlight whether the method executes asynchronously or performs any 
-expensive operations.
-* For an enumeration case or constant, concisely describe what it represents.
+* 对于属性，说明它如何影响其所属对象的行为。描述典型的用法以及任何允许的值或默认值。
+* 对于方法，描述它的使用模式以及任何副作用或额外的行为。着重说明该方法是否异步执行，或者是否会执行任何开销较大的操作。
+* 对于枚举成员或常量，简明地描述它所代表的含义。
 
-Insert blank lines to break text into separate paragraphs. 
+插入空行可以将文本分成不同的段落。
 
 ```swift
 /// Eat the provided specialty sloth food.
@@ -78,27 +55,17 @@ Insert blank lines to break text into separate paragraphs.
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ``` 
 
-Any paragraphs you add appear below the Discussion header in the symbol 
-reference page that DocC generates. 
+你添加的所有段落都会出现在 DocC 生成的符号参考页面中的 Discussion 标题下方。
 
-When writing content for a Discussion section, use documentation markup. For 
-more information, see <doc:formatting-your-documentation-content>.
+为讨论部分编写内容时，请使用文档标记。更多信息，请参阅 <doc:formatting-your-documentation-content>。
 
-### Describe the Parameters of a Method
+### 描述方法的参数
 
-For methods that take parameters, document those parameters directly below the 
-summary, or the Discussion section if you prefer. Describe each parameter 
-in isolation. Discuss its purpose and, where necessary, the range of acceptable 
-values.
+对于接受参数的方法，请在摘要下方直接记录这些参数；如果你愿意，也可以在讨论部分下方记录。单独描述每个参数。讨论它的用途，并在必要时说明可接受的取值范围。
 
-DocC supports two approaches for documenting the parameters of a method. 
-You can either use a parameters "section" or one or more parameter "fields". 
-Both use Markdown's list syntax.
+DocC 支持两种记录方法参数的方式。你可以使用一个参数“部分”（section），也可以使用一个或多个参数“字段”（field）。两者都使用 Markdown 的列表语法。
 
-A Parameters "section" uses a single top-level unordered list item; 
-starting with either a hyphen (`-`), asterisk (`*`), or plus sign (`+`), followed by a space, the plural `Parameters` keyword (case insensitive), and a colon (`:`).
-Individual parameters use _nested_ list items; 
-starting with two spaces of indentation, either a hyphen (`-`), asterisk (`*`), or plus sign (`+`), one space, the parameter name, a colon, and the formatted documentation for that parameter. 
+参数“部分”使用单个顶层无序列表项：以连字符（`-`）、星号（`*`）或加号（`+`）开头，后面跟一个空格、复数形式的 `Parameters` 关键字（不区分大小写）和一个冒号（`:`）。各个参数使用*嵌套的*列表项：以两个空格的缩进开头，接着是连字符（`-`）、星号（`*`）或加号（`+`）、一个空格、参数名、一个冒号，以及该参数的格式化文档。
 
 ```swift
 /// - Parameters:
@@ -107,8 +74,7 @@ starting with two spaces of indentation, either a hyphen (`-`), asterisk (`*`), 
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ```
 
-Parameter "fields" use individual top-level unordered list items for each parameter; 
-starting with either a hyphen (`-`), asterisk (`*`), or plus sign (`+`), followed by a space, the singular `Parameter` keyword (case insensitive), one space, the parameter name, a colon, and the formatted documentation for that parameter.
+参数“字段”为每个参数分别使用一个顶层无序列表项：以连字符（`-`）、星号（`*`）或加号（`+`）开头，后面跟一个空格、单数形式的 `Parameter` 关键字（不区分大小写）、一个空格、参数名、一个冒号，以及该参数的格式化文档。
 
 ```swift
 /// - Parameter food: The food for the sloth to eat.
@@ -116,16 +82,13 @@ starting with either a hyphen (`-`), asterisk (`*`), or plus sign (`+`), followe
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ```
 
-> Note: a parameters _section_ uses the plural "parameter**s**" keyword and a parameter _field_ use the singular "parameter" keyword.
+> Note: 参数*部分*使用复数形式的“parameter**s**”关键字，而参数*字段*使用单数形式的“parameter”关键字。
 
-After you add documentation for a methods parameters, preview it in a web browser to see the rendered content.
+为方法的参数添加文档之后，在网页浏览器中预览它，查看渲染后的内容。
 
-![A screenshot showing the rendered documentation for the eat(_:quantity:) method.](3_eat)
+![一张截图，展示了 eat(_:quantity:) 方法渲染后的文档。](3_eat)
 
-In languages like Swift where parameters can have both external names (also called "argument labels") and internal names; use the internal name to document that parameter.
-External parameter names in Swift---or other languages with API design guidelines similar to [Swift's][api-design]---
-sometimes use words like "of", "in", "with", "at", "to", or "by" to make call sites form grammatical English phrases. 
-For example:
+在像 Swift 这样参数可以同时拥有外部名称（也称为“实参标签”）和内部名称的语言中，请使用内部名称来记录该参数。在 Swift——或其他 API 设计规范与 [Swift 的规范][api-design]类似的语言——中，外部参数名称有时会使用“of”、“in”、“with”、“at”、“to”或“by”之类的词，让调用处构成合乎语法的英语短语。例如：
 - `firstIndex(`**`of`**` element: ...)`
 - `isValidDate(`**`in`**` calendar: ...)`
 - `starts(`**`with`**` possiblePrefix: ...)`
@@ -133,24 +96,21 @@ For example:
 - `distance(`**`to`**` other: ...)`
 - `sort(`**`by`**` areInIncreasingOrder: ...)`
 
-[api-design]: https://www.swift.org/documentation/api-design-guidelines/#parameter-names
+[api-design]: https://swift.swiftgg.team/documentation/api-design-guidelines/#parameter-names
 
-It can be hard to understand what one of these external names refer to without the context of the argument, and its variable name, at the call site. 
+如果脱离了调用处的实参及其变量名这些上下文，就很难理解这些外部名称指的是什么。
 
 
-#### Describe a Parameter in More Detail
+#### 更详细地描述参数
 
-Some parameters can benefit from more than one paragraph of documentation. 
-For example:
-- Additional documentation for a boolean parameter can describe the effects of passing either a `true` or `false` value if its not already clear from the parameter's name.     
-- Additional documentation for an enumeration parameter can describe the effects of passing each case if its not already clear from combination of the parameter's name and the case's name.     
-- Additional documentation for an closure parameter can describe the inputs and of that closure that closure if its not already clear from the parameter's name.       
+有些参数需要不止一个段落的文档才能说清楚。例如：
+- 对于布尔参数，如果参数名不足以说明问题，额外的文档可以描述传入 `true` 或 `false` 值各自的效果。
+- 对于枚举参数，如果参数名与成员名的组合不足以说明问题，额外的文档可以描述传入每个成员的效果。
+- 对于闭包参数，如果参数名不足以说明问题，额外的文档可以描述该闭包的输入。
 
-If the parameter description spans more than one paragraph you need to indent the second paragraph as far as the start of the containing list item.
-In parameter _sections_ you need to indent the second paragraph by four spaces so that the first character of the paragraph lines up with the first letter of the parameter name.
-In parameter _fields_ you need to indent the second paragraph by two spaces so that the first character of the paragraph lines up with the `P` in the `Parameter` keyword.
+如果参数描述跨越不止一个段落，你需要将第二个段落缩进到所在列表项的起始位置。在参数*部分*中，你需要将第二个段落缩进四个空格，使段落的第一个字符与参数名的第一个字母对齐。在参数*字段*中，你需要将第二个段落缩进两个空格，使段落的第一个字符与 `Parameter` 关键字中的 `P` 对齐。
 
-Like other multi-paragraph list items, this indentation can sometimes be more clear when the first paragraph is also on a new (indented) line:
+与其他包含多个段落的列表项一样，当第一个段落也另起一行（并缩进）时，这种缩进有时会更加清晰：
 
 @TabNavigator {
     @Tab("First paragraph on the same line as the tag") {
@@ -172,26 +132,20 @@ Like other multi-paragraph list items, this indentation can sometimes be more cl
     }
 }
 
-### Describe the Return Value of a Method
+### 描述方法的返回值
 
-For methods that return a value, include a Returns section in your 
-documentation comment to describe the returned value. If 
-the return value is optional, provide information about when the method 
-returns `nil`. 
+对于返回值的方法，请在文档注释中包含一个 Returns 部分，用于描述返回的值。如果返回值是可选类型，请说明该方法在什么情况下返回 `nil`。
 
-There are no restrictions for where you add the Returns section in a 
-documentation comment, other than it must come after the summary.
+除了必须位于摘要之后，Returns 部分在文档注释中的位置没有任何限制。
 
-A Returns section contains a single top-level unordered list item;  
-starting with either a hyphen (`-`), asterisk (`*`), or plus sign (`+`), followed by a space, the `Returns` keyword (case insensitive), a colon, and the formatted documentation that describe the returned value.
+Returns 部分包含单个顶层无序列表项：以连字符（`-`）、星号（`*`）或加号（`+`）开头，后面跟一个空格、`Returns` 关键字（不区分大小写）、一个冒号，以及描述返回值的格式化文档。
 
 ```swift
 /// - Returns: The sloth's energy level after eating.
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ```
 
-If the return value description spans more than one paragraph you need to indent the second paragraph with two spaces so that the first character of the paragraph lines up with the `R` in the `Returns` keyword.
-Like with multi-paragraph parameter list items, this indentation can sometimes be more clear when the first paragraph is also on a new (indented) line:
+如果返回值描述跨越不止一个段落，你需要将第二个段落缩进两个空格，使段落的第一个字符与 `Returns` 关键字中的 `R` 对齐。与包含多个段落的参数列表项一样，当第一个段落也另起一行（并缩进）时，这种缩进有时会更加清晰：
 
 @TabNavigator {
     @Tab("First paragraph on the same line as the tag") {
@@ -211,34 +165,28 @@ Like with multi-paragraph parameter list items, this indentation can sometimes b
     }
 }
 
-> Note: DocC supports a single Returns section. Including more than one section results in 
-undefined behavior. 
+> Note: DocC 只支持一个 Returns 部分。包含多个该部分会导致未定义的行为。
 
-### Describe the Thrown Errors of a Method
+### 描述方法抛出的错误
 
-If a method can throw an error, add a Throws section to your documentation 
-comment. Explain the circumstances that cause the method to throw an error, and 
-list the types of possible errors.
+如果方法可能抛出错误，请在文档注释中添加一个 Throws 部分。说明导致该方法抛出错误的情况，并列出可能出现的错误类型。
 
-Similar to a Returns section, there are no restrictions for where you add a 
-Throws section, other than it must come after the summary.
+与 Returns 部分类似，除了必须位于摘要之后，Throws 部分的位置没有任何限制。
 
-A Throws section contains a single list item that includes the `Throws` 
-keyword. Add the content that describes the errors after the colon (:).
+Throws 部分包含单个列表项，其中包含 `Throws` 关键字。在冒号（:）之后添加描述错误的内容。
 
-If the error description spans more than one paragraph you need to indent the second paragraph with two spaces so that the first character of the paragraph lines up with the `T` in the `Throws` keyword.
+如果错误描述跨越不止一个段落，你需要将第二个段落缩进两个空格，使段落的第一个字符与 `Throws` 关键字中的 `T` 对齐。
 
 ```swift
 /// - Throws: `SlothError.tooMuchFood` if the quantity is more than 100.
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
 ```
 
-> Note: DocC supports a single Throws section. Including more than one section results in 
-undefined behavior.
+> Note: DocC 只支持一个 Throws 部分。包含多个该部分会导致未定义的行为。
 
-### Create a Richer Experience for Your Symbol Documentation
+### 为符号文档打造更丰富的体验
 
-A documentation comment that includes each of the previously mentioned sections provides much more information to developers than a single-line source comment, as the following example shows: 
+如下面的例子所示，包含前面提到的各个部分的文档注释，能够为开发者提供比单行源代码注释多得多的信息：
 
 ```swift
 /// Eat the provided specialty sloth food.
@@ -259,16 +207,9 @@ A documentation comment that includes each of the previously mentioned sections 
 mutating public func eat(_ food: Food, quantity: Int) throws -> Int {
  ```
 
-In addition, DocC includes features that allow you to create even richer 
-documentation for your symbols:
+此外，DocC 还提供了一些功能，让你可以为符号创建更加丰富的文档：
 
-* Use symbol links instead of code voice when referring to other symbols in 
-your project. Symbol links allow you to quickly navigate your project's 
-documentation when viewing in a browser. For more information, see 
-<doc:formatting-your-documentation-content>.
-* Use extension files to provide additional content for your symbols, such as 
-code examples and images, and to help keep the size of their in-source comments 
-manageable. For more information, see 
-<doc:adding-supplemental-content-to-a-documentation-catalog>.
+* 在引用项目中的其他符号时，使用符号链接而不是代码字体。在浏览器中查看时，符号链接可以让你在项目的文档中快速导航。更多信息，请参阅 <doc:formatting-your-documentation-content>。
+* 使用扩展文件为符号提供额外的内容，例如代码示例和图片，并帮助将源代码内注释的篇幅控制在可管理的范围内。更多信息，请参阅 <doc:adding-supplemental-content-to-a-documentation-catalog>。
 
 <!-- Copyright (c) 2021-2026 Apple Inc and the Swift Project authors. All Rights Reserved. -->

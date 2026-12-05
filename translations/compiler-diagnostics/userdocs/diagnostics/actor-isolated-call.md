@@ -1,12 +1,12 @@
-# Calling an actor-isolated method from a synchronous nonisolated context (ActorIsolatedCall)
+# 从同步的非隔离上下文中调用 actor 隔离的方法（ActorIsolatedCall）
 
-## Overview
+## 概述
 
-Accessing actor-isolated state from outside the actor can cause data races in your program. Resolve this error by calling actor-isolated functions on the actor.
+从 actor 外部访问 actor 隔离的状态，可能会导致程序中出现数据竞争。要解决这个错误，请在 actor 上调用 actor 隔离的函数。
 
-Calls to actor-isolated methods from outside the actor must be done asynchronously. Otherwise, access to actor state can happen concurrently and lead to data races. These rules also apply to global actors like the main actor.
+从 actor 外部调用 actor 隔离的方法必须以异步方式进行。否则，对 actor 状态的访问可能会并发发生，从而导致数据竞争。这些规则同样适用于主 actor 这样的全局 actor。
 
-For example:
+例如：
 
 ```swift
 @MainActor
@@ -19,7 +19,7 @@ func runUpdate(model: MyModel) {
 }
 ```
 
-Building the above code produces an error about calling a main actor isolated method from outside the actor:
+构建上面的代码会产生一个错误，指出从 actor 外部调用了隔离到主 actor 的方法：
 
 ```
 | func runUpdate(model: MyModel) {
@@ -28,9 +28,9 @@ Building the above code produces an error about calling a main actor isolated me
 | }
 ```
 
-The `runUpdate` function doesn't specify any actor isolation, so it is `nonisolated` by default. `nonisolated` methods can be called from any concurrency domain. To prevent data races, `nonisolated` methods cannot access actor isolated state in their implementation. If `runUpdate` is called from off the main actor, calling `model.update()` could mutate main actor state at the same time as another task running on the main actor.
+`runUpdate` 函数没有指定任何 actor 隔离，因此它默认是 `nonisolated` 的。`nonisolated` 方法可以从任何并发域中调用。为了防止数据竞争，`nonisolated` 方法不能在其实现中访问 actor 隔离的状态。如果 `runUpdate` 在主 actor 之外被调用，那么调用 `model.update()` 可能会与另一个运行在主 actor 上的任务同时修改主 actor 的状态。
 
-To resolve the error, `runUpdate` has to make sure the call to `model.update()` is on the main actor. One way to do that is to add main actor isolation to the `runUpdate` function:
+要解决这个错误，`runUpdate` 必须确保对 `model.update()` 的调用发生在主 actor 上。一种方法是为 `runUpdate` 函数添加主 actor 隔离：
 
 ```swift
 @MainActor
@@ -39,7 +39,7 @@ func runUpdate(model: MyModel) {
 }
 ```
 
-Alternatively, if the `runUpdate` function is meant to be called from arbitrary concurrent contexts, create a task isolated to the main actor to call `model.update()`:
+或者，如果 `runUpdate` 函数本来就是要从任意并发上下文中调用的，那就创建一个隔离到主 actor 的任务来调用 `model.update()`：
 
 ```swift
 func runUpdate(model: MyModel) {

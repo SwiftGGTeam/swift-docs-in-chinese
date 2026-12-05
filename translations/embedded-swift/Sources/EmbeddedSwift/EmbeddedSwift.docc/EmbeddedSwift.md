@@ -1,18 +1,18 @@
-# Embedded Swift
+# 嵌入式 Swift
 
-Develop baremetal, embedded, and standalone software in Swift using Embedded Swift's compilation and language mode.
+使用嵌入式 Swift 的编译模式和语言模式，以 Swift 开发裸机、嵌入式和独立运行的软件。
 
-## Overview
+## 概述
 
-Embedded Swift provides a compilation model tailored to microcontrollers and other resource-constrained devices, producing small, freestanding binaries with no hidden runtime costs. The mode eliminates dynamic language features like reflection and runtime type metadata, replacing them with compile-time specialization so that generics, protocols, and other high-level Swift features compile down to code comparable to a traditional C compiler's output. Embedded Swift also provides full C and C++ interoperability, letting you integrate with existing vendor SDKs and hardware drivers, or write fully baremetal code with no SDK at all.
+嵌入式 Swift 提供了一种专为微控制器和其他资源受限设备量身定制的编译模型，可生成体积小巧、独立运行（freestanding）且没有隐藏运行时开销的二进制文件。该模式去除了反射和运行时类型元数据等动态语言特性，代之以编译期特化，使泛型、协议以及其他高级 Swift 特性编译出的代码与传统 C 编译器的输出相当。嵌入式 Swift 还提供完整的 C 和 C++ 互操作性，让你可以与现有的厂商 SDK 和硬件驱动集成，或者完全不使用 SDK，编写纯粹的裸机代码。
 
-> Note: Embedded Swift is experimental. Public releases of Swift do not support Embedded Swift, yet. See <doc:InstallEmbeddedSwift> for details.
+> Note: 嵌入式 Swift 目前处于实验阶段。Swift 的公开发布版本尚不支持嵌入式 Swift。详情请参阅 <doc:InstallEmbeddedSwift>。
 
-Embedded Swift also retains modern language features such as optionals, generics, and strong type safety, along with support for Unicode-compliant strings, conditional compilation, and library linkage models suited to embedded targets. You can rely on the full safety guarantees of Swift even when targeting devices with as little as kilobytes of available memory.
+嵌入式 Swift 还保留了可选类型、泛型和强类型安全等现代语言特性，并支持符合 Unicode 规范的字符串、条件编译，以及适合嵌入式目标的库链接模型。即使目标设备只有几 KB 的可用内存，你也可以依赖 Swift 的全部安全保证。
 
-Embedded Swift is strictly a *subset* of the Swift language, not a separate dialect, so code written for Embedded Swift also compiles and behaves identically in full Swift. This makes it possible to share code between an embedded target and full Swift using conditional compilation, and to prototype or test your logic on macOS or Linux before deploying it to a physical device.
+嵌入式 Swift 严格来说是 Swift 语言的一个*子集*，而不是一种独立的方言，因此为嵌入式 Swift 编写的代码在完整的 Swift 中同样可以编译，并且行为完全一致。这使得你可以借助条件编译在嵌入式目标和完整 Swift 之间共享代码，也可以先在 macOS 或 Linux 上对逻辑进行原型开发或测试，再部署到实体设备上。
 
-Boards with active community support include the Raspberry Pi Pico, various STM32 development boards, several ESP32 variants, and nRF52840-based boards, with more platforms being regularly added as the community grows. Whichever hardware you target, you can choose between integrating with an existing vendor SDK or writing fully baremetal code for maximum control.
+有活跃社区支持的开发板包括 Raspberry Pi Pico、多种 STM32 开发板、若干 ESP32 型号，以及基于 nRF52840 的开发板，并且随着社区的发展，还在不断加入更多平台。无论你的目标是哪种硬件，都可以选择与现有的厂商 SDK 集成，或者编写纯粹的裸机代码以获得最大程度的控制。
 
 @Metadata {
     @TechnologyRoot
@@ -21,17 +21,17 @@ Boards with active community support include the Raspberry Pi Pico, various STM3
 
 ## Topics
 
-### Essentials
+### 基础
 
 - <doc:Introduction>
 - <doc:Basics>
 
-### Installation and usage
+### 安装与使用
 
 - <doc:InstallEmbeddedSwift>
 - <doc:Examples>
 
-### Language features
+### 语言特性
 
 - <doc:LanguageSubset>
 - <doc:Strings>
@@ -41,7 +41,7 @@ Boards with active community support include the Raspberry Pi Pico, various STM3
 - <doc:Existentials>
 - <doc:NonFinalGenericMethods>
 
-### SDK support
+### SDK 支持
 
 - <doc:IntegratingWithPlatforms>
 - <doc:PortingToNewPlatforms>
@@ -50,7 +50,7 @@ Boards with active community support include the Raspberry Pi Pico, various STM3
 - <doc:IntegrateWithPico>
 - <doc:IntegrateWithZephyr>
 
-### Compiler development and details
+### 编译器开发与细节
 
 - <doc:ABI>
 - <doc:Status>

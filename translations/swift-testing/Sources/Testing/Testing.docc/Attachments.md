@@ -1,4 +1,4 @@
-# Attachments
+# 附件
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,17 +10,15 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Attach values to tests to help diagnose issues and gather feedback.
+将值附加到测试上，以帮助诊断问题和收集反馈。
 
-## Overview
+## 概述
 
-Attach values such as strings and files to tests. Implement the ``Attachable``
-protocol to create your own attachable types.
+将字符串和文件等值附加到测试上。实现 ``Attachable`` 协议，即可创建你自己的可附加类型。
 
-### Attach data or strings
+### 附加数据或字符串
 
-If your test produces encoded data that you want to save as an attachment, you
-can call ``Attachment/record(_:named:sourceLocation:)``.
+如果你的测试生成了想要保存为附件的编码数据，可以调用 ``Attachment/record(_:named:sourceLocation:)``。
 
 ```swift
 struct SalesReport { ... }
@@ -33,30 +31,13 @@ struct SalesReport { ... }
 }
 ```
 
-You can attach an instance of [`Array<UInt8>`](https://developer.apple.com/documentation/swift/array),
-[`ContiguousArray<UInt8>`](https://developer.apple.com/documentation/swift/contiguousarray),
-[`ArraySlice<UInt8>`](https://developer.apple.com/documentation/swift/arrayslice),
-or [`Data`](https://developer.apple.com/documentation/foundation/data) because
-these types automatically conform to ``Attachable``.
+你可以附加 [`Array<UInt8>`](https://developer.apple.com/documentation/swift/array)、[`ContiguousArray<UInt8>`](https://developer.apple.com/documentation/swift/contiguousarray)、[`ArraySlice<UInt8>`](https://developer.apple.com/documentation/swift/arrayslice) 或 [`Data`](https://developer.apple.com/documentation/foundation/data) 的实例，因为这些类型会自动遵循 ``Attachable``。
 
-You can also attach an instance of [`String`](https://developer.apple.com/documentation/swift/string)
-or [`Substring`](https://developer.apple.com/documentation/swift/substring). The
-testing library treats attached strings as UTF-8 text
-files. If you want to save a string as an attachment using a different encoding,
-convert it to [`Data`](https://developer.apple.com/documentation/foundation/data)
-using [`data(using:allowLossyConversion:)`](https://developer.apple.com/documentation/swift/stringprotocol/data(using:allowlossyconversion:))
-and attach the resulting data instead of the original string.
+你也可以附加 [`String`](https://developer.apple.com/documentation/swift/string) 或 [`Substring`](https://developer.apple.com/documentation/swift/substring) 的实例。测试库会将附加的字符串视为 UTF-8 文本文件。如果你想使用其他编码将字符串保存为附件，请使用 [`data(using:allowLossyConversion:)`](https://developer.apple.com/documentation/swift/stringprotocol/data(using:allowlossyconversion:)) 将其转换为 [`Data`](https://developer.apple.com/documentation/foundation/data)，然后附加转换得到的数据，而不是原始字符串。
 
-### Attach encodable values
+### 附加可编码的值
 
-If you have a value you want to save as an attachment that conforms to either
-[`Encodable`](https://developer.apple.com/documentation/swift/encodable) or
-[`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding),
-you can extend it to add conformance to ``Attachable``. When you import the
-[Foundation](https://developer.apple.com/documentation/foundation) module, the
-testing library automatically provides a default implementation of
-``Attachable`` to types that also conform to [`Encodable`](https://developer.apple.com/documentation/swift/encodable)
-or [`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding).
+如果你想保存为附件的值遵循 [`Encodable`](https://developer.apple.com/documentation/swift/encodable) 或 [`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding)，你可以扩展它，为其添加对 ``Attachable`` 的遵循。当你导入 [Foundation](https://developer.apple.com/documentation/foundation) 模块时，测试库会自动为同样遵循 [`Encodable`](https://developer.apple.com/documentation/swift/encodable) 或 [`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding) 的类型提供 ``Attachable`` 的默认实现。
 
 ```swift
 import Testing
@@ -72,17 +53,11 @@ extension SalesReport: Encodable, Attachable {}
 }
 ```
 
-- Important: The testing library provides these default implementations only if
-  your test target imports the [Foundation](https://developer.apple.com/documentation/foundation)
-  module.
+- Important: 只有当你的测试 target 导入了 [Foundation](https://developer.apple.com/documentation/foundation) 模块时，测试库才会提供这些默认实现。
 
-### Attach transferable values
+### 附加可传输的值
 
-If you have a value you want to save as an attachment that conforms to
-[`Transferable`](https://developer.apple.com/documentation/CoreTransferable/Transferable),
-you can create an instance of ``Attachment`` from it when you import the
-[Core Transferable](https://developer.apple.com/documentation/coretransferable)
-module.
+如果你想保存为附件的值遵循 [`Transferable`](https://developer.apple.com/documentation/CoreTransferable/Transferable)，那么当你导入 [Core Transferable](https://developer.apple.com/documentation/coretransferable) 模块时，就可以用它创建一个 ``Attachment`` 实例。
 
 ```swift
 import Testing
@@ -99,27 +74,17 @@ extension SalesReport: Encodable, Attachable {}
 }
 ```
 
-- Important: The testing library provides this ``Attachment`` initializer only
-  if your test target imports the [Core Transferable](https://developer.apple.com/documentation/coretransferable)
-  module.
+- Important: 只有当你的测试 target 导入了 [Core Transferable](https://developer.apple.com/documentation/coretransferable) 模块时，测试库才会提供这个 ``Attachment`` 构造器。
 
-When you create an attachment from a transferable value, the testing library
-calls the value's [`exported(as:)`](https://developer.apple.com/documentation/coretransferable/transferable/exported(as:))
-function. By default, the testing library calls the value's [`exportedContentTypes(_:)`](https://developer.apple.com/documentation/coretransferable/transferable/exportedcontenttypes(_:))
-function and uses the first returned content type that conforms to [`UTType.data`](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/data).
-If you want to use a different format for the attachment, you can pass another
-content type supported by the attachable value when you create the attachment.
+当你从可传输的值创建附件时，测试库会调用该值的 [`exported(as:)`](https://developer.apple.com/documentation/coretransferable/transferable/exported(as:)) 函数。默认情况下，测试库会调用该值的 [`exportedContentTypes(_:)`](https://developer.apple.com/documentation/coretransferable/transferable/exportedcontenttypes(_:)) 函数，并使用返回结果中第一个遵循 [`UTType.data`](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/data) 的内容类型。如果你想为附件使用其他格式，可以在创建附件时传入该可附加值所支持的另一种内容类型。
 
 ```swift
 let attachment = try await Attachment(exporting: salesReport, as: .pdf)
 ```
 
-### Attach files and directories
+### 附加文件和目录
 
-If you have a file you want to save as an attachment, you can attach it using
-its file URL. The testing library needs to read or map the file before attaching it
-to your test, and those operations can fail, so you need to explicitly create an
-instance of ``Attachment`` before you record it.
+如果你想将某个文件保存为附件，可以使用它的文件 URL 来附加它。测试库需要先读取或映射该文件，才能将其附加到你的测试上，而这些操作可能会失败，因此你需要在记录之前显式创建一个 ``Attachment`` 实例。
 
 ```swift
 import Foundation
@@ -133,23 +98,20 @@ import Foundation
 }
 ```
 
-You can also attach a directory to a test using its file URL. When you attach a
-directory to a test, the testing library creates a ZIP file containing the
-directory's contents, then attaches that ZIP file in place of the directory.
+你也可以使用目录的文件 URL 将其附加到测试上。当你将目录附加到测试上时，测试库会创建一个包含该目录内容的 ZIP 文件，然后附加这个 ZIP 文件来代替该目录。
 
-### Attach images
+### 附加图像
 
-You can attach instances of the following system-provided image types to a test:
+你可以将以下系统提供的图像类型的实例附加到测试上：
 
-| Platform | Supported types |
+| 平台 | 支持的类型 |
 |-|-|
-| macOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage), [`CIImage`](https://developer.apple.com/documentation/coreimage/ciimage), [`NSImage`](https://developer.apple.com/documentation/appkit/nsimage) |
-| iOS, tvOS, and visionOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage), [`CIImage`](https://developer.apple.com/documentation/coreimage/ciimage), [`UIImage`](https://developer.apple.com/documentation/uikit/uiimage) |
-| watchOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage), [`UIImage`](https://developer.apple.com/documentation/uikit/uiimage) |
-| Windows | [`HBITMAP`](https://learn.microsoft.com/en-us/windows/win32/gdi/bitmaps), [`HICON`](https://learn.microsoft.com/en-us/windows/win32/menurc/icons), [`IWICBitmapSource`](https://learn.microsoft.com/en-us/windows/win32/api/wincodec/nn-wincodec-iwicbitmapsource) (including its subclasses declared by Windows Imaging Component) |
+| macOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage)、[`CIImage`](https://developer.apple.com/documentation/coreimage/ciimage)、[`NSImage`](https://developer.apple.com/documentation/appkit/nsimage) |
+| iOS、tvOS 和 visionOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage)、[`CIImage`](https://developer.apple.com/documentation/coreimage/ciimage)、[`UIImage`](https://developer.apple.com/documentation/uikit/uiimage) |
+| watchOS | [`CGImage`](https://developer.apple.com/documentation/coregraphics/cgimage)、[`UIImage`](https://developer.apple.com/documentation/uikit/uiimage) |
+| Windows | [`HBITMAP`](https://learn.microsoft.com/en-us/windows/win32/gdi/bitmaps)、[`HICON`](https://learn.microsoft.com/en-us/windows/win32/menurc/icons)、[`IWICBitmapSource`](https://learn.microsoft.com/en-us/windows/win32/api/wincodec/nn-wincodec-iwicbitmapsource)（包括 Windows Imaging Component 声明的其子类） |
 
-When you attach an image to a test, you can specify the image format to use in
-addition to a preferred name.
+将图像附加到测试上时，除了首选名称之外，你还可以指定要使用的图像格式。
 
 ```swift
 struct SalesReport { ... }
@@ -161,16 +123,11 @@ struct SalesReport { ... }
 }
 ```
 
-If you don't specify an image format when attaching an image to a test, the
-testing library selects the format to use based on the preferred name you pass.
+如果在将图像附加到测试上时没有指定图像格式，测试库会根据你传入的首选名称来选择要使用的格式。
 
-### Attach other values
+### 附加其他值
 
-If you have a value that needs a custom encoded representation when you save it
-as an attachment, implement ``Attachable/withUnsafeBytes(for:_:)``. The
-implementation of this function calls its `body` argument and passes the encoded
-representation of `self` or, if a failure occurs, throws an error representing
-that failure.
+如果你有一个值，在将其保存为附件时需要自定义的编码表示，请实现 ``Attachable/withUnsafeBytes(for:_:)``。该函数的实现会调用其 `body` 参数并传入 `self` 的编码表示；如果发生失败，则抛出一个表示该失败的错误。
 
 ```swift
 struct SalesReport { ... }
@@ -188,17 +145,11 @@ extension SalesReport: Attachable {
 }
 ```
 
-If your type conforms to [`Sendable`](https://developer.apple.com/documentation/swift/sendable),
-the testing library avoids calling this function until it needs to save the
-attachment. If your type  _doesn't_ conform to [`Sendable`](https://developer.apple.com/documentation/swift/sendable),
-the testing library calls this function as soon as you record the attachment.
+如果你的类型遵循 [`Sendable`](https://developer.apple.com/documentation/swift/sendable)，测试库会等到需要保存附件时才调用这个函数。如果你的类型*不*遵循 [`Sendable`](https://developer.apple.com/documentation/swift/sendable)，测试库会在你记录附件时立即调用这个函数。
 
-#### Customize attachment behavior
+#### 自定义附件行为
 
-If you can reliably estimate in advance how large the encoded representation
-will be, implement ``Attachable/estimatedAttachmentByteCount``. The testing
-library uses the value of this property as a hint to optimize memory and disk
-usage.
+如果你能事先可靠地估计出编码表示的大小，请实现 ``Attachable/estimatedAttachmentByteCount``。测试库会将这个属性的值作为提示，用于优化内存和磁盘的使用。
 
 ```swift
 extension SalesReport: Attachable {
@@ -210,8 +161,7 @@ extension SalesReport: Attachable {
 }
 ```
 
-You can also implement ``Attachable/preferredName(for:basedOn:)`` if you want to
-customize the name of the attachment when saving it.
+如果你想在保存附件时自定义其名称，也可以实现 ``Attachable/preferredName(for:basedOn:)``。
 
 ```swift
 extension SalesReport: Attachable {
@@ -232,28 +182,20 @@ extension SalesReport: Attachable {
 }
 ```
 
-### Inspect attachments after a test run ends
+### 在测试运行结束后检查附件
 
-By default, the testing library saves your attachments as soon as you call
-``Attachment/record(_:sourceLocation:)`` or
-``Attachment/record(_:named:sourceLocation:)``. You can access saved attachments
-after your tests finish running:
+默认情况下，测试库会在你调用 ``Attachment/record(_:sourceLocation:)`` 或 ``Attachment/record(_:named:sourceLocation:)`` 时立即保存你的附件。在测试运行结束后，你可以访问已保存的附件：
 
-- When using Xcode, you can access attachments from the test report.
-- When using Visual Studio Code, the testing library saves attachments to
-  `.build/attachments` by default. Visual Studio Code reports the paths to
-  individual attachments in its Tests Results panel.
-- When using Swift Package Manager's `swift test` command, you can pass the
-  `--attachments-path` option. The testing library saves attachments to the
-  specified directory.
+- 使用 Xcode 时，你可以从测试报告中访问附件。
+- 使用 Visual Studio Code 时，测试库默认会将附件保存到 `.build/attachments`。Visual Studio Code 会在其 Tests Results 面板中报告各个附件的路径。
+- 使用 Swift 包管理器的 `swift test` 命令时，你可以传入 `--attachments-path` 选项。测试库会将附件保存到指定的目录中。
 
-  If you do not pass the `--attachments-path` option, the testing library does
-  not save any attachments you record.
+  如果你没有传入 `--attachments-path` 选项，测试库不会保存你记录的任何附件。
 
 
 ## Topics
 
-### Attaching values to tests
+### 将值附加到测试
 
 - ``Attachment``
 - ``Attachable``
@@ -261,12 +203,12 @@ after your tests finish running:
 
 
 <!-- TODO: set up DocC content for overlays if possible
-### Attaching files to tests
+### 将文件附加到测试
 
 - ``Attachment/init(contentsOf:named:sourceLocation:)``
 -->
 
-### Attaching images to tests
+### 将图像附加到测试
 
 - ``AttachableAsImage``
 - ``AttachableImageFormat``

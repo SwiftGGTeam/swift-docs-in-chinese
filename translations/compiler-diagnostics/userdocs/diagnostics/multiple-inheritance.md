@@ -1,10 +1,10 @@
-# Multiple inheritance (MultipleInheritance)
+# 多重继承（MultipleInheritance）
 
-## Overview
+## 概述
 
-In some programming languages, a class can inherit the interface of multiple base classes. Known as multiple inheritance, this feature can add significant complexity to the language and is unsupported in Swift. Instead, Swift allows composition of interfaces using protocols.
+在某些编程语言中，一个类可以继承多个基类的接口。这一特性称为多重继承，它会显著增加语言的复杂性，Swift 不支持这一特性。作为替代，Swift 允许使用协议来组合接口。
 
-Consider the following example:
+考虑下面的例子：
 
 ```swift
 protocol Utensil {
@@ -32,18 +32,18 @@ struct Spork: Spoon, Fork { /* ... */ }
 struct Ladle: ServingUtensil, Spoon { /* ... */ }
 ```
 
-Swift protocols can declare interfaces that must be implemented by each conforming type (like abstract class members in other programming languages such as C# or Java), and they can also provide overridable default implementations for those requirements in protocol extensions.
+Swift 协议可以声明每个遵循类型都必须实现的接口（类似于 C# 或 Java 等其他编程语言中的抽象类成员），还可以在协议扩展中为这些要求提供可重写的默认实现。
 
-When class inheritance and protocol conformances are used together, subclasses inherit protocol conformances from base classes, introducing additional complexity. For example, the default implementation of a protocol requirement not overridden in the conforming base class also cannot be overridden in any subclass ([#42725]).
+当类继承与协议遵循一起使用时，子类会从基类继承协议遵循，这会带来额外的复杂性。例如，如果遵循协议的基类没有重写某个协议要求的默认实现，那么任何子类也都无法重写它（[#42725]）。
 
-To learn more about defining and adopting protocols, see the [Protocols][protocols] section in _The Swift Programming Language_. To learn more about class inheritance, see the [Inheritance][inheritance] section in _The Swift Programming Language_.
+要进一步了解如何定义和采纳协议，请参阅《Swift 编程语言》中的[协议][protocols]一节。要进一步了解类继承，请参阅《Swift 编程语言》中的[继承][inheritance]一节。
 
 ## See Also
 
 - [GitHub issue #42725][#42725]
-- [Inheritance][inheritance]
-- [Protocols][protocols]
+- [继承][inheritance]
+- [协议][protocols]
 
 [#42725]: https://github.com/apple/swift/issues/42725
-[inheritance]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/inheritance
-[protocols]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols
+[inheritance]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/inheritance/
+[protocols]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/protocols/

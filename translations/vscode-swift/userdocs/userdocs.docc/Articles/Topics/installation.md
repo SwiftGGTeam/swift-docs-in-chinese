@@ -1,12 +1,14 @@
-# Installation
+# 安装
 
-Install the Swift extension via the VS Code Marketplace.
+通过 VS Code 扩展市场安装 Swift 扩展。
 
-The Swift extension is supported on macOS, Linux, and Windows. To set it up:
-1. Install Swift from the [Swift.org website](https://www.swift.org/install).
-2. Install [Visual Studio Code](https://code.visualstudio.com/Download).
-3. Install the Swift extension from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode).
+## 概述
 
-Once your machine is ready, you can start writing Swift code:
- * Use the **`Swift: Create New Project...`** command from the command palette to initialize a new project.
- * Navigate to **`File > Open Folder`** in the menu bar to open an existing project on your machine.
+Swift 扩展支持 macOS、Linux 和 Windows。设置步骤如下：
+1. 从 [Swift.org 网站](https://swift.swiftgg.team/install) 安装 Swift。
+2. 安装 [Visual Studio Code](https://code.visualstudio.com/Download)。
+3. 从 [VS Code 扩展市场](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode) 安装 Swift 扩展。
+
+准备好机器后，你就可以开始编写 Swift 代码了：
+ * 在命令面板中使用 **`Swift: Create New Project...`** 命令来初始化一个新项目。
+ * 在菜单栏中前往 **`File > Open Folder`**，打开你机器上已有的项目。

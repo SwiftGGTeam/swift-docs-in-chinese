@@ -1,20 +1,15 @@
-# Upcoming language features
+# 即将推出的语言特性
 
 <!-- This file is auto-generated via `swift swift/utils/generate-doc-index.swift` -->
 
-Upcoming language features enable new (but potentially source breaking) functionality that be
-enabled by default in an upcoming language mode.
+即将推出的语言特性用于启用新的（但可能破坏源代码兼容性的）功能，这些功能将在即将推出的语言模式中默认启用。
 
 
-## Overview
+## 概述
 
-Upcoming language features allow the incremental adoption of language features that would otherwise
-only be available in a new language mode, without having to fully migrate to that mode. They can be
-enabled on the command line with `-enable-upcoming-feature <feature>`.
+即将推出的语言特性允许你渐进式地采用那些原本只在新语言模式下才可用的语言特性，而无需完全迁移到该模式。可以在命令行中使用 `-enable-upcoming-feature <feature>` 来启用它们。
 
-Some upcoming features have an additional "migration" mode, where the compiler will emit warnings
-with fix-its to help migrate to that mode. This can be enabled with `-enable-upcoming-feature
-<feature>:migrate`.
+一些即将推出的特性还有一个额外的“迁移”模式，在该模式下，编译器会发出带有修复建议的警告，帮助你迁移到该模式。可以使用 `-enable-upcoming-feature <feature>:migrate` 来启用它。
 
 ## Topics
 - <doc:existential-any>

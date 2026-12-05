@@ -1,20 +1,20 @@
-# SwiftPM Plugin
+# SwiftPM 插件
 
-The swift-java SwiftPM plugins automate `swift-java` command line tool invocations during the build.
+swift-java 的 SwiftPM 插件会在构建期间自动调用 `swift-java` 命令行工具。
 
-## Overview
+## 概述
 
-There are three plugins, and you only include the ones your target needs:
+共有三个插件，你只需引入 target 所需的那些：
 
-| Plugin               | What it does                                                                                    |
+| 插件                 | 作用                                                                                            |
 |----------------------|-------------------------------------------------------------------------------------------------|
-| `SwiftJavaPlugin`    | Runs `wrap-java` to generate Swift wrappers for the Java classes listed in `swift-java.config`, resolving any declared Maven `dependencies` first. |
-| `JExtractSwiftPlugin`| Runs `jextract` to generate Java bindings (plus Swift thunks) for the target's Swift sources.     |
-| `JavaCompilerPlugin` | Compiles `.java` sources kept alongside the Swift target with `javac`.                           |
+| `SwiftJavaPlugin`    | 运行 `wrap-java`，为 `swift-java.config` 中列出的 Java 类生成 Swift 包装，并在此之前先解析所有声明的 Maven `dependencies`。 |
+| `JExtractSwiftPlugin`| 运行 `jextract`，为 target 的 Swift 源代码生成 Java 绑定（以及 Swift thunk）。                   |
+| `JavaCompilerPlugin` | 使用 `javac` 编译与 Swift target 放在一起的 `.java` 源文件。                                     |
 
-### Installing the plugin
+### 安装插件
 
-Add the `swift-java` package dependency and list the plugins on the target:
+添加 `swift-java` 包依赖，并在 target 上列出这些插件：
 
 ```swift
 // swift-tools-version: 6.1
@@ -57,19 +57,15 @@ let package = Package(
 )
 ```
 
-> Note: Depending on the use case, swift-java may need to run Gradle or access files outside the Swift package. Resolving Maven `dependencies` in particular requires network access. Pass `--disable-sandbox` to `swift build` in those cases, since the SwiftPM sandbox blocks them. See <doc:SwiftJavaResolve>.
+> Note: 根据使用场景，swift-java 可能需要运行 Gradle 或访问 Swift 包之外的文件。尤其是解析 Maven `dependencies` 需要网络访问。由于 SwiftPM 沙盒会阻止这些操作，在这些情况下请向 `swift build` 传入 `--disable-sandbox`。请参阅 <doc:SwiftJavaResolve>。
 
-### Handling cross module Swift type dependencies
+### 处理跨模块的 Swift 类型依赖
 
-A module you run jextract over may expose types that come from other modules.
+你运行 jextract 的模块可能会暴露来自其他模块的类型。
 
-In that case, also add a `swift-java.config` to the other module and configure it
-appropriately. When the plugin then runs in the main module, it picks up the
-dependency (because your Swift module depends on the other one) and detects the
-swift-java configuration there.
+在这种情况下，还要为另一个模块添加 `swift-java.config` 并进行相应配置。之后插件在主模块中运行时，会识别出该依赖（因为你的 Swift 模块依赖于另一个模块），并检测到那里的 swift-java 配置。
 
-This tells the source generator the location and Java package of the other module's
-generated sources, and lets it compile the generated sources in your main module.
+这样，源代码生成器就能知道另一个模块所生成源代码的位置及其 Java 包，从而在你的主模块中编译这些生成的源代码。
 
 ## See Also
 

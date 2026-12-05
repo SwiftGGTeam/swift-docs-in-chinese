@@ -1,130 +1,77 @@
-# Adding Supplemental Content to a Documentation Catalog
+# 向文档目录添加补充内容
 
-Include articles and extension files to extend your source documentation comments or provide supporting conceptual content.
+加入文章和扩展文件，用来扩充源代码中的文档注释，或提供辅助性的概念内容。
 
-## Overview
+## 概述
 
-A documentation catalog (a directory with a '.docc' extension) contains files that enrich your source documentation
-comments. Two types of files that documentation catalogs can contain are
-articles and extension files.
+文档目录（扩展名为“.docc”的目录）包含用来充实源代码文档注释的文件。文档目录可以包含的两种文件是文章和扩展文件。
 
-Typically, documentation comments in source code describe how specific APIs
-work, but often don't explain how all the pieces in a project fit together at a
-conceptual level. Adding an article to your documentation catalog is one way to
-include this conceptual content. Articles are markup files that contain
-information that doesn't relate to a specific symbol. Use articles to:
+通常，源代码中的文档注释描述特定 API 的工作方式，但往往不会从概念层面解释项目的各个部分如何组合在一起。向文档目录添加文章，是加入这类概念内容的一种方式。文章是包含与特定符号无关的信息的标记文件。使用文章可以：
 
-* Provide a landing page that includes an overview of your package or framework
-* Craft a learning path for readers to understand how to use your project, such
-  as with a getting started guide or a tutorial
-  
-Extension files are markup files that complement source documentation
- comments. Use extension files to:
+* 提供一个包含包或框架概述的着陆页
+* 设计一条学习路径，帮助读者了解如何使用你的项目，比如入门指南或教程
 
-* Organize properties and methods that a symbol contains
-* Provide additional content beyond source documentation comments
-* Override source documentation comments
+扩展文件是对源代码文档注释进行补充的标记文件。使用扩展文件可以：
 
-For details about adding a landing page and organizing symbols using extension
-files, see
-<doc:adding-structure-to-your-documentation-pages>.
+* 组织符号所包含的属性和方法
+* 提供源代码文档注释之外的额外内容
+* 覆盖源代码文档注释
 
-The process of crafting great documentation is an art. Your
-content is unique; you know which elements, beyond source
-documentation comments, provide the most value to your readers. For 
-information about adding documentation to your project and creating a
-documentation catalog, see
-<doc:documenting-a-swift-framework-or-package>.
+有关添加着陆页以及使用扩展文件组织符号的详细信息，请参阅 <doc:adding-structure-to-your-documentation-pages>。
 
-### Add Articles to Explain Concepts or Describe Tasks
+编写优秀的文档是一门艺术。你的内容是独一无二的；你最清楚除了源代码文档注释之外，哪些元素能为读者带来最大的价值。有关向项目添加文档以及创建文档目录的信息，请参阅 <doc:documenting-a-swift-framework-or-package>。
 
-Adding articles to your documentation catalog helps readers understand how
-the types and methods in your project work as a system. They let you
-explain how to complete a task, or discuss a broader concept that doesn't fit
-into an Overview section for a specific symbol.
+### 添加文章来解释概念或描述任务
 
-![A screenshot showing the rendered documentation of an article titled Getting Started with Sloths. The article contains an abstract and an overview with a diagram associating a sloth's color with a power.](5_article)
+向文档目录添加文章，可以帮助读者理解项目中的类型和方法如何作为一个系统协同工作。借助文章，你可以解释如何完成某项任务，或者讨论一个无法放进特定符号概述部分的更宽泛的概念。
 
-The structure of an article is similar to symbol files or a top-level landing
-page, with the exception that the first level 1 header is regular content instead
-of a symbol reference. For example, the Getting Started with Sloths article
-contains the following title, single-sentence abstract or summary, and Overview section:
+![一篇题为 Getting Started with Sloths 的文章渲染后的文档屏幕截图。文章包含摘要和概述，概述中有一张将树懒的颜色与能力关联起来的示意图。](5_article)
+
+文章的结构与符号文件或顶层着陆页类似，区别在于第一个一级标题是普通内容，而不是符号引用。例如，Getting Started with Sloths 这篇文章包含以下标题、由一句话构成的摘要和概述部分：
 
 ```markdown
 # Getting Started with Sloths
 
 Create a sloth and assign personality traits and abilities.
 
-## Overview
+## 概述
 
 Sloths are complex creatures that require careful creation and a suitable
 habitat.
 ...
 ```
 
-To add an article to your documentation catalog, use a text editor and create a
-file with an appropriate title and add an `.md` extension.
+要向文档目录添加文章，请使用文本编辑器创建一个标题合适的文件，并添加 `.md` 扩展名。
 
 > Important:
-> DocC uses the article's lowercased file name, with consecutive
-> sequences of whitespace and punctuation replaced with a hyphen (`-`), as a
-> path component in the URL for that page.
+> DocC 会将文章的文件名转为小写，把连续的空白和标点替换为一个连字符（`-`），然后用作该页面 URL 中的一个路径组成部分。
 >
-> If two or more articles have the same file name, DocC will raise a warning
-> and skip building documentation for all but one of those articles.
+> 如果两篇或更多文章的文件名相同，DocC 会发出警告，并只为其中一篇文章构建文档，跳过其余文章。
 >
-> DocC doesn't display the article file name in content. Instead, it uses the
-> title from the level 1 header in places where the article is referenced.
+> DocC 不会在内容中显示文章的文件名，而是在引用该文章的地方使用一级标题中的标题。
 
-After the Overview section, additional sections and subsections use a double
-hash (##) for a level 2 header, and a triple hash (###) for a level 3 header.
-Follow the hashes with a space, and then the title for that section or
-subsection.
+在概述部分之后，其他小节和子小节使用两个井号（##）表示二级标题，使用三个井号（###）表示三级标题。在井号后面加一个空格，然后是该小节或子小节的标题。
 
-> Tip: To help readers perform a specific task, use sections to guide them
-  through the steps necessary to complete the task. For larger concepts, consider
-  adding a series of articles that build on each other.
+> Tip: 为了帮助读者执行特定任务，请使用小节引导他们完成任务所需的各个步骤。对于较大的概念，可以考虑添加一系列层层递进的文章。
 
-When you add an article to a documentation catalog, DocC includes a link to it
-on the project's top-level page. To choose a different location for the
-article, add a link to it from a group or collection. When DocC renders a link to
- an article, it uses the article's title for the text of the link. For more information
-about organizing your project's documentation, see
-<doc:adding-structure-to-your-documentation-pages>. 
+当你向文档目录添加文章时，DocC 会在项目的顶层页面上加入指向它的链接。要为文章选择其他位置，请从某个分组或集合中添加指向它的链接。DocC 渲染指向文章的链接时，会使用文章的标题作为链接文本。有关组织项目文档的更多信息，请参阅 <doc:adding-structure-to-your-documentation-pages>。
  
-### Add Extension Files to Append to or Override Source Documentation Comments
+### 添加扩展文件以追加或覆盖源代码文档注释
 
-Although writing documentation comments in source files has many benefits, in some circumstances it makes more sense to separate content from the source files, such as:
+虽然在源文件中编写文档注释有很多好处，但在某些情况下，将内容与源文件分开会更合理，例如：
 
-* When you include thorough code listings or numerous images that increase the
-  size of your documentation and make source files difficult to manage
-* When your source documentation comments focus on the implementation of your
-  code, and aren't appropriate for external documentation
+* 当你加入了详尽的代码清单或大量图片，导致文档篇幅增大、源文件难以管理时
+* 当你的源代码文档注释侧重于代码的实现，不适合作为对外文档时
 
-To add an extension file to your documentation catalog, create a file within the
-documentation catalog, then modify the first line of the file to identify the
-symbol that the file relates to using a symbol link in a level 1 header. For
-more information on linking to symbols, see
-<doc:linking-to-symbols-and-other-content>.
+要向文档目录添加扩展文件，请在文档目录中创建一个文件，然后修改文件的第一行，在一级标题中使用符号链接来标识该文件所关联的符号。有关链接到符号的更多信息，请参阅 <doc:linking-to-symbols-and-other-content>。
 
-DocC ignores file names of documentation extensions; you can choose any file
-name you would like as long as it uses an `.md` extension. DocC determines the
-URL path of source documentation from the symbol's name, type and parent type
-among other things.
+DocC 会忽略文档扩展文件的文件名；只要使用 `.md` 扩展名，你可以随意选择文件名。DocC 会根据符号的名称、类型和父类型等信息来确定源代码文档的 URL 路径。
 
-> Important: If DocC can't resolve the symbol link in the level 1 header of the
-> extension file, it will raise a warning about the link and skip the rest of
-> the content of that extension file.
+> Important: 如果 DocC 无法解析扩展文件一级标题中的符号链接，它会针对该链接发出警告，并跳过该扩展文件的其余内容。
 >
-> DocC resolves symbol links in extension file headers relative to the module.
-> To create an extension file for a nested type or member symbol, start the
-> symbol link with the name of the top-level symbol that contains the nested
-> type or member symbol. You can optionally prefix the symbol link with the
-> name of the module, but DocC does not require this prefix.
+> DocC 会相对于模块来解析扩展文件标题中的符号链接。要为嵌套类型或成员符号创建扩展文件，请让符号链接以包含该嵌套类型或成员符号的顶层符号名称开头。你也可以选择在符号链接前加上模块名称作为前缀，但 DocC 并不要求这个前缀。
 
-By default, the extension file's content adds to the symbol's existing source documentation comment. 
-You can leave key information in the documentation comment---where it's available to people reading the source code---and use the extension file for longer documentation, code examples, images, and for organizing you documentation hierarchy. 
-For example, to add a section about the sleeping habits of sloths to the `Sloth` type, the extension file contains the following:
+默认情况下，扩展文件的内容会追加到符号现有的源代码文档注释中。你可以把关键信息留在文档注释中，方便阅读源代码的人查看，而将扩展文件用于篇幅较长的文档、代码示例、图片，以及组织文档的层级结构。例如，要为 `Sloth` 类型添加一个关于树懒睡眠习性的小节，扩展文件可以包含以下内容：
 
 ```markdown
 # ``Sloth``
@@ -134,8 +81,7 @@ For example, to add a section about the sleeping habits of sloths to the `Sloth`
 Sloths sleep in trees by curling into a ball and hanging by their claws.
 ```
 
-If the symbol's existing source documentation focuses on implementation and isn't appropriate for external documentation, you can completely replace the documentation comment's content with the extension file's content by adding a ``DocumentationExtension`` directive. 
-For example, to replace the source documentation comments of the `Sloth` type in SlothCreator, the extension file contains the following:
+如果符号现有的源代码文档侧重于实现、不适合作为对外文档，你可以添加一个 ``DocumentationExtension`` 指令，用扩展文件的内容完全替换文档注释的内容。例如，要替换 SlothCreator 中 `Sloth` 类型的源代码文档注释，扩展文件可以包含以下内容：
 
 ```markdown
 # ``Sloth``
@@ -146,12 +92,11 @@ For example, to replace the source documentation comments of the `Sloth` type in
 
 This overrides the in-source summary.
 
-## Overview
+## 概述
 
 This content overrides in-source content.
 ```
 
-For more information on `Metadata` and other directives, see
-<doc:Metadata>.
+有关 `Metadata` 及其他指令的更多信息，请参阅 <doc:Metadata>。
 
 <!-- Copyright (c) 2021-2024 Apple Inc and the Swift Project authors. All Rights Reserved. -->

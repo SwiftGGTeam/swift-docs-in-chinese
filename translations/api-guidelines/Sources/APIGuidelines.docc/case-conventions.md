@@ -1,14 +1,12 @@
-# Follow case conventions
+# 遵循大小写约定
 
-Follow case conventions.
+遵循大小写约定。
 
-## Overview
+## 概述
 
-Names of types and protocols are `UpperCamelCase`. Everything else is `lowerCamelCase`.
+类型和协议的名称使用 `UpperCamelCase`（大驼峰命名法）。其他所有名称使用 `lowerCamelCase`（小驼峰命名法）。
 
-[Acronyms and initialisms](https://en.wikipedia.org/wiki/Acronym)
-that commonly appear as all upper case in American English should be
-uniformly up- or down-cased according to case conventions:
+在美式英语中通常全部大写的[首字母缩写词和缩略词](https://en.wikipedia.org/wiki/Acronym)，应该根据大小写约定统一大写或统一小写：
 
 ```swift
 var **utf8**Bytes: [**UTF8**.CodeUnit]
@@ -16,7 +14,7 @@ var isRepresentableAs**ASCII** = true
 var user**SMTP**Server: Secure**SMTP**Server
 ```
 
-Other acronyms should be treated as ordinary words:
+其他首字母缩写词应该当作普通单词处理：
 
 ```swift
 var **radar**Detector: **Radar**Scanner

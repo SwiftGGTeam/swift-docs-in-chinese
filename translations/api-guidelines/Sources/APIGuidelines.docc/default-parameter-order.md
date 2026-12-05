@@ -1,7 +1,7 @@
-# Locate parameters with defaults toward the end
+# 将带默认值的参数放在末尾
 
-Prefer to locate parameters with defaults toward the end of the parameter list.
+优先将带有默认值的参数放在参数列表的末尾。
 
-## Overview
+## 概述
 
-Parameters without defaults are usually more essential to the semantics of a method, and provide a stable initial pattern of use where methods are invoked.
+没有默认值的参数通常对方法的语义更为重要，并且在调用方法的地方提供了一种稳定的初始使用模式。

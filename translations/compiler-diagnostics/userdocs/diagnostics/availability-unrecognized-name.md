@@ -1,10 +1,10 @@
-# Unrecognized availability platforms (AvailabilityUnrecognizedName)
+# 无法识别的可用性平台（AvailabilityUnrecognizedName）
 
-Warnings that identify unrecognized platform names in `@available` attributes and `if #available` statements.
+用于识别 `@available` 特性和 `if #available` 语句中无法识别的平台名称的警告。
 
-## Overview
+## 概述
 
-The `AvailabilityUnrecognizedName` group covers warnings emitted when the platform name specified in an availability related construct is unrecognized by the compiler:
+`AvailabilityUnrecognizedName` 组涵盖了当可用性相关结构中指定的平台名称无法被编译器识别时所发出的警告：
 
 ```
 @available(NotAValidPlatform, introduced: 1.0) // warning: unrecognized platform name 'NotAValidPlatform'
@@ -15,4 +15,4 @@ public func function() {
 }
 ```
 
-Availability specifications with unrecognized platform names in `@available` attributes and `#available` queries are ignored by the compiler.
+编译器会忽略 `@available` 特性和 `#available` 查询中带有无法识别的平台名称的可用性说明。

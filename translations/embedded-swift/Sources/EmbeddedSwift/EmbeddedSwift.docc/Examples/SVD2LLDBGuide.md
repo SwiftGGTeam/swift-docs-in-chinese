@@ -1,40 +1,42 @@
-# Debugging with SVD2LLDB
+# 使用 SVD2LLDB 进行调试
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-lldb", purpose: download, label: "Open on GitHub")
 }
 
-Debug Swift Embedded code on Raspberry Pi Pico boards using LLDB hardware debugging features.
+利用 LLDB 的硬件调试功能，在 Raspberry Pi Pico 开发板上调试嵌入式 Swift 代码。
 
-In this guide, we’ll build a sample I2C embedded app for a **Raspberry Pi RP2040 / RP2350 board**, containing a few bugs. Then, we’ll use LLDB to identify and fix them.
+## 概述
 
-To debug the board, you will use a hardware debugger together with software running on your computer. The hardware debugger connects to the board’s debug pins and gives your computer low-level access to the microcontroller while it is running. LLDB connects to your board and lets you pause the program, inspect its state, and step through the code to find problems. For this, you will need software that communicates with the hardware debugger and provides a debug interface that LLDB can use, such as OpenOCD.
+在本指南中，我们将为一块 **Raspberry Pi RP2040 / RP2350 开发板**构建一个示例 I2C 嵌入式应用，其中包含几个 bug。然后，我们将使用 LLDB 找出并修复这些 bug。
 
-## Prerequisites
-- Install **Swift with Embedded support**, **LLDB**, and **SVD2LLDB** (instructions below)
-- A Raspberry Pi **RP2350 / RP2040**-based board with access to SWD (debug) pins, and an LED. On-board LEDs may be used as long as they are connected directly to GPIO; otherwise, you may use an external LED.
-- A **SWD / JTAG hardware debugger**, allowing GDB remote debug protocol connections using software such as *OpenOCD*.
+要调试开发板，你需要将硬件调试器与在计算机上运行的软件配合使用。硬件调试器连接到开发板的调试引脚，在微控制器运行时为你的计算机提供底层访问能力。LLDB 连接到你的开发板，让你可以暂停程序、检查其状态，并逐步执行代码以查找问题。为此，你需要一个能与硬件调试器通信、并提供 LLDB 可用的调试接口的软件，例如 OpenOCD。
 
-> Note: If you have another RP2350 / RP2040 board or a Raspberry Pi Debug Probe, you can use it for debugging, through OpenOCD.
+## 前提条件
+- 安装**支持嵌入式的 Swift**、**LLDB** 和 **SVD2LLDB**（说明见下文）
+- 一块基于 Raspberry Pi **RP2350 / RP2040** 的开发板，可以访问其 SWD（调试）引脚，并带有一个 LED。只要板载 LED 直接连接到 GPIO，就可以使用板载 LED；否则，你可以使用外部 LED。
+- 一个 **SWD / JTAG 硬件调试器**，能够借助 *OpenOCD* 等软件建立 GDB 远程调试协议连接。
+
+> Note: 如果你有另一块 RP2350 / RP2040 开发板或一个 Raspberry Pi Debug Probe，可以通过 OpenOCD 用它来进行调试。
 
 
-### Installing Swift, LLDB and SVD2LLDB
+### 安装 Swift、LLDB 和 SVD2LLDB
 
-To install Swift for embedded development, follow the instructions in <doc:InstallEmbeddedSwift>, which guides you through using swiftly to install the latest development snapshot with Embedded Swift support. The toolchain includes the LLDB Debugger, so you don't need to install it separately.
+要安装用于嵌入式开发的 Swift，请按照 <doc:InstallEmbeddedSwift> 中的说明操作，它会指导你使用 swiftly 安装支持嵌入式 Swift 的最新开发快照。该工具链包含 LLDB 调试器，因此你无需单独安装它。
 
-To install SVD2LLDB, which is an LLDB plugin that enhances firmware debugging by providing semantic access to hardware registers, follow the instructions [in the swift-mmio docs](https://swiftpackageindex.com/apple/swift-mmio/documentation/svd2lldb/buildingsvd2lldb).
+SVD2LLDB 是一个 LLDB 插件，它通过提供对硬件寄存器的语义化访问来增强固件调试能力。要安装 SVD2LLDB，请按照 [swift-mmio 文档中](https://swiftpackageindex.com/apple/swift-mmio/documentation/svd2lldb/buildingsvd2lldb)的说明操作。
 
-If you're new to LLDB, apart from this guide, we also recommend you check out [the related WWDC sessions](https://developer.apple.com/videos/play/wwdc2022/110370), and the [LLDB docs](https://lldb.llvm.org).
+如果你刚开始接触 LLDB，除了本指南之外，我们还建议你看看[相关的 WWDC 讲座](https://developer.apple.com/videos/play/wwdc2022/110370)以及 [LLDB 文档](https://lldb.llvm.org)。
 
-## Building the embedded app
-Download the starter app project from the [swift-embedded-examples repository](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-lldb/). The `start-tutorial` folder contains the starting point for this tutorial, and the `finished-tutorial` folder contains an example of a completed, fixed project.
+## 构建嵌入式应用
+从 [swift-embedded-examples 仓库](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-lldb/)下载入门应用项目。`start-tutorial` 文件夹包含本教程的起点，`finished-tutorial` 文件夹则包含一个已完成、已修复的项目示例。
 
-After opening `start-tutorial`, build your app:
+打开 `start-tutorial` 后，构建你的应用：
 ```shell
 $ cd rpi-pico-lldb/start-tutorial; make BOARD=RP2040 // or BOARD=RP2350
 ```
 
-Build files, including an `Application` Mach-O binary, and the `Application.uf2` will be written to the `.build` directory:
+构建文件，包括 `Application` Mach-O 二进制文件和 `Application.uf2`，都会被写入 `.build` 目录：
 
 ```shell
 $ ls -lh .build/armv7em-apple-none-macho/debug | grep Application 
@@ -48,7 +50,7 @@ drwxr-xr-x@  3 cmd  staff    96B Jan  9  9:41 Application.product
 -rw-r--r--@  1 cmd  staff    81K Jan  9  9:41 Application.uf2
 ```
 
-Before moving on, feel free to take a look at the source code of this project. It is a simple example in which an I2C device, represented by the Pico's `i2c0` interface, is connected to a hypothetical, special I2C peripheral memory, emulated by the `i2c1` interface:
+在继续之前，不妨先看看这个项目的源代码。这是一个简单的示例：一个由 Pico 的 `i2c0` 接口表示的 I2C 设备，连接到一个假想的特殊 I2C 外设存储器，该存储器由 `i2c1` 接口模拟：
 
 ```swift
 @main
@@ -92,27 +94,27 @@ struct Application {
 }
 ```
 
-Our special memory increments each value that is saved to it.
+我们这个特殊的存储器会把保存到其中的每个值加一。
 
-## Initial board setup
-For this tutorial you will have to connect the `i2c0` and `i2c1` interfaces' `SDA` and `SCL` pins. Use of external pull-ups is recommended.
+## 开发板初始设置
+在本教程中，你需要将 `i2c0` 和 `i2c1` 接口的 `SDA` 和 `SCL` 引脚连接起来。建议使用外部上拉电阻。
 
-An example Fritzing schematic for the Raspberry Pi Pico / Pico 2 is provided below:
+下面提供了一个适用于 Raspberry Pi Pico / Pico 2 的 Fritzing 原理图示例：
 
-![Raspberry Pi Pico connection Fritzing diagram](SVD2LLDBGuide-schematic.png)
+![Raspberry Pi Pico 连接的 Fritzing 示意图](SVD2LLDBGuide-schematic.png)
 
-If you are using another RP2040 / RP2350 board, or different pins, you may need to [change the I2C pin numbers in the Application.swift source file](https://github.com/swiftlang/swift-embedded-examples/blob/main/rpi-pico-lldb/start-tutorial/Sources/Application/Application.swift).
+如果你使用的是其他 RP2040 / RP2350 开发板，或者使用了不同的引脚，你可能需要[修改 Application.swift 源文件中的 I2C 引脚编号](https://github.com/swiftlang/swift-embedded-examples/blob/main/rpi-pico-lldb/start-tutorial/Sources/Application/Application.swift)。
 
-After making the connections above, connect a debugger to the board's SWD pins. Refer to your hardware debugger's documentation for more info.
+完成上述连接后，将调试器连接到开发板的 SWD 引脚。更多信息请参阅你的硬件调试器的文档。
 
-> Note: If you have another Pico or a Raspberry Pi Debug Probe, you can use it for debugging. Check out Raspberry Pi's [docs](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) and [picoprobe GitHub repo](https://github.com/raspberrypi/debugprobe) in order to set up the debugger.
+> Note: 如果你有另一块 Pico 或一个 Raspberry Pi Debug Probe，可以用它来进行调试。请查看 Raspberry Pi 的[文档](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html)和 [picoprobe GitHub 仓库](https://github.com/raspberrypi/debugprobe)来设置调试器。
 
-## Uploading the firmware
-It's time to run & debug the application.
+## 上传固件
+现在是时候运行并调试这个应用程序了。
 
-Connect the Raspberry Pi Pico board using a USB cable to your Mac, and make sure it's in the USB Mass Storage firmware upload mode. This is done by *holding the BOOTSEL button while plugging in the board*.
+用 USB 线将 Raspberry Pi Pico 开发板连接到你的 Mac，并确保它处于 USB 大容量存储固件上传模式。具体做法是*在插入开发板的同时按住 BOOTSEL 按钮*。
 
-The Pico should then show up as a mounted volume in /Volumes (usually as RPI-RP2 or RP2350):
+随后 Pico 应当会以已挂载卷的形式出现在 /Volumes 中（通常名为 RPI-RP2 或 RP2350）：
 
 ```shell
 $ ls -alh /Volumes
@@ -120,29 +122,26 @@ lrwxr-xr-x   1 root  wheel      1 Jan  9  9:41 Macintosh HD -> /
 drwx------@  1 cmd   staff    16K Jan  9  2007 RP2350
 ```
 
-Copy the UF2 file to this volume, either by dragging `Application.uf2` to the new mounted device in Finder or through the terminal:
+将 UF2 文件复制到这个卷中，可以在访达中将 `Application.uf2` 拖到新挂载的设备上，也可以通过终端完成：
 
 ```shell
 $ cp .build/armv7em-apple-none-macho/debug/Application.uf2 /Volumes/RP2350
 ```
 
-Copying in the UF2 file causes the Pico to automatically install the firmware, reboot itself, and run the firmware.
-The firmware you uploaded is saved in RAM rather than Flash, so if you unplug your board, the RAM is cleared and your program lost.
-In that case, you will need to repeat this process to reflash it.
+复制 UF2 文件后，Pico 会自动安装固件、重新启动并运行该固件。你上传的固件保存在 RAM 而不是闪存中，因此如果拔下开发板，RAM 会被清空，你的程序也会丢失。在这种情况下，你需要重复这个过程来重新烧录。
 
-## Attaching LLDB
+## 连接 LLDB
 
-In order to use LLDB, connect it to your board. This is done using a hardware SWD debugger and a compatible debug server program, such as OpenOCD.
+要使用 LLDB，需要将它连接到你的开发板。这需要借助硬件 SWD 调试器和兼容的调试服务器程序（例如 OpenOCD）来完成。
 
-### Using OpenOCD
-If your hardware SWD debugger is supported, you can use OpenOCD as a bridge between LLDB and your board.
+### 使用 OpenOCD
+如果你的硬件 SWD 调试器受支持，就可以使用 OpenOCD 作为 LLDB 与开发板之间的桥梁。
 
-OpenOCD is a program that connects to your hardware debugger, providing an interface that LLDB uses to connect and control your board.
+OpenOCD 是一个连接到硬件调试器的程序，它提供了一个接口，供 LLDB 用来连接和控制你的开发板。
 
-> Note: OpenOCD previously had a bug which could prevent LLDB from connecting to your board. This was fixed in commit [22e1e1b](https://review.openocd.org/q/22e1e1b33e844c343eb3f24d24f630e2471d2b27). Ensure the version you are using includes this patch. The Raspberry Pi fork's corresponding commit is [acff23f](https://github.com/raspberrypi/openocd/commit/acff23ffd100479d6481a1155123774b79a990b9).
+> Note: OpenOCD 以前有一个 bug，可能会导致 LLDB 无法连接到你的开发板。这个问题已在提交 [22e1e1b](https://review.openocd.org/q/22e1e1b33e844c343eb3f24d24f630e2471d2b27) 中修复。请确保你使用的版本包含这个补丁。Raspberry Pi 分支中对应的提交是 [acff23f](https://github.com/raspberrypi/openocd/commit/acff23ffd100479d6481a1155123774b79a990b9)。
 
-Use two terminals to set up debugging.
-For Pico-based debug probes that use Raspberry Pi's OpenOCD port, run the following command in one of the terminals:
+使用两个终端来设置调试。对于使用 Raspberry Pi 的 OpenOCD 移植版的基于 Pico 的调试探针，在其中一个终端中运行以下命令：
 
 ```shell
 $ sudo src/openocd -s tcl -f interface/cmsis-dap.cfg -f target/rp2350.cfg -c "adapter speed 5000" -c 'gdb_memory_map disable'
@@ -175,10 +174,10 @@ Info : starting gdb server for rp2350.cm0 on 3333
 Info : Listening on port 3333 for gdb connections
 ```
 
-You now have a debug server running on your machine. Leave this terminal open, and do not close the program while you use `lldb` in another terminal.
+现在你的机器上已经运行了一个调试服务器。请保持这个终端打开，并且在另一个终端中使用 `lldb` 期间不要关闭该程序。
 
-### Connecting LLDB to your debug server
-Run lldb with your `Application` Mach-O and connect to your debug server (here you are connecting to the OpenOCD server's port, `3333`, as seen in the previous section).
+### 将 LLDB 连接到调试服务器
+使用你的 `Application` Mach-O 运行 lldb，并连接到调试服务器（这里连接的是 OpenOCD 服务器的端口 `3333`，如上一节所示）。
 
 ```shell
 $ lldb .build/armv7em-apple-none-macho/debug/Application
@@ -205,10 +204,7 @@ frame #0: 0x200053fe Application`interrupt at Support.c:97:3
 Target 0: (Application) stopped.
 ```
 
-You are now connected!
-If you are seeing assembly output rather than Swift / C code, make sure you provided the correct Mach-O path to LLDB.
-If you did, then it's worth noting that the Raspberry Pi Pico has 2 cores, exposed to LLDB as 2 threads, and our current example runs on one of them only.
-The `thread sel` command can be used to select the board's core:
+现在你已经连接上了！如果你看到的是汇编输出而不是 Swift / C 代码，请确保你向 LLDB 提供了正确的 Mach-O 路径。如果路径没有问题，那么值得注意的是，Raspberry Pi Pico 有 2 个核心，它们在 LLDB 中显示为 2 个线程，而我们当前的示例只在其中一个核心上运行。可以使用 `thread sel` 命令来选择开发板的核心：
 
 ```shell
 (lldb) thread sel 2
@@ -238,22 +234,17 @@ frame #0: 0x200053fe Application`interrupt at Support.c:97:3
 (lldb)  
 ```
 
-The core that isn’t used by our code is currently idling in the chip's own bootloader (ROM) code.
-LLDB doesn't have symbols for the board's ROM, so it can only display the raw assembly instructions.
+没有被我们的代码使用的那个核心，目前正在芯片自带的引导加载程序（ROM）代码中空转。LLDB 没有开发板 ROM 的符号，因此只能显示原始的汇编指令。
 
-Otherwise, if you're seeing assembly code in both cases, you might be looking at the board's bootloader (that is, its ROM) code.
-You may not have reached the Swift code yet.
-A simple way to check this is by looking at the current instruction's address - on RP2040/RP2350, the Boot ROM is memory-mapped starting at `0x00000000`, so any address in the low `0x0000xxxx` range is typically inside the bootloader.
-Type `continue` and check that your board isn't waiting for firmware upload (check that it doesn't show up as a mounted volume in `/Volumes`).
-Then, type `process-interrupt` or hit Control + C (`^C`) to interrupt the program.
+否则，如果你在两种情况下看到的都是汇编代码，那么你可能正在查看开发板的引导加载程序（也就是它的 ROM）代码。你可能还没有执行到 Swift 代码。一个简单的检查方法是查看当前指令的地址——在 RP2040/RP2350 上，Boot ROM 被内存映射到从 `0x00000000` 开始的位置，因此任何位于低端 `0x0000xxxx` 范围内的地址通常都在引导加载程序中。输入 `continue`，并检查你的开发板是否在等待上传固件（检查它是否没有作为已挂载卷出现在 `/Volumes` 中）。然后输入 `process-interrupt` 或按下 Control + C（`^C`）来中断程序。
 
-## Finding bugs with LLDB
+## 使用 LLDB 查找 bug
 
-It is time to find the bugs. If you take a look at the sample application, you will notice that it is supposed to reach an on-board LED-blinking stage; however, you are likely not seeing any turned on LED.
+现在是查找 bug 的时候了。如果你看一下这个示例应用程序，就会发现它本应进入板载 LED 闪烁的阶段；然而，你很可能看不到任何 LED 亮起。
 
-### Uncovering the first issue
+### 发现第一个问题
 
-Find out where execution stopped by checking the backtrace with `thread backtrace` / `bt`:
+使用 `thread backtrace` / `bt` 查看回溯，找出执行停在了哪里：
 
 ```shell
 * thread #1, stop reason = signal SIGINT
@@ -285,14 +276,11 @@ Find out where execution stopped by checking the backtrace with `thread backtrac
     frame #9: 0x000002f4
 ```
 
-This looks like an assertion failure.
-The code is now in an infinite `interrupt()` loop.
-Frame `#1` is our assertion failure, and frame `#2` seems to be related to Swift MMIO.
-Meanwhile, from frame `#3` onwards, function calls are related to our Application code itself.
+这看起来像是一个断言失败。代码现在处于一个无限的 `interrupt()` 循环中。第 `#1` 帧是我们的断言失败，第 `#2` 帧似乎与 Swift MMIO 有关。而从第 `#3` 帧开始，函数调用都与我们的 Application 代码本身有关。
 
-> `interrupt()` serves as a fault handler, since the relevant vector table entries point to it. The vector table is defined in `Support.c`.
+> `interrupt()` 充当故障处理程序，因为向量表中的相关条目都指向它。向量表定义在 `Support.c` 中。
 
-To see where the code stopped inside Swift MMIO, in frame `#2`, use `frame select <frame_number>`:
+要查看代码在第 `#2` 帧中停在 Swift MMIO 内部的什么位置，请使用 `frame select <frame_number>`：
 ```shell
 (lldb) frame sel 2
 frame #2: 0x20003c9a Application`generic specialization <RP2350.PADS_BANK0.GPIO, Swift.UInt32> of MMIO.RegisterArray<τ_0_0 where τ_0_0: MMIO.RegisterValue>.subscript.getter : <τ_0_0 where τ_1_0: Swift.BinaryInteger>(τ_1_0) -> MMIO.Register<τ_0_0> at RegisterArray.swift:174:5
@@ -305,10 +293,9 @@ frame #2: 0x20003c9a Application`generic specialization <RP2350.PADS_BANK0.GPIO,
    177 	    #else
 ```
 
-It appears that the code has an out of bounds issue.
-Fortunately, Swift MMIO has captured it, resulting in an assertion failure rather than a segmentation fault.
+看起来代码存在越界问题。幸运的是，Swift MMIO 捕获了它，因此导致的是断言失败，而不是段错误。
 
-Find what triggered this issue by looking at the frames related to the Application code:
+通过查看与 Application 代码相关的帧，找出是什么触发了这个问题：
 
 ```shell
 (lldb) frame sel 3
@@ -341,27 +328,25 @@ frame #5: 0x20000bbc Application`static Application.Application.main() -> () at 
 (lldb)
 ```
 
-Looking at the source code, you can see in frame 5 that we were trying to enable our board's relevant interfaces, such as I2C. Frame 3 and 4 suggest that the incorrect out-of-bounds access takes place when the LED's pin is configured. Specifically, `pads_bank0.gpio[pin]` fails, likely due to an incorrect pin number.
+查看源代码，你可以在第 5 帧中看到，我们当时正在尝试启用开发板的相关接口，例如 I2C。第 3 帧和第 4 帧表明，错误的越界访问发生在配置 LED 引脚的时候。具体来说，`pads_bank0.gpio[pin]` 失败了，很可能是因为引脚编号不正确。
 
-Searching the codebase for `ledPin`, you can see that it is initialized with `100`:
+在代码库中搜索 `ledPin`，你会发现它被初始化为 `100`：
 
 ```swift
 // Board LED
 let ledPin: UInt32 = 100
 ```
 
-The Raspberry Pi Pico has only 40 physical pins, including 26 GPIO; `100` is an odd, incorrect choice for the LED pin number.
-You will need to change this to your board's correct on-board LED GPIO number, or an external GPIO number of your choice if you'd rather prefer using an external LED (or if the board doesn't provide a simple on-board LED directly tied to GPIO).
+Raspberry Pi Pico 只有 40 个物理引脚，其中包括 26 个 GPIO；用 `100` 作为 LED 引脚编号是一个奇怪且错误的选择。你需要将其改为你的开发板上板载 LED 的正确 GPIO 编号；如果你更想使用外部 LED（或者开发板没有直接连接到 GPIO 的简单板载 LED），也可以改为你自选的外部 GPIO 编号。
 
-After making this change, re-build the firmware.
+完成修改后，重新构建固件。
 
-### Setting a breakpoint on our app's entrypoint
-After building the firmware, it's time to re-flash it.
+### 在应用的入口点上设置断点
+构建好固件之后，就该重新烧录了。
 
-This time, try to set up a breakpoint to `static Application.Application.main()`.
-This helps in certain scenarios, when you don't want to start running code directly, but rather stop at certain instructions.
+这一次，尝试在 `static Application.Application.main()` 上设置一个断点。在某些场景下这很有帮助，比如当你不想直接开始运行代码，而是希望停在某些指令处时。
 
-Re-connect the board to the computer, while holding `BOOTSEL`, and attach the OpenOCD debugger. Before uploading the `Application.uf2` to the mounted volume, re-start lldb with the new binary, and set a breakpoint:
+按住 `BOOTSEL` 的同时将开发板重新连接到计算机，并挂接 OpenOCD 调试器。在将 `Application.uf2` 上传到已挂载的卷之前，用新的二进制文件重新启动 lldb，并设置一个断点：
 
 ```shell
 $ lldb .build/armv7em-apple-none-macho/debug/Application
@@ -378,7 +363,7 @@ Current breakpoints:
 (lldb)
 ```
 
-After that, attach LLDB to OpenOCD's debug port:
+之后，将 LLDB 挂接到 OpenOCD 的调试端口：
 ```shell
 (lldb) gdb-remote 3333
 Process 1 stopped
@@ -392,13 +377,13 @@ Target 0: (Application) stopped.
 (lldb) continue
 ```
 
-Notice that the application stopped in the board's bootloader code (based on the current instruction's address). Type `continue` to let the bootloader run.
+注意，应用程序停在了开发板的引导加载程序代码中（根据当前指令的地址判断）。输入 `continue` 让引导加载程序继续运行。
 
-Then, upload the `UF2` firmware to the new mounted volume.
+然后，将 `UF2` 固件上传到新挂载的卷中。
 
-> Note: There are other ways to upload the binary as well. For example, you can also copy the binary directly over SWD, rather than manually uploading it through the mounted volume.
+> Note: 还有其他上传二进制文件的方式。例如，你也可以通过 SWD 直接复制二进制文件，而不必通过已挂载的卷手动上传。
 
-Right after uploading the firmware, you will reach your entrypoint breakpoints:
+上传固件之后，你会立即命中入口点断点：
 
 ```shell
 (lldb) continue
@@ -433,10 +418,10 @@ Target 0: (Application) stopped.
 (lldb)  
 ```
 
-### Investigating the second bug
-Turn your attention to the second bug. If you type `continue`, you will notice that your code doesn't crash, but the LED isn't on, so something is still not right. The code is likely hanging somewhere.
+### 调查第二个 bug
+现在把注意力转向第二个 bug。如果你输入 `continue`，会发现代码没有崩溃，但 LED 并没有亮，所以仍然有地方不对劲。代码很可能卡在了某个地方。
 
-Interrupt the code with Control + C (`^C`) or `process interrupt`:
+使用 Control + C（`^C`）或 `process interrupt` 中断代码：
 
 ```shell
 (lldb) continue
@@ -477,15 +462,11 @@ frame #3: 0x200022ec Application`Application.waitForCondition(() -> Swift.Bool) 
    54  	}
 ```
 
-> Note: This time, when interrupting the program, you may end up stopping at a different place, since the board is continuously looping over some instructions. However, from the third frame 3 onwards, everything should look similar.
+> Note: 这一次中断程序时，你可能会停在不同的位置，因为开发板在不断地循环执行某些指令。不过，从第 3 帧开始，所有内容看起来应当都差不多。
 
-It seems that the debugger stopped in an I2C-related code.
-Looking at frame 3, you can see that it is waiting for a condition inside `MemoryI2CDevice.swift`.
-And, by looking at frame `#4`, you can see that the `i2c1` memory peripheral is trying to receive bytes to memory (`Application.MemoryI2CDevice.receiveBytesToMemory()`).
+看起来调试器停在了一段与 I2C 相关的代码中。查看第 3 帧，你会发现它正在 `MemoryI2CDevice.swift` 内部等待某个条件。而查看第 `#4` 帧，你会发现 `i2c1` 存储器外设正在尝试将字节接收到存储器中（`Application.MemoryI2CDevice.receiveBytesToMemory()`）。
 
-You can conclude that somewhere, the `I2C` transmission (between the host `i2c0` and the emulated memory device `i2c1`) hangs.
-Now it's a good time to try SVD2LLDB's features.
-Provided that you installed it, load the `SVD` file in the `swift-embedded-examples` repository:
+由此可以得出结论：`I2C` 传输（在主机 `i2c0` 与模拟存储设备 `i2c1` 之间）在某处卡住了。现在正是尝试 SVD2LLDB 功能的好时机。如果你已经安装了它，请加载 `swift-embedded-examples` 仓库中的 `SVD` 文件：
 
 ```shell
 (lldb) svd load path/to/swift-embedded-examples/Tools/SVDs/rp235x.patched.svd // or rp2040 equivalent
@@ -493,9 +474,9 @@ Loaded SVD file: “rp235x.patched.svd”.
 (lldb)
 ```
 
-> Note: An SVD file (System View Description) is an XML description of a microcontroller’s peripherals and registers. Debugging tools like SVD2LLDB and Swift MMIO use them to show named register fields and memory-mapped I/O in a human-friendly way.
+> Note: SVD 文件（System View Description，系统视图描述）是对微控制器外设和寄存器的 XML 描述。SVD2LLDB 和 Swift MMIO 等调试工具会使用它，以便于人类阅读的方式显示具名的寄存器字段和内存映射 I/O。
 
-Inspect the configured I2C addresses by looking at the relevant registers (the one to which `i2c0` writes, and the one on which `i2c1` is listening):
+通过查看相关寄存器（`i2c0` 写入的目标地址寄存器，以及 `i2c1` 监听的地址寄存器），检查所配置的 I2C 地址：
 ```shell
 (lldb) svd info i2c0.ic_tar
 I2C0.IC_TAR:
@@ -516,7 +497,7 @@ I2C1.IC_SAR:
 (lldb) 
 ```
 
-Use the `svd read` command to read these registers:
+使用 `svd read` 命令读取这些寄存器：
 ```shell
 (lldb) svd read i2c0.ic_tar
 RP2350:
@@ -528,8 +509,7 @@ RP2350:
     IC_SAR: 0x0000_0055
 ```
 
-You can clearly see a difference here:  `i2c0`'s target address is `0x43`, while `i2c1` is holding its reset value, `0x55`.
-Now it's a good idea to check what value `i2c1` is supposed to be listening on, by looking in `MemoryI2CDevice.swift`:
+这里可以明显看出差异：`i2c0` 的目标地址是 `0x43`，而 `i2c1` 保持着它的复位值 `0x55`。现在最好查看一下 `MemoryI2CDevice.swift`，确认 `i2c1` 本应监听哪个值：
 
 ```swift
     // Set peripheral address
@@ -538,20 +518,20 @@ Now it's a good idea to check what value `i2c1` is supposed to be listening on, 
     }
 ```
 
-It seems that `i2c1` is supposed to be listening on `0x42`. Therefore, part of the issue may be caused by the mismatch between the `i2c0`'s target address `0x43`, and `i2c1`'s listening address, which is supposed to be `0x42`. However, as previously mentioned, `i2c1` is currently set to `0x55`, so another bug might be present.
+看起来 `i2c1` 本应监听 `0x42`。因此，问题的一部分可能是由于 `i2c0` 的目标地址 `0x43` 与 `i2c1` 本应使用的监听地址 `0x42` 不匹配造成的。不过，如前所述，`i2c1` 当前被设置为 `0x55`，所以可能还存在另一个 bug。
 
-Before moving on to the last bug, change the I2C target address to `0x42` in `Application.swift`:
+在处理最后一个 bug 之前，先在 `Application.swift` 中将 I2C 目标地址改为 `0x42`：
 ```swift
     // Configure I2C target (address of memory)
     controller.configBus(targetPeripheral: 0x42)
 ```
 
-Alternatively, change the `i2c1`'s address to `0x43`, or change both addresses to a value of your choice.
+或者，也可以将 `i2c1` 的地址改为 `0x43`，或者将两个地址都改为你自选的值。
 
-Then re-build, and follow the same firmware flashing steps.
+然后重新构建，并按照同样的步骤烧录固件。
 
-### Finding and fixing the last bug
-If you change the target address, the behavior is unchanged:
+### 查找并修复最后一个 bug
+如果你修改了目标地址，行为并没有变化：
 
 ```shell
 (lldb) thread sel 1
@@ -582,14 +562,11 @@ RP2350:
     IC_SAR: 0x0000_0055
 ```
 
-Earlier the article mentioned there may be more than one issue.
-It's now time to check out other relevant I2C MMIO registers.
+前文提到可能存在不止一个问题。现在是时候检查其他相关的 I2C MMIO 寄存器了。
 
-At this stage, look at your board's datasheet ([RP2040 datasheet - section 4.3.17](https://pip-assets.raspberrypi.com/categories/814-rp2040/documents/RP-008371-DS-1-rp2040-datasheet.pdf) / [RP2350 datasheet - section 12.2.17](https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008373-DS-2-rp2350-datasheet.pdf)).
+此时，请查阅你的开发板的数据手册（[RP2040 数据手册 - 4.3.17 节](https://pip-assets.raspberrypi.com/categories/814-rp2040/documents/RP-008371-DS-1-rp2040-datasheet.pdf) / [RP2350 数据手册 - 12.2.17 节](https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008373-DS-2-rp2350-datasheet.pdf)）。
 
-Find `IC_CON`, the I2C Control Register.
-This is main register responsible for the I2C interface configuration.
-It is also the first register in the datasheet's I2C registers list.
+找到 `IC_CON`，即 I2C 控制寄存器。它是负责 I2C 接口配置的主寄存器，也是数据手册中 I2C 寄存器列表里的第一个寄存器。
 
 ```shell
 (lldb) svd info i2c0.IC_CON
@@ -610,10 +587,9 @@ I2C1.IC_CON:
   Fields:      [STOP_DET_IF_MASTER_ACTIVE, RX_FIFO_FULL_HLD_CTRL, TX_EMPTY_CTRL, STOP_DET_IFADDRESSED, IC_SLAVE_DISABLE, IC_RESTART_EN, IC_10BITADDR_MASTER, IC_10BITADDR_SLAVE, SPEED, MASTER_MODE]
 ```
 
-Remember that the reset value for these registers is 0x65 - this can help you identify whether the register was modified or is at its default value. This value is also indicated in the datasheet.
+请记住，这些寄存器的复位值是 0x65——这可以帮助你判断寄存器是被修改过，还是仍处于默认值。数据手册中也注明了这个值。
 
-Since this is a complex register with multiple fields, it is a great candidate for the `decode` SVD2LLDB command.
-With it, you can read the register and display its value in a beautiful, visual way:
+由于这是一个包含多个字段的复杂寄存器，非常适合使用 SVD2LLDB 的 `decode` 命令。借助它，你可以读取寄存器，并以美观、直观的方式显示其值：
 
 ```shell
 (lldb) svd decode i2c0.IC_CON --read --visual
@@ -673,11 +649,9 @@ I2C1.IC_CON: 0x0000_0065
 (lldb)
 ```
 
-> Note: You can also read the register manually using LLDB `memory read` commands, and provide its value as an argument. For more info, run `svd decode --help`.
+> Note: 你也可以使用 LLDB 的 `memory read` 命令手动读取寄存器，并将其值作为参数传入。更多信息请运行 `svd decode --help`。
 
-It seems that the `i2c0` interface is correctly initialized, while the `i2c1` register doesn't seem to be configured at all, containing its reset value.
-This is likely why the reading operation stalls.
-In order to find out why this is actually happening, take a closer look at `MemoryI2CDevice.swift`, and the function responsible for I2C bus configuration:
+看起来 `i2c0` 接口已被正确初始化，而 `i2c1` 的寄存器似乎根本没有被配置，仍保持着复位值。这很可能就是读取操作停滞的原因。为了弄清楚这究竟是如何发生的，请仔细查看 `MemoryI2CDevice.swift` 以及负责 I2C 总线配置的函数：
 
 ```swift
 class MemoryI2CDevice {
@@ -718,10 +692,9 @@ class MemoryI2CDevice {
 }
 ```
 
-At first glance, this code may look reasonable - the I2C bus is enabled, and then configured using `configBus()`.
-Set a breakpoint on `configBus` and re-run the app, to see if this write really fails.
+乍一看，这段代码似乎没什么问题——先启用 I2C 总线，然后使用 `configBus()` 对其进行配置。在 `configBus` 上设置一个断点并重新运行应用，看看这次写入是否真的失败了。
 
-> Note: you can re-run the program by either repeating the flashing sequence, or modifying the core's `pc` (program counter) and `sp` (stack pointer) registers to their reset values set in the Vector Table. You do not necessarily need to flash the application again, since it is already in memory.
+> Note: 你可以通过重复烧录流程来重新运行程序，也可以将核心的 `pc`（程序计数器）和 `sp`（栈指针）寄存器修改为向量表中设定的复位值。你不一定需要再次烧录应用程序，因为它已经在内存中了。
 
 ```
 (lldb) break set --hardware --name MemoryI2CDevice.configBus
@@ -741,7 +714,7 @@ Process 1 stopped
 (lldb)
 ```
 
-You have now reached the `configBus()` function. Check the IC_CON value before writing:
+现在你已经进入了 `configBus()` 函数。在写入之前检查 IC_CON 的值：
 
 ```
 (lldb) svd read i2c1.ic_con
@@ -750,7 +723,7 @@ RP2350:
     IC_CON: 0x0000_0065
 ```
 
-Step-over the register write and check if the new values were written:
+单步跳过寄存器写入操作，并检查新值是否已写入：
 
 ```
 (lldb) next
@@ -771,12 +744,12 @@ RP2350:
     IC_CON: 0x0000_0065
 ```
 
-You can see that nothing changes. Therefore, the issue relies on this register write - somehow, the value isn't written to the register at all. At this point, it's a good idea to check the datasheet again, asking yourself *"are we writing this wrong?"*.
+你可以看到什么都没有改变。因此，问题出在这次寄存器写入上——不知为何，这个值根本没有被写入寄存器。此时，最好再查阅一下数据手册，问问自己：*“我们是不是写错了？”*。
 
-> IC_CON Register Description, according to the datasheet:
-> This register can be written only when the DW_apb_i2c is disabled, which corresponds to the IC_ENABLE[0] register being set to 0. Writes at other times have no effect. 
+> 根据数据手册，IC_CON 寄存器的描述如下：
+> 只有在 DW_apb_i2c 被禁用时（对应于 IC_ENABLE[0] 寄存器被置为 0）才能写入该寄存器。在其他时候写入不会产生任何效果。
 
-This must be the problem, since it matches the symptoms! Therefore, it can’t write to the register, since the `i2c1` interface isn’t disabled when you configure it inside `MemoryI2CDevice.swift`:
+这一定就是问题所在，因为它与症状相符！由此可见，之所以无法写入该寄存器，是因为你在 `MemoryI2CDevice.swift` 中配置 `i2c1` 接口时，该接口并没有被禁用：
 
 ```swift
     init(i2c1SclPin: UInt32, i2c1SdaPin: UInt32, address: UInt32, enableInternalPullUp: Bool) {
@@ -794,6 +767,6 @@ This must be the problem, since it matches the symptoms! Therefore, it can’t w
     }
 ```
 
-Therefore, you must first call `disableI2C()` before configuring the bus. The host `i2c0` interface already does this in `I2CController.swift`, so that's why it was correctly configured from the beginning.
+因此，你必须先调用 `disableI2C()`，然后再配置总线。主机端的 `i2c0` 接口在 `I2CController.swift` 中已经这样做了，这就是它从一开始就被正确配置的原因。
 
-By applying this last fix, the program should be fully fixed. Hooray!
+应用这最后一处修复之后，程序就应当完全修好了。好极了！

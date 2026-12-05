@@ -1,46 +1,30 @@
-# Debugging a service using a backtrace
+# 使用回溯调试服务
 
-Interpret a Swift service's crash trace to find the failing code on Linux.
+在 Linux 上解读 Swift 服务的崩溃跟踪信息，找到出错的代码。
 
-## Overview
+## 概述
 
-When your Swift service crashes on Linux, the runtime spawns a helper process,
-`swift-backtrace`, that prints a stack trace that describes what was running and where it failed.
-This article covers how to persist a trace from a container, read its structure,
-map frames back to your source, recognize common crash patterns, and reproduce the crash locally.
+当你的 Swift 服务在 Linux 上崩溃时，运行时会启动一个辅助进程 `swift-backtrace`，它会打印一份栈跟踪，描述当时正在运行什么以及在哪里失败。本文介绍如何从容器中持久保存跟踪信息、阅读其结构、将栈帧映射回源代码、识别常见的崩溃模式，以及在本地重现崩溃。
 
-For the configuration options the trace responds to, see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
-To install the backtracer in a container image,
-see <doc:packaging#Include-the-backtracer-in-the-runtime-image>.
+关于跟踪信息所响应的配置选项，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。要在容器镜像中安装回溯器，请参阅 <doc:packaging#在运行时镜像中包含回溯器>。
 
-### Persist backtraces from a container
+### 从容器中持久保存回溯信息
 
-When a container exits, its filesystem is gone,
-so a crash that writes to a file inside the container loses the trace.
-For durable, addressable crash files, write the trace to a volume that you mount when you run the container. For example, if you mounted a volume at `/var/crash-logs`, use the configuration:
+容器退出后，它的文件系统也随之消失，因此如果崩溃时把跟踪信息写入容器内的文件，这份跟踪信息就会丢失。为了得到持久且可访问的崩溃文件，请把跟踪信息写入运行容器时挂载的卷。例如，如果你在 `/var/crash-logs` 挂载了一个卷，就使用以下配置：
 
 ```Dockerfile
 ENV SWIFT_BACKTRACE=enable=yes,interactive=no,symbolicate=off,output-to=/var/crash-logs/
 ```
 
-With `docker run` or Apple container, use the `-v` option to mount a volume;
-with Kubernetes, mount a `PersistentVolume` or an `emptyDir`-backed volume at that path.
+使用 `docker run` 或 Apple container 时，使用 `-v` 选项挂载卷；使用 Kubernetes 时，在该路径挂载一个 `PersistentVolume` 或基于 `emptyDir` 的卷。
 
-When `output-to` resolves to a directory, the backtracer writes each crash
-to a uniquely named file inside it, so a burst of crashes won't overwrite
-earlier traces.
-The `symbolicate=off` setting keeps crash handling fast in production;
-see <doc:debugging-a-service-using-a-backtrace#Map-a-frame-to-source> for how to resolve symbols afterward.
+当 `output-to` 解析为一个目录时，回溯器会把每次崩溃写入该目录中一个名称唯一的文件，因此一连串的崩溃不会覆盖先前的跟踪信息。`symbolicate=off` 设置可以让生产环境中的崩溃处理保持快速；关于之后如何解析符号，请参阅 <doc:debugging-a-service-using-a-backtrace#将栈帧映射到源代码>。
 
-For the format of the captured file (text or JSON) and other output options,
-see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
+关于捕获文件的格式（文本或 JSON）以及其他输出选项，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。
 
-### Read the trace structure
+### 阅读跟踪信息的结构
 
-A captured trace has four parts: a header naming the signal,
-a thread block for each thread the backtracer captures,
-a frame list inside each thread, and an optional images list.
-Here's a representative trace, abbreviated:
+一份捕获到的跟踪信息由四部分组成：指明信号的头部、回溯器捕获的每个线程对应的线程块、每个线程内部的栈帧列表，以及一个可选的镜像列表。下面是一份有代表性的跟踪信息（有删节）：
 
 ```
 *** Program crashed: Bad pointer dereference at 0x0000000000000010 ***
@@ -55,60 +39,35 @@ Thread 0 "myservice" crashed:
 3 0x00007f1234567890 swift_runJob + 48 in libswift_Concurrency.so
 ```
 
-The header line names the **signal** and the **fault address**.
-On Linux the common signals are `SIGSEGV` (bad memory access),
-`SIGILL` and `SIGTRAP` (Swift runtime traps — see the table below),
-`SIGABRT` (a deliberate abort, raised by `abort()` and by force-cast (`as!`) failures),
-`SIGBUS` (misaligned access or access past the end of a memory-mapped file),
-and `SIGFPE` (arithmetic exception, including integer division by zero).
+头部这一行指明了**信号**和**故障地址**。在 Linux 上，常见的信号有：`SIGSEGV`（错误的内存访问）、`SIGILL` 和 `SIGTRAP`（Swift 运行时陷阱——见下表）、`SIGABRT`（主动中止，由 `abort()` 和强制类型转换（`as!`）失败引发）、`SIGBUS`（未对齐访问或访问超出内存映射文件末尾）以及 `SIGFPE`（算术异常，包括整数除以零）。
 
-Swift runtime traps (force-unwrap of `nil`, index-out-of-range, `try!` on a throwing call,
-arithmetic overflow, `precondition`, `fatalError`) lower to a CPU trap instruction.
-The kernel reports this as `SIGILL` on x86_64 (where the trap lowers to `ud2`)
-and as `SIGTRAP` on aarch64 (where it lowers to `brk #1`).
+Swift 运行时陷阱（强制解包 `nil`、索引越界、对会抛出错误的调用使用 `try!`、算术溢出、`precondition`、`fatalError`）会被降级为一条 CPU 陷阱指令。在 x86_64 上（陷阱降级为 `ud2`），内核将其报告为 `SIGILL`；在 aarch64 上（陷阱降级为 `brk #1`），内核将其报告为 `SIGTRAP`。
 
-The **thread line** identifies which thread crashed.
-The backtracer captures only the crashed thread by default.
-Use `SWIFT_BACKTRACE=threads=all` to see every thread which helps when diagnosing deadlocks.
-For more information, see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
+**线程行**指明了哪个线程发生了崩溃。默认情况下，回溯器只捕获崩溃的线程。使用 `SWIFT_BACKTRACE=threads=all` 可以查看所有线程，这在诊断死锁时很有帮助。更多信息请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。
 
-Each **frame line** has the form:
+每个**栈帧行**的形式如下：
 
 ```
 <index> <address> <symbol> + <offset> in <image> at <path>:<line>
 ```
 
-> Note: In the plaintext format, Swift backtracing may also include the source code in the output if it's accessible when we're generating the crash report.
+> Note: 在纯文本格式中，如果生成崩溃报告时能够访问源代码，Swift 回溯还可能会在输出中包含源代码。
 
-The backtracer demangles the symbol by default.
-The `at <path>:<line>` portion appears only when the binary carries DWARF debug information
-and you run with `symbolicate=full` (the default).
-Stripped production binaries may produce frames with the address and image name only.
-Swift backtracing tryies to find the closest visible symbol.
+回溯器默认会对符号进行反修饰（demangle）。只有当二进制文件带有 DWARF 调试信息，并且你使用 `symbolicate=full`（默认值）运行时，才会出现 `at <path>:<line>` 部分。经过剥离的生产环境二进制文件产生的栈帧可能只有地址和镜像名称。Swift 回溯会尝试找到最近的可见符号。
 
-By default the trace includes registers and a list of loaded images for the crashed thread.
-You can tune or suppress both; see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
+默认情况下，跟踪信息包含崩溃线程的寄存器和已加载镜像列表。你可以调整或禁止输出这两部分内容；请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。
 
-### Map a frame to source
+### 将栈帧映射到源代码
 
-Symbolication — turning addresses into function names, files, and lines — has a real cost.
-The default, `symbolicate=full`, walks DWARF for every captured frame,
-which extends crash-handling time noticeably on a large binary.
-Production services typically capture lightweight traces at crash time
-and resolve symbols offline.
+符号化——把地址转换为函数名、文件和行号——是有实际开销的。默认设置 `symbolicate=full` 会为每个捕获的栈帧遍历 DWARF 信息，对于大型二进制文件，这会明显延长崩溃处理的时间。生产环境的服务通常在崩溃时捕获轻量的跟踪信息，再离线解析符号。
 
-**At crash time, in production.**
+**崩溃时，在生产环境中。**
 
-Build production binaries with debug info stripped and run with `SWIFT_BACKTRACE=symbolicate=off`.
-Each captured frame has its address and the image (binary or shared library) it belongs to —
-enough to resolve to source later.
-See the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing) for the full set of `symbolicate` values
-and the trade-offs between `off`, `fast`, and `full`.
+构建剥离了调试信息的生产环境二进制文件，并使用 `SWIFT_BACKTRACE=symbolicate=off` 运行。每个捕获的栈帧都带有它的地址及其所属的镜像（二进制文件或共享库）——这足以在之后解析到源代码。关于 `symbolicate` 的全部取值以及 `off`、`fast` 和 `full` 之间的取舍，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。
 
-**Post-mortem, on a developer or build machine.**
+**事后分析，在开发机或构建机上。**
 
-Keep the unstripped binary, or a separate DWARF debug-info package, that came from the same build as the trace.
-With that artifact in hand:
+保留与跟踪信息来自同一次构建的未剥离二进制文件，或者单独的 DWARF 调试信息包。有了这个产物之后：
 
 ```bash
 # Resolve an address to a file:line and (mangled) symbol name.
@@ -118,97 +77,59 @@ llvm-symbolizer --obj=path/to/unstripped/myservice 0x000055a9c4001234
 swift demangle "$1MyService13handleRequestyAA8ResponseVAA7RequestVF"
 ```
 
-**With a separate debug-info file.**
+**使用单独的调试信息文件。**
 
-Ship debug information as a sidecar file rather than embedding it in the binary
-(see <doc:building#Split-debug-information-into-a-sidecar-file>).
-Place the sidecar where symbolicators look for it: first at the path that
-`objcopy --add-gnu-debuglink` records (resolved relative to the binary,
-then under `/usr/lib/debug/<binary-dir>/`),
-then at the build-ID index at `/usr/lib/debug/.build-id/<first-2-hex>/<remaining-hex>.debug`,
-where the hex digits come from the binary's build ID.
-The `-debuginfo` and `-dbgsym` packages populate the build-ID index when you install them,
-so a developer machine with the matching debug-info package installed resolves symbols transparently:
+把调试信息作为附属文件发布，而不是嵌入到二进制文件中（请参阅 <doc:building#将调试信息拆分到附属文件中>）。把附属文件放在符号化工具会查找的位置：首先是 `objcopy --add-gnu-debuglink` 记录的路径（先相对于二进制文件解析，然后在 `/usr/lib/debug/<binary-dir>/` 下查找），然后是位于 `/usr/lib/debug/.build-id/<first-2-hex>/<remaining-hex>.debug` 的构建 ID 索引，其中的十六进制数字来自二进制文件的构建 ID。安装 `-debuginfo` 和 `-dbgsym` 包时，它们会填充构建 ID 索引，因此在安装了匹配的调试信息包的开发机上，符号解析是透明进行的：
 
 ```
 /usr/bin/MyServer                                # stripped, build ID ab12cd34...
 /usr/lib/debug/.build-id/ab/12cd34....debug      # sidecar
 ```
 
-With the sidecar in place, the same `llvm-symbolizer` invocation resolves to file and line:
+附属文件就位后，同样的 `llvm-symbolizer` 调用就能解析出文件和行号：
 
 ```bash
 llvm-symbolizer --obj=/usr/bin/MyServer 0x000055a9c4001234
 ```
 
-`llvm-symbolizer` reads the build ID from the stripped binary, finds the matching sidecar on the index path, and pulls source locations from its DWARF.
-If the build IDs don't match, the symbolicator falls back to address-only output;
-confirm the pairing with `readelf -n` against both files (see <doc:building#Verify-build-IDs-match>).
+`llvm-symbolizer` 会从剥离后的二进制文件中读取构建 ID，在索引路径上找到匹配的附属文件，并从其 DWARF 信息中提取源代码位置。如果构建 ID 不匹配，符号化工具会退而只输出地址；请对两个文件分别运行 `readelf -n` 来确认它们是否配对（请参阅 <doc:building#验证构建-ID-是否匹配>）。
 
-Time isn't critical at this stage, so spending CPU on full demangling and inline-frame resolution is fine.
-Tools like `addr2line` from Linux binutils work as well; pick whichever your build environment already has.
+在这个阶段，时间并不关键，因此在完整的反修饰和内联栈帧解析上花费 CPU 是可以接受的。Linux binutils 中的 `addr2line` 等工具同样可用；选择你的构建环境中已有的工具即可。
 
-### Recognize the crash pattern
+### 识别崩溃模式
 
-The signal and the message that the runtime prints just before the trace are usually enough
-to identify the kind of bug.
+信号以及运行时在跟踪信息之前打印的消息，通常就足以判断出错误的类型。
 
-| Signal and message | Typical cause |
+| 信号和消息 | 典型原因 |
 |---|---|
-| **trap** + `Fatal error: Index out of range` | Out-of-bounds collection access |
-| **trap** + `Fatal error: Unexpectedly found nil while unwrapping an Optional value` | Force-unwrap (`!`) of a `nil` optional |
-| **trap** + `Fatal error: 'try!' expression unexpectedly raised an error` | `try!` on a call that threw |
-| **trap** + `Fatal error: Arithmetic operation ... overflow` | Trapping integer arithmetic |
-| **trap** + `Precondition failed: <message>` or `Fatal error: <message>` | `precondition()` or `fatalError()` call |
-| `SIGABRT` + `Could not cast value of type ...` | Force-cast (`as!`) failure |
-| `SIGABRT` | Direct `abort()` call from Swift or a C dependency |
-| `SIGSEGV` with frames in your unsafe-pointer or C-interop code | Memory-safety violation in that code |
-| `SIGSEGV` with frames only in libc or runtime | Likely heap corruption from earlier code |
-| `SIGSEGV` with a deeply uniform recursive frame pattern | Stack overflow |
+| **陷阱** + `Fatal error: Index out of range` | 集合访问越界 |
+| **陷阱** + `Fatal error: Unexpectedly found nil while unwrapping an Optional value` | 强制解包（`!`）值为 `nil` 的可选类型 |
+| **陷阱** + `Fatal error: 'try!' expression unexpectedly raised an error` | 对抛出了错误的调用使用了 `try!` |
+| **陷阱** + `Fatal error: Arithmetic operation ... overflow` | 会触发陷阱的整数运算 |
+| **陷阱** + `Precondition failed: <message>` 或 `Fatal error: <message>` | 调用了 `precondition()` 或 `fatalError()` |
+| `SIGABRT` + `Could not cast value of type ...` | 强制类型转换（`as!`）失败 |
+| `SIGABRT` | 在 Swift 或 C 依赖中直接调用了 `abort()` |
+| `SIGSEGV`，栈帧位于你的不安全指针或 C 互操作代码中 | 该代码中存在内存安全违规 |
+| `SIGSEGV`，栈帧只位于 libc 或运行时中 | 很可能是之前的代码造成了堆损坏 |
+| `SIGSEGV`，栈帧呈现很深且高度一致的递归模式 | 栈溢出 |
 
-For runtime-trap crashes (the **trap** rows in the previous table), the relevant fix is almost always
-in the topmost frame of *your* code in the trace —
-the standard library trap is a few frames up from there.
-For `SIGSEGV` in unsafe code or dependencies, the topmost frame names the call that touched bad memory,
-but the actual cause is often earlier code that produces a bad pointer or frees memory still in use.
+对于运行时陷阱导致的崩溃（上表中的**陷阱**行），需要修复的地方几乎总是在跟踪信息中属于*你自己*代码的最顶层栈帧——标准库的陷阱就在它上面几帧的位置。对于不安全代码或依赖中的 `SIGSEGV`，最顶层的栈帧指明了是哪个调用触及了错误的内存，但真正的原因往往在更早的代码中：它产生了错误的指针，或者释放了仍在使用的内存。
 
-### Reproduce locally
+### 在本地重现
 
-Once you've identified the suspect call site, capture the input that triggered it —
-request body, environment variables, mounted file, and configured client state —
-and rerun the service locally.
-Two paths are useful:
+一旦确定了可疑的调用位置，就捕获触发它的输入——请求体、环境变量、挂载的文件以及已配置的客户端状态——然后在本地重新运行服务。有两种有用的方式：
 
-- **Run under `lldb`.**
-  Launch the service with `lldb` and let it stop at the crash for live inspection of variables and threads.
-- **Rerun with the interactive backtracer.**
-  Set `SWIFT_BACKTRACE=interactive=yes` so the backtracer drops into a debugger-like prompt at crash time
-  instead of printing and exiting.
-  See the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing) for the option.
-  Interactive mode requires a TTY, so it's a developer-machine tool, not a production setting.
+- **在 `lldb` 下运行**。使用 `lldb` 启动服务，让它在崩溃时停下来，以便实时检查变量和线程。
+- **使用交互式回溯器重新运行**。设置 `SWIFT_BACKTRACE=interactive=yes`，这样回溯器会在崩溃时进入一个类似调试器的提示符，而不是打印信息后退出。关于该选项，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。交互模式需要 TTY，因此它是在开发机上使用的工具，而不是生产环境的设置。
 
-### Diagnose missing backtraces
+### 诊断缺失的回溯信息
 
-If a crash produced no trace at all, or one that ends after a few frames,
-the cause is almost always one of the following:
+如果崩溃完全没有产生跟踪信息，或者产生的跟踪信息只有几帧就结束了，原因几乎总是以下几种之一：
 
-- term The helper binary isn't in the runtime image:
-  Slim and distroless base images don't ship `swift-backtrace`.
-  Copy `swift-backtrace-static` into the image — see <doc:packaging#Include-the-backtracer-in-the-runtime-image>.
+- term 运行时镜像中没有辅助程序二进制文件：精简（slim）和 distroless 基础镜像不包含 `swift-backtrace`。请把 `swift-backtrace-static` 复制到镜像中——请参阅 <doc:packaging#在运行时镜像中包含回溯器>。
 
-- term The runtime can't find the helper:
-  The runtime searches a fixed set of locations relative to a Swift root
-  directory; it doesn't consult `PATH`.
-  In a statically linked binary that doesn't follow the toolchain layout,
-  set `SWIFT_BACKTRACE=swift-backtrace=<absolute-path>` or `SWIFT_ROOT=<root>`.
-  See the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing) for the search order.
+- term 运行时找不到辅助程序：运行时会在相对于 Swift 根目录的一组固定位置中查找；它不会参考 `PATH`。对于不遵循工具链目录布局的静态链接二进制文件，请设置 `SWIFT_BACKTRACE=swift-backtrace=<absolute-path>` 或 `SWIFT_ROOT=<root>`。关于查找顺序，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。
 
-- term `/proc` isn't mounted:
-  The backtracer enumerates threads and locates loaded images through `/proc/<pid>/`.
-  Containers running with a stripped-down filesystem don't always have it mounted; re-enable `/proc`.
+- term 未挂载 `/proc`：回溯器通过 `/proc/<pid>/` 枚举线程并定位已加载的镜像。使用精简文件系统运行的容器并不总是挂载了它；请重新启用 `/proc`。
 
-- term Frame pointers are missing:
-  The fast unwinder follows frame pointers, so a binary built with `-fomit-frame-pointer`
-  (or a C/C++ dependency built that way) produces traces that stop at the first frame without one.
-  Current Swift toolchains preserve frame pointers in release builds on Linux server architectures.
-  Rebuild affected dependencies with `-fno-omit-frame-pointer`.
+- term 缺少帧指针：快速栈展开器依靠帧指针工作，因此使用 `-fomit-frame-pointer` 构建的二进制文件（或以这种方式构建的 C/C++ 依赖）产生的跟踪信息会在第一个没有帧指针的栈帧处停止。当前的 Swift 工具链在 Linux 服务器架构上的发布构建中会保留帧指针。请使用 `-fno-omit-frame-pointer` 重新构建受影响的依赖。

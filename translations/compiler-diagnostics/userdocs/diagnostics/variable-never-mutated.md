@@ -1,15 +1,12 @@
-# Variable never mutated (VariableNeverMutated)
+# 变量从未被修改（VariableNeverMutated）
 
-Warnings that identify local `var` bindings which are never mutated after
-initialization and could instead be declared with `let`.
+用于识别那些在初始化之后从未被修改、本可以改用 `let` 声明的局部 `var` 绑定的警告。
 
-## Overview
+## 概述
 
-When a variable is introduced with `var` but never reassigned or otherwise
-mutated, it can be declared with `let` instead to explicitly indicate that the
-variable is constant.
+当一个变量通过 `var` 引入，但从未被重新赋值或以其他方式修改时，可以改用 `let` 来声明它，从而明确表明该变量是常量。
 
-## Example
+## 示例
 
 ```swift
 func swap(_ a: inout Int, _ b: inout Int) {
@@ -19,7 +16,7 @@ func swap(_ a: inout Int, _ b: inout Int) {
 }
 ```
 
-The fix is to change `var` to `let`:
+修复方法是将 `var` 改为 `let`：
 
 ```swift
 func swap(_ a: inout Int, _ b: inout Int) {
@@ -29,10 +26,8 @@ func swap(_ a: inout Int, _ b: inout Int) {
 }
 ```
 
-## Sub-groups
+## 子组
 
-The `VariableNeverMutated` group contains the following sub-group, which can
-also be enabled or controlled independently:
+`VariableNeverMutated` 组包含以下子组，它也可以被单独启用或控制：
 
-- <doc:weak-mutability>: Warns when a `weak var` binding is never mutated and
-  could be a `weak let` instead.
+- <doc:weak-mutability>：当一个 `weak var` 绑定从未被修改、本可以改为 `weak let` 时发出警告。

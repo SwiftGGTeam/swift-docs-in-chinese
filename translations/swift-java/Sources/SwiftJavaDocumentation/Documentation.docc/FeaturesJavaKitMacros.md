@@ -1,32 +1,20 @@
-# Features: JavaKit macros
+# 功能：JavaKit 宏
 
-Detailed feature documentation for calling Java from Swift using JavaKit macros
-(`@JavaClass`, `@JavaMethod`, `@JavaField`, `@JavaImplementation`, ...).
+使用 JavaKit 宏（`@JavaClass`、`@JavaMethod`、`@JavaField`、`@JavaImplementation` 等）从 Swift 调用 Java 的详细功能文档。
 
-## Overview
+## 概述
 
-JavaKit macros let you hand-write Swift declarations that mirror Java classes,
-methods, and fields; the macros generate the JNI calls.
+JavaKit 宏让你可以手写与 Java 类、方法和字段相对应的 Swift 声明；JNI 调用则由宏来生成。
 
-Use them when you want control over exactly what surfaces on the Swift side, or when
-you're implementing Java `native` methods in Swift. To wrap an entire classpath or
-JAR instead, use the source generator described in <doc:SwiftJavaWrapJava>.
+当你想精确控制在 Swift 一侧暴露哪些内容，或者要用 Swift 实现 Java `native` 方法时，就可以使用它们。如果要包装整个 classpath 或 JAR，请改用 <doc:SwiftJavaWrapJava> 中介绍的源代码生成器。
 
-For an orientation on which interop tool fits your task, see <doc:FeaturesOverview>.
+要了解哪种互操作工具适合你的任务，请参阅 <doc:FeaturesOverview>。
 
-> tip: The Java -> Swift direction is covered in the WWDC2025 session
-> 'Explore Swift and Java interoperability' around the
-> [7-minute mark](https://youtu.be/QSHO-GUGidA?si=vUXxphTeO-CHVZ3L&t=448),
-> and the Swift -> Java direction around the
-> [10-minute mark](https://youtu.be/QSHO-GUGidA?si=QyYP5-p2FL_BH7aD&t=616).
+> tip: WWDC2025 讲座「Explore Swift and Java interoperability」在大约[第 7 分钟处](https://youtu.be/QSHO-GUGidA?si=vUXxphTeO-CHVZ3L&t=448)介绍了 Java -> Swift 方向，在大约[第 10 分钟处](https://youtu.be/QSHO-GUGidA?si=QyYP5-p2FL_BH7aD&t=616)介绍了 Swift -> Java 方向。
 
-### Wrapping Java classes: @JavaClass
+### 包装 Java 类：@JavaClass
 
-Declare a Swift class annotated with `@JavaClass("fully.qualified.JavaName")`
-that inherits from `JavaObject`. Fields become `@JavaField` properties,
-methods become `@JavaMethod` declarations. The macro writes the JNI binding
-code so the Swift declaration acts as a first-class Swift type backed by
-the underlying Java instance.
+声明一个用 `@JavaClass("fully.qualified.JavaName")` 标注、继承自 `JavaObject` 的 Swift 类。字段变为 `@JavaField` 属性，方法变为 `@JavaMethod` 声明。宏会编写 JNI 绑定代码，使这个 Swift 声明成为一个由底层 Java 实例支撑的一等 Swift 类型。
 
 ```swift
 @JavaClass("com.example.swift.HelloSwift")
@@ -42,8 +30,7 @@ open class HelloSwift: JavaObject {
 }
 ```
 
-Once declared, the wrapper is used like any other Swift class. The tabs
-below show usage from the sample and the underlying Java class it wraps.
+声明之后，这个包装类型的用法与其他任何 Swift 类相同。下面的标签页展示了示例中的用法，以及它所包装的底层 Java 类。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -54,20 +41,15 @@ below show usage from the sample and the underlying Java class it wraps.
    }
 }
 
-### Java instance methods: @JavaMethod
+### Java 实例方法：@JavaMethod
 
-Declare a Swift method with `@JavaMethod` on a `@JavaClass`-annotated type.
-The Swift signature drives the JNI dispatch: parameters and return type are
-mapped between Swift and Java, throwing methods are surfaced with `throws`,
-and calling the Swift method invokes the underlying Java method.
+在用 `@JavaClass` 标注的类型上，用 `@JavaMethod` 声明一个 Swift 方法。Swift 签名决定了 JNI 派发方式：参数和返回类型会在 Swift 与 Java 之间进行映射，会抛出异常的方法以 `throws` 的形式呈现，调用这个 Swift 方法就会调用底层的 Java 方法。
 
-Method names in Swift match the Java method verbatim by default. Use
-`@JavaMethod("javaName")` to bind to a differently-named Java method.
+默认情况下，Swift 中的方法名与 Java 方法名完全一致。使用 `@JavaMethod("javaName")` 可以绑定到名称不同的 Java 方法。
 
-### Java static methods: @JavaStaticMethod
+### Java 静态方法：@JavaStaticMethod
 
-Static methods live in an `extension` on the class's `JavaClass<T>` metatype,
-keeping instance and static dispatch separate.
+静态方法位于该类的 `JavaClass<T>` 元类型的 `extension` 中，从而将实例派发与静态派发分开。
 
 ```swift
 extension JavaClass<MyClass> {
@@ -76,7 +58,7 @@ extension JavaClass<MyClass> {
 }
 ```
 
-Static calls then go through the metatype:
+随后，静态调用会通过元类型进行：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -84,11 +66,9 @@ Static calls then go through the metatype:
    }
 }
 
-### Java fields: @JavaField and @JavaStaticField
+### Java 字段：@JavaField 和 @JavaStaticField
 
-Java fields become Swift `var` properties on the class (instance) or on the
-`JavaClass<T>` metatype (static). Reads and writes are dispatched through
-JNI just like methods.
+Java 字段会变成类上（实例字段）或 `JavaClass<T>` 元类型上（静态字段）的 Swift `var` 属性。读写操作和方法一样，都通过 JNI 派发。
 
 ```swift
 extension JavaClass<HelloSwift> {
@@ -96,7 +76,7 @@ extension JavaClass<HelloSwift> {
 }
 ```
 
-Reading a static field then looks like this:
+读取静态字段的写法如下：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -107,17 +87,11 @@ Reading a static field then looks like this:
    }
 }
 
-### @JavaImplementation: implementing a Java native method in Swift
+### @JavaImplementation：用 Swift 实现 Java 原生方法
 
-Java classes can declare `native` methods whose implementation is provided by
-another language. `@JavaImplementation("fully.qualified.JavaName")` on a Swift
-extension provides those implementations. The macro generates the JNI export
-symbols the JVM expects.
+Java 类可以声明 `native` 方法，其实现由另一种语言提供。在 Swift 扩展上使用 `@JavaImplementation("fully.qualified.JavaName")` 即可提供这些实现。宏会生成 JVM 所需的 JNI 导出符号。
 
-The example below is the Swift-side implementation of the
-`native String throwMessageFromSwift(String) throws` method declared in
-`HelloSwift.java`. Throwing a Swift error from the implementation surfaces as a
-Java exception to the caller:
+下面的示例是 `HelloSwift.java` 中声明的 `native String throwMessageFromSwift(String) throws` 方法在 Swift 一侧的实现。从实现中抛出的 Swift 错误，在调用方看来会表现为一个 Java 异常：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -128,26 +102,17 @@ Java exception to the caller:
    }
 }
 
-The same extension also implements `native int sayHello(int, int)`; every
-`native` method declared on the Java class needs a matching Swift method here.
+同一个扩展还实现了 `native int sayHello(int, int)`；Java 类上声明的每个 `native` 方法都需要在这里有一个对应的 Swift 方法。
 
-### Java constructors
+### Java 构造函数
 
-Java constructors are exposed as Swift initializers taking an
-`environment: JNIEnvironment? = nil` parameter. When omitted, the current
-thread's JNI environment is used. The macro handles the JNI class lookup
-and `NewObject` call.
+Java 构造函数会以 Swift 构造器的形式暴露出来，这些构造器接受一个 `environment: JNIEnvironment? = nil` 参数。省略该参数时，会使用当前线程的 JNI 环境。宏会处理 JNI 类查找以及 `NewObject` 调用。
 
-### Throwing methods
+### 抛出异常的方法
 
-A Swift method declared `@JavaMethod ... throws` corresponds to a Java method whose
-signature includes `throws`.
+声明为 `@JavaMethod ... throws` 的 Swift 方法，对应签名中包含 `throws` 的 Java 方法。
 
-When the Java side throws, the generated bridge clears the pending JNI exception and
-rethrows it as a Swift `Throwable`, which conforms to `Error`. Catch it as
-`Throwable` to reach the underlying Java object (`getMessage()`,
-`printStackTrace(_:)`, `.as(IOException.self)`, ...), or as a plain `error` if you
-only need the description.
+当 Java 一侧抛出异常时，生成的桥接代码会清除挂起的 JNI 异常，并将其作为遵循 `Error` 的 Swift `Throwable` 重新抛出。以 `Throwable` 捕获它，就可以访问底层的 Java 对象（`getMessage()`、`printStackTrace(_:)`、`.as(IOException.self)` 等）；如果你只需要描述信息，也可以将其作为普通的 `error` 捕获。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -155,21 +120,13 @@ only need the description.
    }
 }
 
-> Important: if you omit `throws` on a Swift declaration whose Java method can throw,
-> a Java exception becomes a `fatalError` with the Java stack trace attached, because
-> there is nowhere to propagate it to. Declare `throws` whenever the Java signature
-> can throw.
+> Important: 如果对应的 Java 方法可能抛出异常，而你在 Swift 声明中省略了 `throws`，那么 Java 异常会变成一个附带 Java 栈跟踪信息的 `fatalError`，因为它无处可传播。只要 Java 签名可能抛出异常，就请声明 `throws`。
 
-In the other direction, a Swift error thrown out of a `@JavaImplementation` method
-is converted to a Java exception: if the error is itself a wrapped Java `Throwable`
-it is rethrown as-is, otherwise a `java.lang.Exception` carrying the error's
-description is thrown.
+在另一个方向上，从 `@JavaImplementation` 方法中抛出的 Swift 错误会被转换为 Java 异常：如果该错误本身是一个被包装的 Java `Throwable`，就会原样重新抛出；否则，会抛出一个携带该错误描述信息的 `java.lang.Exception`。
 
-### Type casting: .as(T.self)
+### 类型转换：.as(T.self)
 
-`JavaObject` provides `as(_:)` for a runtime-checked downcast and `is(_:)`
-for a runtime type check. Both consult the underlying Java class hierarchy,
-so they work correctly across the `@JavaClass(..., extends:)` chain.
+`JavaObject` 提供了用于运行时检查的向下转型的 `as(_:)`，以及用于运行时类型检查的 `is(_:)`。两者都会查询底层的 Java 类层级结构，因此在整个 `@JavaClass(..., extends:)` 继承链上都能正确工作。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -177,11 +134,9 @@ so they work correctly across the `@JavaClass(..., extends:)` chain.
    }
 }
 
-### Type checking: .is(T.self)
+### 类型检查：.is(T.self)
 
-`is(_:)` performs a runtime type check without producing a new reference. It
-consults the Java class hierarchy, so a base-class instance does not report
-itself as an instance of a subclass:
+`is(_:)` 执行运行时类型检查，而不会生成新的引用。它会查询 Java 类层级结构，因此基类实例不会将自己报告为子类的实例：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -189,14 +144,11 @@ itself as an instance of a subclass:
    }
 }
 
-### Arrays
+### 数组
 
-Swift `[T]` maps to Java `T[]` for both parameters and return values, for the
-primitive types (`Int8`/`byte`, `Int32`/`int`, `Int64`/`long`, `Double`/`double`,
-...) as well as object types like `String`.
+无论是参数还是返回值，Swift `[T]` 都映射到 Java `T[]`，这既适用于基本类型（`Int8`/`byte`、`Int32`/`int`、`Int64`/`long`、`Double`/`double` 等），也适用于 `String` 之类的对象类型。
 
-Once the array method is declared on the Swift wrapper, calling it looks
-exactly like calling any Swift function that takes/returns `[T]`:
+在 Swift 包装类型上声明了数组方法之后，调用它的方式与调用任何接受或返回 `[T]` 的 Swift 函数完全相同：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -207,17 +159,11 @@ exactly like calling any Swift function that takes/returns `[T]`:
    }
 }
 
-### Optionals and nullability
+### 可选类型与可空性
 
-Java's `Optional<T>`, `OptionalInt`, `OptionalLong` and `OptionalDouble` are wrapped
-as JavaKit object types (`JavaOptional<T>`, `JavaOptionalInt`, ...) like any other
-Java class. On top of that, `wrap-java` emits a second accessor with an `Optional`
-suffix that uses a native Swift optional instead, so a Java
-`Optional<String> getText()` yields both `getText() -> JavaOptional<JavaString>!`
-and `getTextOptional() -> JavaString?`. The same applies to fields: an
-`Optional<String> text` field yields `text` and `textOptional`.
+Java 的 `Optional<T>`、`OptionalInt`、`OptionalLong` 和 `OptionalDouble` 会和其他任何 Java 类一样，被包装为 JavaKit 对象类型（`JavaOptional<T>`、`JavaOptionalInt` 等）。除此之外，`wrap-java` 还会生成第二个带有 `Optional` 后缀的访问器，它改用 Swift 原生的可选类型，因此 Java 的 `Optional<String> getText()` 会同时生成 `getText() -> JavaOptional<JavaString>!` 和 `getTextOptional() -> JavaString?`。字段也是如此：一个 `Optional<String> text` 字段会生成 `text` 和 `textOptional`。
 
-Prefer the `Optional`-suffixed accessors; they are what the sample below uses:
+请优先使用带 `Optional` 后缀的访问器；下面的示例使用的就是它们：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -228,11 +174,9 @@ Prefer the `Optional`-suffixed accessors; they are what the sample below uses:
    }
 }
 
-Note that this is separate from Java's implicit reference nullability, which is
-covered under Primitive type mapping below: every wrapped Java object type is
-projected into Swift as an optional.
+注意，这与 Java 隐式的引用可空性是两回事，后者在下面的「基本类型映射」中介绍：每个被包装的 Java 对象类型都会作为可选类型投影到 Swift 中。
 
-### Primitive type mapping
+### 基本类型映射
 
 | Swift    | Java      |
 |----------|-----------|
@@ -244,22 +188,15 @@ projected into Swift as an optional.
 | `Float`  | `float`   |
 | `Double` | `double`  |
 
-Swift `String` bridges to `java.lang.String`. Where the underlying JNI type
-matters (for example, storing a nullable string field), use the wrapper
-`JavaString` explicitly.
+Swift `String` 桥接到 `java.lang.String`。在底层 JNI 类型很重要的场合（例如存储一个可空的字符串字段），请显式使用包装类型 `JavaString`。
 
-### JavaClass<T> metatype and reflection
+### JavaClass<T> 元类型与反射
 
-`JavaClass<T>` is the Swift representation of a Java `Class` object. Constructing
-one performs the JNI class lookup. Static members are reached through it, and
-custom extensions on `JavaClass<T>` are the place to add `@JavaStaticMethod`
-and `@JavaStaticField` declarations.
+`JavaClass<T>` 是 Java `Class` 对象在 Swift 中的表示。构造它时会执行 JNI 类查找。静态成员通过它来访问，而 `@JavaStaticMethod` 和 `@JavaStaticField` 声明应当添加在 `JavaClass<T>` 的自定义扩展中。
 
-### Java enum constants
+### Java 枚举常量
 
-JavaKit does not yet import Java enums as Swift enums. In the meantime,
-constants can be reached via `JavaClass<T>` and `@JavaStaticField` - the same
-pattern used for any static field.
+JavaKit 目前还不会将 Java 枚举导入为 Swift 枚举。在此之前，可以通过 `JavaClass<T>` 和 `@JavaStaticField` 访问这些常量——这与访问任何静态字段的模式相同。
 
 ```swift
 extension JavaClass<RoundingMode> {
@@ -267,7 +204,7 @@ extension JavaClass<RoundingMode> {
 }
 ```
 
-Reaching a constant from Swift then looks like this:
+从 Swift 访问常量的写法如下：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -275,12 +212,9 @@ Reaching a constant from Swift then looks like this:
    }
 }
 
-### Java type inheritance
+### Java 类型继承
 
-`@JavaClass("java.name", extends: Parent.self)` records the Java parent class.
-The Swift type is expected to also inherit from that parent, so the Swift
-class hierarchy mirrors the Java one. Downcasts made with `.as(T.self)`
-respect this hierarchy.
+`@JavaClass("java.name", extends: Parent.self)` 会记录 Java 父类。Swift 类型也应当继承自该父类，这样 Swift 的类层级结构就与 Java 的保持一致。使用 `.as(T.self)` 进行的向下转型会遵从这一层级结构。
 
 ```swift
 @JavaClass("com.example.swift.HelloSubclass", extends: HelloSwift.self)
@@ -292,7 +226,7 @@ open class HelloSubclass: HelloSwift {
 }
 ```
 
-Constructing a subclass from Swift mirrors the Java constructor call:
+从 Swift 构造子类的方式与 Java 中的构造函数调用相对应：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -303,14 +237,11 @@ Constructing a subclass from Swift mirrors the Java constructor call:
    }
 }
 
-### Generic type parameters
+### 泛型类型参数
 
-Generic Java types like `java.util.ArrayList<E>` are wrapped as generic Swift classes.
+`java.util.ArrayList<E>` 之类的 Java 泛型类型会被包装为 Swift 泛型类。
 
-Because of Java's type erasure, a generic parameter used in a method signature needs
-a `typeErasedResult:` hint on `@JavaMethod` so the macro can generate the right JNI
-signature. The hint spells the Swift return type as written, and the macro uses the
-erased type (`java.lang.Object`) for the actual JNI call:
+由于 Java 的类型擦除，在方法签名中使用的泛型参数需要在 `@JavaMethod` 上提供一个 `typeErasedResult:` 提示，以便宏生成正确的 JNI 签名。这个提示按原样写出 Swift 返回类型，而宏在实际的 JNI 调用中使用擦除后的类型（`java.lang.Object`）：
 
 ```swift
 @JavaClass("java.util.Stack")
@@ -323,32 +254,23 @@ open class Stack<Stack_E: AnyJavaObject>: JavaObject {
 }
 ```
 
-Note the `Stack_E` parameter name plus an `E` typealias: `wrap-java` prefixes type
-parameters with the class name to avoid collisions, then restores the Java spelling
-via the typealias. See `Sources/JavaStdlib/JavaUtil/generated/Stack.swift` for the
-full generated type.
+注意这里的 `Stack_E` 参数名以及 `E` 类型别名：`wrap-java` 会给类型参数加上类名前缀以避免冲突，然后通过类型别名恢复 Java 中的写法。完整的生成类型请参阅 `Sources/JavaStdlib/JavaUtil/generated/Stack.swift`。
 
-### Method overloading
+### 方法重载
 
-Swift methods with different parameter types can bind to different Java
-overloads with the same name - the macro-generated JNI signature disambiguates
-which overload to invoke. See `Sources/JavaStdlib/JavaUtil/generated/ArrayList.swift`
-for realistic examples (multiple `add(...)` overloads).
+参数类型不同的 Swift 方法可以绑定到同名的不同 Java 重载——由宏生成的 JNI 签名来区分要调用哪个重载。实际的示例（多个 `add(...)` 重载）请参阅 `Sources/JavaStdlib/JavaUtil/generated/ArrayList.swift`。
 
-### Thread-safety and Sendable
+### 线程安全与 Sendable
 
-`wrap-java` recognizes thread-safety annotations on the Java class and emits the
-matching Swift conformance. Matching is by simple name, so the annotation may come
-from `javax.annotation.concurrent`, `net.jcip.annotations`, or your own project:
+`wrap-java` 能识别 Java 类上的线程安全注解，并生成相应的 Swift 遵循。匹配是按简单名称进行的，因此注解可以来自 `javax.annotation.concurrent`、`net.jcip.annotations` 或你自己的项目：
 
-| Java annotation  | Generated Swift                                        |
+| Java 注解  | 生成的 Swift 代码                                        |
 |------------------|--------------------------------------------------------|
 | `@ThreadSafe`    | `extension X: @unchecked Swift.Sendable { }`            |
 | `@Immutable`     | `extension X: @unchecked Swift.Sendable { }`            |
 | `@NotThreadSafe` | `@available(unavailable, *) extension X: Swift.Sendable { }` |
 
-So an annotated Java class flows across Swift concurrency isolation boundaries
-without any extra work on your side:
+因此，带有注解的 Java 类无需你做任何额外工作，就可以跨越 Swift 并发的隔离边界：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -362,8 +284,7 @@ without any extra work on your side:
    }
 }
 
-When you hand-write a wrapper, or the Java class carries no such annotation but you
-know it is thread-safe, declare the conformance yourself:
+当你手写包装类型时，或者 Java 类没有带此类注解但你知道它是线程安全的时，请自行声明遵循：
 
 ```swift
 @JavaClass("com.example.swift.ThreadSafeHelperClass")

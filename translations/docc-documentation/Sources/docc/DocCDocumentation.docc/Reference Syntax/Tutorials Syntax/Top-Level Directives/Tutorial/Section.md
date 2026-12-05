@@ -1,21 +1,21 @@
 # ``docc/Section``
 
-Displays a grouping of text, images, and tasks on a tutorial page.
+在教程页面上显示一组文本、图片和任务。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - title: The name of the section. **(required)**
+    - title: 小节的名称。（**必需**）
 
-## Overview
+## 概述
 
-Use a `Section` directive to show a unit of work that consists of text, media (for example images and videos), and tasks on a tutorial page. A tutorial page must includes one or more sections.
+使用 `Section` 指令在教程页面上展示一个由文本、媒体（例如图片和视频）和任务组成的工作单元。一个教程页面必须包含一个或多个小节。
 
-![A screenshot showing a section on a tutorial page. The section includes text, an image, and coding steps.](1)
+![屏幕截图，展示了教程页面上的一个小节。该小节包含文本、一张图片和编码步骤。](1)
 
-Use the `title` parameter to provide a name for the section. Then, use the ``ContentAndMedia`` directive to add text and media that introduces the tasks that the reader needs to follow. This directive must be the first directive in the section. You can optionally show additional text and media by inserting a ``Stack`` directive. A stack contains between one and three horizontally arranged `ContentAndMedia` directives. Finally, add a ``Steps`` directive to insert a set of tasks for the reader to perform.
+使用 `title` 参数为小节提供名称。然后，使用 ``ContentAndMedia`` 指令添加文本和媒体，介绍读者需要完成的任务。该指令必须是小节中的第一个指令。你还可以选择插入一个 ``Stack`` 指令来显示更多文本和媒体。一个 stack 包含一到三个水平排列的 `ContentAndMedia` 指令。最后，添加一个 ``Steps`` 指令，插入一组供读者执行的任务。
 
 ```
 @Tutorial(time: 30) {
@@ -51,31 +51,31 @@ Use the `title` parameter to provide a name for the section. Then, use the ``Con
 }
 ````
 
-### Contained Elements
+### 包含的元素
 
-A section can contain the following items:
+小节可以包含以下项目：
 
-- term ``ContentAndMedia``: A grouping that contains text and an image or video. At least one `ContentAndMedia` directive is required and must be the first element within a section. **(optional)**
-- term ``Stack``: A set of horizontally arranged groupings of text and media. **(optional)**
-- term ``Steps``: A set of tasks the reader performs. **(optional)**
+- term ``ContentAndMedia``: 包含文本以及一张图片或一段视频的分组。至少需要一个 `ContentAndMedia` 指令，并且它必须是小节中的第一个元素。（**可选**）
+- term ``Stack``: 一组水平排列的、由文本和媒体组成的分组。（**可选**）
+- term ``Steps``: 一组供读者执行的任务。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following pages can include sections:
+以下页面可以包含小节：
 
 - ``Tutorial``
 
 ## Topics
 
-### Introducing a Section
+### 介绍小节
 
 - ``ContentAndMedia``
 
-### Displaying Tasks
+### 显示任务
 
 - ``Steps``
 
-### Arranging Content and Media
+### 排列内容和媒体
 
 - ``Stack``
 

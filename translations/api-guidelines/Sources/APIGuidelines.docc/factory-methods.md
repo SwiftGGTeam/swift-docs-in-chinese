@@ -1,7 +1,7 @@
-# Begin factory method names with "make"
+# 工厂方法名称以“make”开头
 
-Begin names of factory methods with "`make`."
+工厂方法的名称以“`make`”开头。
 
-## Overview
+## 概述
 
-For example: `x.makeIterator()`.
+例如：`x.makeIterator()`。

@@ -6,11 +6,18 @@
 
 ## 收录的文档
 
-| 文档 | 中文版 | 英文原版 |
-| --- | --- | --- |
-| Swift 编程语言 | [docs.swiftgg.team/latest/documentation/the-swift-programming-language](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/)（来自 [TSPL 中文版仓库](https://github.com/SwiftGGTeam/the-swift-programming-language-in-chinese)） | [docs.swift.org](https://docs.swift.org/latest/documentation/the-swift-programming-language/) |
-| Swift 包管理器（SwiftPM） | [docs.swiftgg.team/latest/documentation/packagemanagerdocs](https://docs.swiftgg.team/latest/documentation/packagemanagerdocs/) | [docs.swift.org](https://docs.swift.org/latest/documentation/packagemanagerdocs/) |
-| 迁移到 Swift 6 | [docs.swiftgg.team/latest/documentation/migrationguide](https://docs.swiftgg.team/latest/documentation/migrationguide/) | [docs.swift.org](https://docs.swift.org/latest/documentation/migrationguide/) |
+docs.swift.org 上除标准库、Foundation 的 API 参考以外的全部文档都已翻译：
+
+- Swift 编程语言（来自 [TSPL 中文版仓库](https://github.com/SwiftGGTeam/the-swift-programming-language-in-chinese)）、API 设计指南
+- Testing（文章；API 符号说明来自源代码注释，仍为英文）、Swift 项目库
+- 安装器（Swiftly）、IDE 集成（VS Code）、包管理器（SwiftPM）、文档（DocC）
+- Android、Apple 平台、嵌入式 Swift、Linux、WebAssembly（Wasm）、Windows
+- Swift 与 Java
+- 编译器诊断、迁移到 Swift 6、早期文章，以及服务端入门教程
+
+标准库和 Foundation 的 API 参考是从 Swift 源代码的注释生成的（官方直接下载构建好的归档），无法用替换 `.docc` 目录的方式翻译，目前保持英文。
+
+每份翻译对应的上游仓库和提交见 [UPSTREAM.md](UPSTREAM.md)。
 
 ## 构建方式
 

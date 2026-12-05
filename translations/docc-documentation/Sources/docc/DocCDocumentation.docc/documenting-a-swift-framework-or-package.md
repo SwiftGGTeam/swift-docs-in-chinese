@@ -1,87 +1,55 @@
-# Documenting a Swift Framework or Package
+# 为 Swift 框架或包编写文档
 
-Create developer documentation from in-source comments, add articles with code snippets, 
-and add tutorials for a guided learning experience.
+根据源代码中的注释创建开发者文档，添加带有代码片段的文章，并添加教程来提供引导式的学习体验。
 
-## Overview
+## 概述
 
-DocC, or _Documentation Compiler_, makes it easy to produce 
-rich and engaging developer documentation for your Swift frameworks and packages. 
-The compiler builds documentation by combining in-source comments with extension files, 
-articles, and other resources, 
-allowing you to create rich and engaging documentation for developers.
+DocC（即 *Documentation Compiler*，文档编译器）让你可以轻松地为 Swift 框架和包制作内容丰富、引人入胜的开发者文档。该编译器将源代码中的注释与扩展文件、文章及其他资源结合起来构建文档，让你能够为开发者创建内容丰富、引人入胜的文档。
 
-With DocC, you provide a combination of reference and conceptual content, and 
-connect it together using powerful organization and linking capabilities. Because you write 
-documentation directly in source, you can use the tools you're already familiar 
-with, like Git, to track changes.
+借助 DocC，你可以同时提供参考内容和概念内容，并使用强大的组织和链接功能将它们连接在一起。由于你直接在源代码中编写文档，因此可以使用你已经熟悉的工具（比如 Git）来跟踪变更。
 
-### Build Simple Documentation from Your Source Comments
+### 根据源代码注释构建简单的文档
 
-For DocC to compile your documentation, the Swift compiler first builds your Swift framework 
-or package, and stores additional information about its public APIs alongside 
-the compiled artifacts. DocC consumes that information and compiles the documentation into a DocC Archive. This process repeats for every Swift framework or package your target depends on.
+为了让 DocC 编译你的文档，Swift 编译器首先会构建你的 Swift 框架或包，并在编译产物旁边存储有关其公开 API 的额外信息。DocC 会使用这些信息，将文档编译成一个 DocC 归档。对于你的 target 所依赖的每一个 Swift 框架或包，都会重复这一过程。
 
-![A diagram showing how the Swift compiler turns code into a Swift framework and supplies information about the framework's public APIs to the documentation compiler, which generates a DocC Archive using that information.](docc-compilation-default)
+![一张示意图，展示 Swift 编译器如何将代码转换为 Swift 框架，并将有关该框架公开 API 的信息提供给文档编译器，文档编译器再利用这些信息生成 DocC 归档。](docc-compilation-default)
 
-To build documentation for your Swift framework or package, use the DocC command-line interface in preview mode and specify a location. On macOS, DocC monitors the files in the location and recompiles when you make changes. On other platforms, you need to quit and restart DocC to recompile the documentation.
+要为你的 Swift 框架或包构建文档，请在预览模式下使用 DocC 命令行界面并指定一个位置。在 macOS 上，DocC 会监视该位置中的文件，并在你做出更改时重新编译。在其他平台上，你需要退出并重新启动 DocC 才能重新编译文档。
 
-![A screenshot showing the Sloth structure documentation in its rendered form.](1_sloth)
+![Sloth 结构体文档渲染后的屏幕截图。](1_sloth)
 
-> Tip: You can also use the Swift-DocC Plugin to [build a documentation archive for a Swift package][plugin-docs].
+> Tip: 你也可以使用 Swift-DocC 插件来[为 Swift 包构建文档归档][plugin-docs]。
 
 [plugin-docs]: https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-hosting-online/
 
-DocC uses the comments you write in your source code as the content for the 
-documentation pages it generates. At a minimum, add basic documentation 
-comments to the framework's public symbols so that DocC can use this information as the symbols'
-single-sentence abstracts or summaries.
+DocC 会使用你在源代码中编写的注释作为其生成的文档页面的内容。至少要为框架的公开符号添加基本的文档注释，这样 DocC 就可以将这些信息用作符号的单句摘要。
 
-Alternatively, add thorough documentation comments to provide further detail, including
- information about parameters, return values, and errors. For more information, see 
-<doc:writing-symbol-documentation-in-your-source-files>.
+你也可以添加详尽的文档注释来提供更多细节，包括有关参数、返回值和错误的信息。有关更多信息，请参阅 <doc:writing-symbol-documentation-in-your-source-files>。
 
-### Configure a Richer Documentation Experience
+### 配置更丰富的文档体验
 
-By default, DocC compiles only in-source symbol documentation and then 
-groups those symbols together by their kind, such as protocols, classes, 
-enumerations, and so forth. When you want to provide additional content or 
-customize the organization of symbols, use a documentation 
-catalog (a directory with a '.docc' extension).
+默认情况下，DocC 只编译源代码中的符号文档，然后按符号的种类（比如协议、类、枚举等）将它们分组。当你想提供额外的内容或自定义符号的组织方式时，请使用文档目录（扩展名为“.docc”的目录）。
 
-DocC combines the public API information from the Swift compiler with the 
-contents of the documentation catalog to generate a much richer DocC Archive.
+DocC 会将来自 Swift 编译器的公开 API 信息与文档目录的内容结合起来，生成内容丰富得多的 DocC 归档。
 
-![A diagram showing how the Swift compiler turns code into a Swift framework and supplies information about the framework's public APIs to the documentation compiler, which combines that with a documentation catalog to generate a rich DocC Archive.](docc-compilation-catalog)
+![一张示意图，展示 Swift 编译器如何将代码转换为 Swift 框架，并将有关该框架公开 API 的信息提供给文档编译器，文档编译器再将这些信息与文档目录结合起来，生成内容丰富的 DocC 归档。](docc-compilation-catalog)
 
-Use a documentation catalog when you want to include any of the following:
+当你想加入以下任何内容时，请使用文档目录：
 
-* A landing page that introduces a framework and arranges its top-level 
-symbols, as well as extension files that provide custom organization for the 
-symbols' properties and methods. For more information, see 
-<doc:adding-structure-to-your-documentation-pages>.
-* Extension files that supplement in-source comments, and articles that 
-provide supporting conceptual content. For more information, see 
-<doc:adding-supplemental-content-to-a-documentation-catalog>.
-* Tutorials that teach developers APIs through 
-step-by-step, interactive content. For more information, see 
-<doc:building-an-interactive-tutorial>.
-* Resource files to use in your documentation, like images and videos.
+* 介绍框架并排列其顶层符号的着陆页，以及为符号的属性和方法提供自定义组织方式的扩展文件。有关更多信息，请参阅 <doc:adding-structure-to-your-documentation-pages>。
+* 补充源代码注释的扩展文件，以及提供辅助性概念内容的文章。有关更多信息，请参阅 <doc:adding-supplemental-content-to-a-documentation-catalog>。
+* 通过分步讲解的交互式内容向开发者讲授 API 的教程。有关更多信息，请参阅 <doc:building-an-interactive-tutorial>。
+* 文档中使用的资源文件，比如图片和视频。
 
-> Important: To use a documentation catalog in a Swift package, make sure the 
-manifest's Swift tools version is set to `5.5` or later. 
+> Important: 要在 Swift 包中使用文档目录，请确保清单的 Swift 工具版本设置为 `5.5` 或更高版本。
 
-To associate a documentation catalog with a target in your package, add the catalog to the same directory as the target's other source files (`[PackageRoot]/Sources/[TargetName]` by default).
+要将文档目录与包中的某个 target 关联起来，请将该目录添加到与该 target 的其他源文件相同的目录中（默认为 `[PackageRoot]/Sources/[TargetName]`）。
 
-## Building, Publishing, and Previewing Documentation with the DocC Plug-in
+## 使用 DocC 插件构建、发布和预览文档
 
-The preferred way of building documentation for your Swift package is by using
-the Swift-DocC Plugin. Refer to instructions in the plugin's 
-[documentation](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/)
-to get started with [building](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-a-specific-target), [previewing](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/previewing-documentation),
-and publishing your documentation to your [website](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-hosting-online) or [GitHub Pages](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/publishing-to-github-pages).
+为 Swift 包构建文档的首选方式是使用 Swift-DocC 插件。请参阅该插件[文档](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/)中的说明，开始[构建](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-a-specific-target)、[预览](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/previewing-documentation)文档，并将文档发布到你的[网站](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-hosting-online)或 [GitHub Pages](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/publishing-to-github-pages)。
 
-You can also use the DocC command-line interface, as described in <doc:distributing-documentation-to-other-developers>.
+你也可以使用 DocC 命令行界面，详见 <doc:distributing-documentation-to-other-developers>。
 
 ## See Also
 

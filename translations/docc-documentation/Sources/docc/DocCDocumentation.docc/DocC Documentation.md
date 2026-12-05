@@ -4,23 +4,23 @@
     @DisplayName("DocC")
 }
 
-Produce rich API reference documentation and interactive tutorials for your Swift framework or package.
+为你的 Swift 框架或包生成内容丰富的 API 参考文档和交互式教程。
 
-## Overview
+## 概述
 
-The DocC documentation compiler converts Markdown-based text into rich documentation for Swift frameworks and packages. You can preview the documentation in its published form as you work on it, and also host it on a website when it's complete.
+DocC 文档编译器可以将基于 Markdown 的文本转换为 Swift 框架和包的丰富文档。你可以在编写文档的过程中以发布后的形式预览它，完成后还可以将其托管到网站上。
 
-DocC syntax — called _documentation markup_ — is a custom variant of Markdown that adds functionality for developer-specific documentation features, like cross-symbol linking, term-definition lists, code listings, and asides. You add documentation markup to your source code, compile it with DocC, and produce reference documentation for your APIs. You can also use documentation markup, along with a set of directives that instruct how DocC generates your content, to offer step-by-step tutorials that teach developers to use your APIs through interactive coding exercises or to craft comprehensive articles that explain specific technologies or topics.
+DocC 的语法称为*文档标记*（documentation markup），它是 Markdown 的一种自定义变体，增加了面向开发者文档的特有功能，例如符号间链接、术语定义列表、代码清单和旁注。你可以在源代码中添加文档标记，用 DocC 编译，从而为你的 API 生成参考文档。你还可以使用文档标记，配合一组用来指示 DocC 如何生成内容的指令，提供分步教程，通过交互式编码练习教开发者使用你的 API；也可以撰写全面的文章，讲解特定的技术或主题。
 
-![On the left, a diagram shows a blocked-out example of a compiled tutorial and Markdown. In the middle, a diagram shows a blocked-out example of Markdown. On the right, a diagram shows a blocked-out example of compiled developer documentation.](docc-hero)
+![左侧的示意图以色块形式展示了一个编译后的教程和 Markdown 的示例。中间的示意图以色块形式展示了一个 Markdown 的示例。右侧的示意图以色块形式展示了一份编译后的开发者文档的示例。](docc-hero)
 
 ## Topics
 
-### Essentials
+### 基础
 
 - <doc:documenting-a-swift-framework-or-package>
 
-### Documentation Content
+### 文档内容
 
 - <doc:writing-symbol-documentation-in-your-source-files>
 - <doc:adding-supplemental-content-to-a-documentation-catalog>
@@ -28,7 +28,7 @@ DocC syntax — called _documentation markup_ — is a custom variant of Markdow
 - <doc:adding-code-snippets-to-your-content>
 - <doc:documenting-api-with-different-language-representations>
 
-### Structure and Formatting
+### 结构与格式
 
 - <doc:formatting-your-documentation-content>
 - <doc:adding-tables-of-data>
@@ -37,16 +37,16 @@ DocC syntax — called _documentation markup_ — is a custom variant of Markdow
 - <doc:adding-structure-to-your-documentation-pages>
 - <doc:customizing-the-appearance-of-your-documentation-pages>
 
-### Distribution
+### 分发
 
 - <doc:distributing-documentation-to-other-developers>
 
-### Documentation Types
+### 文档类型
 
 - <doc:api-reference-syntax>
 - <doc:tutorial-syntax>
 
-### Shared Syntax
+### 共享语法
 
 - ``Comment``
 

@@ -1,19 +1,19 @@
 # ``docc/TitleHeading``
 
-A directive that specifies a title heading for a given documentation page.
+为指定的文档页面设置标题眉的指令。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - heading: The text for the custom title heading.
+    - heading: 自定义标题眉的文本。
 
-## Overview
+## 概述
 
-Place the `TitleHeading` directive within a `Metadata` directive to configure a documentation page to show a custom title heading. Custom title headings, along with custom [page icons](doc:PageImage) and [page colors](doc:PageColor), allow for the creation of custom kinds of pages beyond just articles.
+将 `TitleHeading` 指令放在 `Metadata` 指令中，可以配置文档页面显示自定义的标题眉。借助自定义标题眉，以及自定义的[页面图标](doc:PageImage)和[页面颜色](doc:PageColor)，你可以创建文章之外的自定义页面类型。
 
-A title heading is also known as a page eyebrow or kicker.
+标题眉（title heading）也称为页面眉题（eyebrow）或引题（kicker）。
 
 ```
 # ``SlothCreator``
@@ -23,10 +23,10 @@ A title heading is also known as a page eyebrow or kicker.
 }
 ```
 
-A custom title heading appears in place of the page kind at the top of the page.
-### Containing Elements
+自定义标题眉会代替页面类型显示在页面顶部。
+### 容器元素
 
-The following items can include a title heading element:
+以下项目可以包含标题眉元素：
 
 @Links(visualStyle: list) {
    - ``Metadata``

@@ -1,56 +1,44 @@
-# Formatting Your Documentation Content
+# 格式化文档内容
 
-Enhance your content's presentation with special formatting and styling for text and lists.
+使用针对文本和列表的特殊格式与样式，改善内容的呈现效果。
 
-## Overview
+## 概述
 
-Use [Markdown](https://daringfireball.net/projects/markdown/syntax), a
-lightweight markup language, to give structure and style to your documentation.
-DocC includes a custom dialect of Markdown, documentation markup, which
-extends Markdown's syntax to include features like symbol linking, improved
-image support, term lists, and asides.
+使用轻量级标记语言 [Markdown](https://daringfireball.net/projects/markdown/syntax) 为文档赋予结构和样式。DocC 包含一种自定义的 Markdown 方言，即文档标记（documentation markup），它扩展了 Markdown 的语法，加入了符号链接、改进的图片支持、术语列表和旁注等功能。
 
-To ensure consistent structure and styling, use DocC's documentation markup for
-all of the documentation you write.
+为了确保结构和样式的一致性，请在你编写的所有文档中使用 DocC 的文档标记。
 
-### Add a Page Title and Section Headers
+### 添加页面标题和小节标题
 
-To add a page title, precede the text you want to use with a hash (`#`) and a
-space. For the page title of an article or API collection, use plain text only.
+要添加页面标题，请在你要使用的文本前加上一个井号（`#`）和一个空格。对于文章或 API 集合的页面标题，只能使用纯文本。
 
 ```markdown
 # Getting Started with Sloths
 ```
 
-> Important: Page titles must be the first line of content in a documentation
-file. One or more empty lines can precede the page title.
+> Important: 页面标题必须是文档文件中的第一行内容。页面标题之前可以有一个或多个空行。
 
-For the page title of a landing page, enter a symbol link by wrapping the framework's
-module name within a set of double backticks (\`\`).
+对于着陆页的页面标题，请用一对双反引号（\`\`）将框架的模块名称括起来，以输入一个符号链接。
 
 ```markdown
 # ``SlothCreator``
 ```
 
-For a documentation extension file, enter a symbol link by wrapping the path to the symbol
-within double backticks (\`\`). The path may start with the framework's module name
-or with the name of a top-level symbol in the module.
+对于文档扩展文件，请用双反引号（\`\`）将符号的路径括起来，以输入一个符号链接。路径可以以框架的模块名称开头，也可以以模块中某个顶层符号的名称开头。
 
-The following example shows a documentation extension link starting with a framework module name:
+下面的示例展示了一个以框架模块名称开头的文档扩展链接：
 
 ```markdown
 # ``SlothCreator/CareSchedule/Event``
 ```
 
-The following example shows a documentation extension link to the same symbol starting with a top-level symbol name:
+下面的示例展示了一个指向同一符号、以顶层符号名称开头的文档扩展链接：
 
 ```markdown
 # ``CareSchedule/Event``
 ```
 
-Augment every page title with a short and concise single-sentence abstract or
-summary that provides additional information about the content. Add the summary
-using a new paragraph directly below the page title.
+为每个页面标题配上一个简短精炼的单句摘要，提供有关内容的更多信息。在页面标题正下方另起一个段落来添加摘要。
 
 ```markdown
 # Getting Started with Sloths
@@ -58,77 +46,57 @@ using a new paragraph directly below the page title.
 Create a sloth and assign personality traits and abilities.
 ```
 
-To add a header for an Overview or a Discussion section, use a double hash
-(`##`) and a space, and then include either term in plain text.
+要为概述（Overview）或讨论（Discussion）部分添加标题，请使用两个井号（`##`）和一个空格，然后以纯文本形式写上其中一个词。
 
 ```markdown
-## Overview
+## 概述
 ```
 
-For all other section headers, use a triple hash (`###`) and a space, and then
-add the title of the header in plain text.
+对于所有其他小节标题，请使用三个井号（`###`）和一个空格，然后以纯文本形式添加标题文本。
 
 ```markdown
 ### Create a Sloth
 ```
 
-Use this type of section header in framework landing pages, top-level pages,
-articles, and occasionally in symbol reference pages where you need to
-provide more detail.
+在框架着陆页、顶层页面、文章中使用这种小节标题；在需要提供更多细节的符号参考页面中，偶尔也可以使用。
 
-### Format Text in Bold, Italics, and Code Voice
+### 以粗体、斜体和代码字体设置文本格式
 
-DocC provides three ways to format the text in your documentation. You can
-apply bold or italic styling, or you can use code voice, which renders the
-specified text in a monospace font.
+DocC 提供了三种设置文档文本格式的方式。你可以应用粗体或斜体样式，也可以使用代码字体，它会以等宽字体渲染指定的文本。
 
-To add bold styling, wrap the text in a pair of double asterisks (`**`).
-Alternatively, use double underscores (`__`).
+要添加粗体样式，请用一对双星号（`**`）将文本括起来。你也可以使用双下划线（`__`）。
 
-The following example uses bold styling for the names of the sloths:
+下面的示例为树懒的名字使用了粗体样式：
 
 ```markdown
 **Super Sloth**: Likes to eat sticks.
 __Silly Sloth__: Prefers twigs for breakfast.
 ```
 
-Use italicized text to introduce new or alternative terms to the reader. To add
-italic styling, wrap the text in a set of single underscores (`_`) or single
-asterisks (`*`).
+使用斜体文本向读者介绍新的术语或替代术语。要添加斜体样式，请用一对单下划线（`_`）或单星号（`*`）将文本括起来。
 
-The following example uses italics for the words _metabolism_ and _habitat_:
+下面的示例为 *metabolism* 和 *habitat* 这两个词使用了斜体：
 
 ```markdown
 A sloth's _metabolism_ is highly dependent on its *habitat*.
 ```
 
-Use code voice to refer to symbols inline, or to include short code fragments,
-such as class names or method signatures.  To add code voice, wrap the text in
-a set of backticks (\`).
+使用代码字体可以在行内引用符号，或者加入简短的代码片段，比如类名或方法签名。要添加代码字体，请用一对反引号（\`）将文本括起来。
 
-In the following example, DocC renders the words _ice_, _fire_, _wind_, and
-_lightning_ in a monospace font:
+在下面的示例中，DocC 会以等宽字体渲染 *ice*、*fire*、*wind* 和 *lightning* 这几个词：
 
 ```markdown
 If your sloth possesses one of the special powers: `ice`, `fire`,
 `wind`, or `lightning`.
 ```
 
-> Note: To include multiple lines of code, use a code listing instead. For more
-information, see <doc:formatting-your-documentation-content#Add-Code-Listings>.
+> Note: 要加入多行代码，请改用代码清单。有关更多信息，请参阅 <doc:formatting-your-documentation-content#添加代码清单>。
 
-### Add Code Listings
+### 添加代码清单
 
-DocC includes support for code listings, or fenced code blocks, which allow you
-to go beyond the basic declaration sections you find in symbol reference pages,
-and to provide more complete code examples for adopters of your framework. You can
-include code listings in your in-source symbol documentation, in extension
-files, and in articles and tutorials.
+DocC 支持代码清单（即围栏代码块）。借助代码清单，你可以超越符号参考页面中基本的声明部分，为框架的采用者提供更完整的代码示例。你可以在源代码中的符号文档、扩展文件、文章和教程中加入代码清单。
 
-To create a code listing, start a new paragraph and add three backticks
-(\`\`\`). Then, directly following the backticks, add the name of the
-programming language in lowercase text. Add one or more lines of code, and then
-add a new line and terminate the code listing by adding another three backticks:
+要创建代码清单，请另起一个段落并添加三个反引号（\`\`\`）。然后，紧跟在反引号后面，以小写形式添加编程语言的名称。添加一行或多行代码，然后换行，再添加三个反引号来结束代码清单：
 
     ```swift
     struct Sightseeing: Activity {
@@ -139,12 +107,9 @@ add a new line and terminate the code listing by adding another three backticks:
     }
     ```
 
-> Important: When formatting your code listing, use spaces to indent lines
-instead of tabs so that DocC preserves the indentation when compiling your
-documentation.
+> Important: 设置代码清单的格式时，请使用空格而不是制表符来缩进代码行，这样 DocC 在编译文档时才会保留缩进。
 
-DocC uses the programming language you specify to apply the correct syntax
-color formatting. For the example above, DocC generates the following:
+DocC 会根据你指定的编程语言应用正确的语法着色格式。对于上面的示例，DocC 会生成以下内容：
 
 ```swift
 struct Sightseeing: Activity {
@@ -155,11 +120,9 @@ struct Sightseeing: Activity {
 }
  ```
 
-The following table lists the names of the programming languages you can specify
-to enable syntax highlighting for a particular code listing. Each language may
-have one or more aliases.
+下表列出了可以指定的编程语言名称，用于为特定的代码清单启用语法高亮。每种语言可能有一个或多个别名。
 
-| Name        | Aliases                                                |
+| 名称        | 别名                                                   |
 | ----------  | ------------------------------------------------------ |
 | bash        | sh, zsh                                                |
 | c           | h                                                      |
@@ -184,21 +147,19 @@ have one or more aliases.
 | xml         | html, xhtml, rss, atom, xjb, xsd, xsl, plist, wsf, svg |
 | yaml        | yml                                                    |
 
-### Add Bulleted, Numbered, and Term Lists
+### 添加项目符号列表、编号列表和术语列表
 
-DocC supports the following list types:
+DocC 支持以下列表类型：
 
-| Type          | Usage                                                  |
+| 类型 | 用法 |
 | ------------- | ------------------------------------------------------ |
-| Bulleted list | Groups items that can appear in any order.             |
-| Numbered list | Delineates a sequence of events in a particular order. |
-| Term list     | Defines a series of term-definition pairs.             |
+| 项目符号列表 | 对可以按任意顺序出现的项目进行分组。 |
+| 编号列表 | 描述按特定顺序发生的一系列事件。 |
+| 术语列表 | 定义一系列术语与定义的配对。 |
 
-> Important: Don't add images or code listings between list items. Bulleted and
-numbered lists must contain two or more items.
+> Important: 不要在列表项之间添加图片或代码清单。项目符号列表和编号列表必须包含两个或更多项目。
 
-To create a bulleted list, precede each of the list's items with an asterisk (`*`) and a
-space. Alternatively, use a dash (`-`) or a plus sign (`+`) instead of an asterisk (`*`); the list markers are interchangeable.
+要创建项目符号列表，请在列表的每一项前加上一个星号（`*`）和一个空格。你也可以使用短横线（`-`）或加号（`+`）代替星号（`*`）；这些列表标记可以互换使用。
 
 ```markdown
 * Ice
@@ -207,7 +168,7 @@ space. Alternatively, use a dash (`-`) or a plus sign (`+`) instead of an asteri
 + Lightning
 ```
 
-To create a numbered list, precede each of the list's items with the number of the step, then a period (`.`) and a space.
+要创建编号列表，请在列表的每一项前加上步骤的编号，然后是一个句点（`.`）和一个空格。
 
 ```markdown
 1. Give the sloth some food.
@@ -216,8 +177,7 @@ To create a numbered list, precede each of the list's items with the number of t
 4. Put the sloth to bed.
 ```
 
-To create a term list, precede each term with a dash (`-`) and a
-space, the `term` keyword, and another space. Then add a colon (`:`), a space, and the definition after the term.
+要创建术语列表，请在每个术语前加上一个短横线（`-`）、一个空格、`term` 关键字和另一个空格。然后在术语后面加上一个冒号（`:`）、一个空格和定义。
 
 ```markdown
 - term Ice: Ice sloths thrive below freezing temperatures.
@@ -226,8 +186,6 @@ space, the `term` keyword, and another space. Then add a colon (`:`), a space, a
 - term Lightning: Lightning sloths thrive in stormy climates.
 ```
 
-A list item's text, including terms and their definitions, can use the same
-style attributes as other text, and include links to other content, including
-symbols.
+列表项的文本（包括术语及其定义）可以使用与其他文本相同的样式属性，也可以包含指向其他内容（包括符号）的链接。
 
 <!-- Copyright (c) 2021-2024 Apple Inc and the Swift Project authors. All Rights Reserved. -->

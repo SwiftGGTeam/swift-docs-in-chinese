@@ -1,29 +1,31 @@
-# Automatic Task Creation
+# 自动创建任务
 
-Add tasks for common operations with your Package.
+为包的常用操作添加任务。
 
-For workspaces that contain a `Package.swift` file, the Swift extension adds the following tasks:
+## 概述
 
-- **Build All**: Build all targets in the Package.
-- **Build Debug \<Executable\>**: Each executable product in a Package.swift get a task for building a debug build.
-- **Build Release \<Executable\>**: Each executable product in a Package.swift get a task for building a release build.
-- **Clean Build Folder**: Runs `swift package clean` to remove all build artifacts.
+对于包含 `Package.swift` 文件的工作区，Swift 扩展会添加以下任务：
 
-> 💡 Tip: Tasks use workflows common to all VS Code extensions. For more information see [the VS Code documentation for tasks](https://code.visualstudio.com/docs/editor/tasks).
+- **Build All**：构建包中的所有 target。
+- **Build Debug \<Executable\>**：Package.swift 中的每个可执行产品都会获得一个用于构建调试版本的任务。
+- **Build Release \<Executable\>**：Package.swift 中的每个可执行产品都会获得一个用于构建发布版本的任务。
+- **Clean Build Folder**：运行 `swift package clean`，移除所有构建产物。
 
-These tasks are available via the commands **Terminal ▸ Run Task...** and **Terminal ▸ Run Build Task...** in the command palette.
+> 💡 Tip: 任务使用的是所有 VS Code 扩展通用的工作流程。更多信息请参阅 [VS Code 关于任务的文档](https://code.visualstudio.com/docs/editor/tasks)。
 
-## Create tasks for library targets
+在命令面板中，可以通过 **Terminal ▸ Run Task...** 和 **Terminal ▸ Run Build Task...** 命令使用这些任务。
 
-By default build tasks are only automatically created for executable products. If you set the `swift.createTasksForLibraryProducts` setting to true, then additional tasks will be created:
-- **Build Debug \<Library\>**: Each library product in a Package.swift get a task for building a debug build.
-- **Build Release \<Library\>**: Each library product in a Package.swift get a task for building a release build.
+## 为库 target 创建任务
 
-> ⚠️ Important: Tasks will not be created for automatic library products, as you cannot specify a `--product` option for automatic products when building. For more information see the [Swift Package Manager documentation for Product definitions](https://docs.swift.org/package-manager/PackageDescription/PackageDescription.html#product).
+默认情况下，只会为可执行产品自动创建构建任务。如果你把 `swift.createTasksForLibraryProducts` 设置为 true，就会创建额外的任务：
+- **Build Debug \<Library\>**：Package.swift 中的每个库产品都会获得一个用于构建调试版本的任务。
+- **Build Release \<Library\>**：Package.swift 中的每个库产品都会获得一个用于构建发布版本的任务。
 
-## Combining tasks
+> ⚠️ Important: 不会为自动库产品创建任务，因为构建时无法为自动产品指定 `--product` 选项。更多信息请参阅 [Swift 包管理器关于产品定义的文档](https://docs.swift.org/package-manager/PackageDescription/PackageDescription.html#product)。
 
-You can compose multiple built-in Swift tasks into a single [compound task](https://code.visualstudio.com/docs/debugtest/tasks#_compound-tasks) in your `.vscode/tasks.json`. For example, you can create a `Clean Rebuild` compound task that runs the `swift: Clean Build Folder` task followed by the `swift: Build All` task:
+## 组合任务
+
+你可以在 `.vscode/tasks.json` 中把多个内置的 Swift 任务组合成一个[复合任务](https://code.visualstudio.com/docs/debugtest/tasks#_compound-tasks)。例如，你可以创建一个名为 `Clean Rebuild` 的复合任务，先运行 `swift: Clean Build Folder` 任务，再运行 `swift: Build All` 任务：
 
 ```json
 {
@@ -39,7 +41,7 @@ You can compose multiple built-in Swift tasks into a single [compound task](http
 }
 ```
 
-[VS Code Debug Configurations](https://code.visualstudio.com/docs/debugtest/debugging-configuration) have a `preLaunchTask` property that can be used to run a single task before launching the debugger. You can use a compound task to run multiple smaller tasks as a `preLaunchTask`. For example, if you add the following to your `.vscode/launch.json`, VS Code will run the `Clean Rebuild` compound task before launching the debugger:
+[VS Code 调试配置](https://code.visualstudio.com/docs/debugtest/debugging-configuration)有一个 `preLaunchTask` 属性，可以用来在启动调试器之前运行单个任务。你可以使用复合任务，把多个较小的任务作为一个 `preLaunchTask` 来运行。例如，如果你在 `.vscode/launch.json` 中添加以下内容，VS Code 会在启动调试器之前运行 `Clean Rebuild` 复合任务：
 
 ```json
 {
@@ -54,4 +56,3 @@ You can compose multiple built-in Swift tasks into a single [compound task](http
     ]
 }
 ```
-

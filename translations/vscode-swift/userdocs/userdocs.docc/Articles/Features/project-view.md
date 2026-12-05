@@ -1,9 +1,11 @@
-# Swift Project View
+# Swift 项目视图
 
-Use this view to get a high level view of your Swift project.
+使用此视图从整体上查看你的 Swift 项目。
 
-If your workspace contains a package, this extension will add a **Swift Project** view to the Explorer:
+## 概述
 
-![A snapshot of the Package Dependencies view showing dependencies for the async-http-client Swift project.](project-panel.png)
+如果你的工作区包含一个包，本扩展会在资源管理器中添加一个 **Swift Project** 视图：
 
-Use the project panel to view all targets, tasks, dependencies and commands of your Swift project.
+![Package Dependencies 视图的截图，显示了 async-http-client Swift 项目的依赖。](project-panel.png)
+
+使用项目面板查看 Swift 项目的所有 target、任务、依赖和命令。

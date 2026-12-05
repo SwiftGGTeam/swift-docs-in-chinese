@@ -1,30 +1,27 @@
-# Diagnostic groups
+# 诊断组
 
 <!-- This file is auto-generated via `swift swift/utils/generate-doc-index.swift` -->
 
-Detailed explanations for various compiler diagnostics.
+各种编译器诊断的详细说明。
 
 
-## Overview
+## 概述
 
-Diagnostic groups collect some number of diagnostics together under a common group name. This allows
-for extra documentation to help explain relevant language concepts, as well as the ability to
-control the behavior of warnings in a more precise manner (when that group contains warnings):
-- `-Werror <group>` - upgrades warnings in the specified group to errors
-- `-Wwarning <group>` - indicates that warnings in the specified group should remain warnings, even
-  if they were previously upgraded to errors
+诊断组将若干条诊断归集到一个共同的组名之下。这样既可以提供额外的文档来帮助解释相关的语言概念，也能够更精确地控制警告的行为（当该组包含警告时）：
+- `-Werror <group>`：将指定组中的警告升级为错误
+- `-Wwarning <group>`：表示指定组中的警告应当保持为警告，即使它们之前已被升级为错误
 
-As a concrete example, to upgrade deprecated declaration warnings to errors:
+举一个具体的例子，要将已弃用声明警告升级为错误：
 ```sh
 -Werror DeprecatedDeclaration
 ```
 
-Or upgrade all warnings except deprecated declaration to errors:
+或者，将除已弃用声明之外的所有警告升级为错误：
 ```sh
 -warnings-as-errors -Wwarning DeprecatedDeclaration
 ```
 
-## Groups with warnings
+## 包含警告的组
 - <doc:add-preconcurrency-import>
 - <doc:always-available-domain>
 - <doc:trailing-closure-matching>

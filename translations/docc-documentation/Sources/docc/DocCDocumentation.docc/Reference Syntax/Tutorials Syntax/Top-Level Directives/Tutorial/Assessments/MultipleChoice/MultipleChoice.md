@@ -1,14 +1,14 @@
 # ``docc/MultipleChoice``
 
-Defines a single question and multiple possible answers to include in the Assessments section of a tutorial page.
+定义一道题目及其多个可能的答案，用于教程页面的评估部分。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use the `MultipleChoice` directive to define a descriptive question that assesses the reader's knowledge after they complete the steps in a tutorial. Multiple choice questions appear in the assessments section of a tutorial  page. Provide a question and several choices.
+使用 `MultipleChoice` 指令定义一道描述性的题目，在读者完成教程中的步骤后评估他们的掌握程度。多项选择题显示在教程页面的评估部分。请提供一道题目和若干选项。
 
 ```
 @Tutorial(time: 30) {
@@ -45,21 +45,21 @@ Use the `MultipleChoice` directive to define a descriptive question that assesse
 }
 ```
 
-### Contained Elements
+### 包含的元素
 
-A multiple choice question contains the following items:
+多项选择题包含以下项目：
 
-- term ``Choice``: A possible correct or incorrect answer to the question. It's a good idea to include 2-4 choices. **(optional)**
+- term ``Choice``: 题目的一个可能答案，可以是正确的，也可以是错误的。建议包含 2 到 4 个选项。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items include multiple choice questions:
+以下项目包含多项选择题：
 
 - ``Assessments``
 
 ## Topics
 
-### Offering Choices
+### 提供选项
 
 - ``Choice``
 

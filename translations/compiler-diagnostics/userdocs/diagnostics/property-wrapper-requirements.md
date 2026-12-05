@@ -1,9 +1,9 @@
-# Property wrapper implementation requirements (PropertyWrappers)
+# 属性包装器的实现要求（PropertyWrappers）
 
-## Overview
+## 概述
 
-If a type is marked with the `@propertyWrapper` attribute, it must meet certain requirements to be a valid property wrapper.
+如果一个类型标记了 `@propertyWrapper` 特性，它必须满足某些要求才能成为有效的属性包装器。
 
-First, all property wrapper types must have a property named `wrappedValue`. This property cannot be static and must have the same access level as the property wrapper type. If the property wrapper provides a `projectedValue` property, it is subject to the same requirements.
+首先，所有属性包装器类型都必须有一个名为 `wrappedValue` 的属性。该属性不能是静态的，并且必须与属性包装器类型具有相同的访问级别。如果属性包装器提供了 `projectedValue` 属性，该属性也受相同要求的约束。
 
-Second, none of a property wrapper's initializers may be failable. Additionally, if a property wrapper initializer has a `wrappedValue` parameter, the type of that parameter must either be the same as the type of the `wrappedValue` property or an `@autoclosure` of that type.
+其次，属性包装器的构造器都不能是可失败的。此外，如果属性包装器的构造器有一个 `wrappedValue` 参数，该参数的类型必须与 `wrappedValue` 属性的类型相同，或者是该类型的 `@autoclosure`。

@@ -1,33 +1,25 @@
-# Foreign reference types (ForeignReferenceType)
+# 外部引用类型（ForeignReferenceType）
 
-Warnings related to foreign reference types imported from C and C++.
+与从 C 和 C++ 导入的外部引用类型相关的警告。
 
-## Overview
+## 概述
 
-Swift imports C and C++ types annotated with `SWIFT_SHARED_REFERENCE` as
-*foreign reference types* (FRTs). Their memory is managed in a similar manner to
-native Swift classes: the compiler automatically inserts calls to retain and
-release operations that maintain an FRT's reference count.
+Swift 会将标注了 `SWIFT_SHARED_REFERENCE` 的 C 和 C++ 类型导入为*外部引用类型*（foreign reference type，FRT）。它们的内存管理方式与原生 Swift 类类似：编译器会自动插入对 retain 和 release 操作的调用，以维护 FRT 的引用计数。
 
-When a Swift program calls a foreign function returning an FRT, the compiler
-relies on ownership convention annotations to determine whether it needs to
-insert a retain call on behalf of the Swift program:
+当 Swift 程序调用一个返回 FRT 的外部函数时，编译器依靠所有权约定标注来判断是否需要代表 Swift 程序插入 retain 调用：
 
-- `SWIFT_RETURNS_RETAINED` means the FRT is returned as an owned object (+1 reference count)
-- `SWIFT_RETURNS_UNRETAINED` means the FRT is returned as an unowned object (+0 reference count)
+- `SWIFT_RETURNS_RETAINED` 表示 FRT 以拥有（owned）的对象形式返回（引用计数 +1）
+- `SWIFT_RETURNS_UNRETAINED` 表示 FRT 以非拥有（unowned）的对象形式返回（引用计数 +0）
 
-Without these annotations, the compiler can generate code with a superfluous or
-missing retain call that leads to memory leaks and errors, so it emits the
-following warning:
+如果没有这些标注，编译器可能会生成多余或缺失 retain 调用的代码，从而导致内存泄漏和错误，因此它会发出以下警告：
 
 ```
 warning: cannot infer ownership of foreign reference value returned by 'returnsFRT()'
 ```
 
-## Fixing the warning
+## 修复警告
 
-To address these warnings, you should add the appropriate annotation to your
-C or C++ function declaration:
+要处理这些警告，你应当给 C 或 C++ 函数声明添加合适的标注：
 
 ```cpp
 // Returns a retained (+1) object
@@ -37,7 +29,7 @@ SWIFT_RETURNS_RETAINED MyFRT* createObject();
 SWIFT_RETURNS_UNRETAINED MyFRT* getExistingObject();
 ```
 
-Objective-C and Objective-C++ methods can be similarly annotated:
+Objective-C 和 Objective-C++ 方法也可以用类似的方式进行标注：
 
 ```objc
 // Returns a retained (+1) object

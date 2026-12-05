@@ -1,4 +1,4 @@
-# Interpreting bug identifiers
+# 解读 bug 标识符
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,45 +10,33 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Examine how the testing library interprets bug identifiers provided by developers.
+了解测试库如何解读开发者提供的 bug 标识符。
 
-## Overview
+## 概述
 
-The testing library supports two distinct ways to identify a bug:
+测试库支持两种不同的方式来标识 bug：
 
-1. A URL linking to more information about the bug; and
-2. A unique identifier in the bug's associated bug-tracking system.
+1. 一个链接到该 bug 更多信息的 URL；以及
+2. 该 bug 在其关联的 bug 跟踪系统中的唯一标识符。
 
-- Note: "Bugs" as described in this document may also be referred to as
-"issues." To avoid confusion with the ``Issue`` type in the testing library,
-this document consistently refers to them as "bugs."
+- Note: 本文中所说的“bug”也可能被称为“issue”。为了避免与测试库中的 ``Issue`` 类型混淆，本文统一将它们称为“bug”。
 
-A bug may have both an associated URL _and_ an associated unique identifier. It
-must have at least one or the other in order for the testing library to be able
-to interpret it correctly.
+一个 bug 可以同时具有关联的 URL *和*关联的唯一标识符。它必须至少具有其中之一，测试库才能正确地解读它。
 
-To create an instance of ``Bug`` with a URL, use the ``Trait/bug(_:_:)`` trait.
-At compile time, the testing library will validate that the given string can be
-parsed as a URL according to [RFC 3986](https://www.ietf.org/rfc/rfc3986.txt).
+要使用 URL 创建 ``Bug`` 的实例，请使用 ``Trait/bug(_:_:)`` trait。在编译时，测试库会验证给定的字符串能否按照 [RFC 3986](https://www.ietf.org/rfc/rfc3986.txt) 被解析为 URL。
 
-To create an instance of ``Bug`` with a bug's unique identifier, use the
-``Trait/bug(_:id:_:)-10yf5`` trait. The testing library does not require that a
-bug's unique identifier match any particular format, but will interpret unique
-identifiers starting with `"FB"` as referring to bugs tracked with the
-[Apple Feedback Assistant](https://feedbackassistant.apple.com). For
-convenience, you can also directly pass an integer as a bug's identifier using
-``Trait/bug(_:id:_:)-3vtpl``.
+要使用 bug 的唯一标识符创建 ``Bug`` 的实例，请使用 ``Trait/bug(_:id:_:)-10yf5`` trait。测试库不要求 bug 的唯一标识符符合任何特定格式，但会将以 `"FB"` 开头的唯一标识符解读为指向通过 [Apple 反馈助理](https://feedbackassistant.apple.com)跟踪的 bug。为方便起见，你也可以使用 ``Trait/bug(_:id:_:)-3vtpl``，直接传入一个整数作为 bug 的标识符。
 
-### Examples
+### 示例
 
-| Trait Function | Inferred Bug-Tracking System |
+| Trait 函数 | 推断出的 bug 跟踪系统 |
 |-|-|
-| `.bug(id: 12345)` | None |
-| `.bug(id: "12345")` | None |
-| `.bug("https://www.example.com?id=12345", id: "12345")` | None |
-| `.bug("https://github.com/swiftlang/swift/pull/12345")` | [GitHub Issues for the Swift project](https://github.com/swiftlang/swift/issues) |
+| `.bug(id: 12345)` | 无 |
+| `.bug(id: "12345")` | 无 |
+| `.bug("https://www.example.com?id=12345", id: "12345")` | 无 |
+| `.bug("https://github.com/swiftlang/swift/pull/12345")` | [Swift 项目的 GitHub Issues](https://github.com/swiftlang/swift/issues) |
 | `.bug("https://bugs.webkit.org/show_bug.cgi?id=12345")` | [WebKit Bugzilla](https://bugs.webkit.org/) |
-| `.bug(id: "FB12345")` | Apple Feedback Assistant | <!-- SEE ALSO: rdar://104582015 -->
+| `.bug(id: "FB12345")` | Apple 反馈助理 | <!-- SEE ALSO: rdar://104582015 -->
 <!--
-| `.bug(id: "#12345")` | GitHub Issues for the current repository (if hosted there) |
+| `.bug(id: "#12345")` | 当前仓库的 GitHub Issues（如果托管在 GitHub 上） |
 -->

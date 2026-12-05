@@ -1,86 +1,86 @@
-# Introducing Embedded Swift
+# 嵌入式 Swift 简介
 
-Write Swift code for microcontrollers, embedded systems, and baremetal applications.
+为微控制器、嵌入式系统和裸机应用编写 Swift 代码。
 
-## Overview
+## 概述
 
-Embedded Swift is an experimental and rapidly developing feature of the Swift language that enables development of baremetal, embedded and standalone software. It's a subset of the Swift language designed for producing small, efficient binaries with minimal dependencies, making it suitable for resource-constrained environments.
+嵌入式 Swift 是 Swift 语言中一项实验性且快速发展的特性，可用于开发裸机、嵌入式和独立运行的软件。它是 Swift 语言的一个子集，旨在生成体积小、效率高且依赖极少的二进制文件，因而适用于资源受限的环境。
 
-## How does Embedded Swift differ from regular Swift?
+## 嵌入式 Swift 与常规 Swift 有何不同？
 
-Regular Swift is not a good fit for small constrained environments like microcontrollers, mainly due to codesize and memory footprint. Regular Swift typically requires at least a few megabytes of code and data to support dynamic language features like reflection, and separately compiled generics with ABI stability. Embedded Swift, on the other hand, can be deployed to environments with as little as kilobytes of available memory. This is achieved by:
+常规 Swift 不太适合微控制器这类小型受限环境，主要原因在于代码体积和内存占用。常规 Swift 通常需要至少几 MB 的代码和数据，来支持反射等动态语言特性，以及具备 ABI 稳定性的独立编译泛型。而嵌入式 Swift 可以部署到可用内存只有几 KB 的环境中。这是通过以下方式实现的：
 
-- Eliminating runtime type metadata where possible
-- Removing reflection capabilities
-- Using compile-time specialization (monomorphization) for generic code
-- Minimizing dependencies on external libraries
+- 尽可能消除运行时类型元数据
+- 移除反射能力
+- 对泛型代码使用编译期特化（单态化）
+- 尽量减少对外部库的依赖
 
-It's also a good mental model to think of the Swift compiler in Embedded Swift mode as operating on a way a *traditional C compiler* does — specifically in the sense that the compiler produces an object file that does not call into or depend on symbols that are not explicitly used in the source code. This is achieved even for code that uses generics, protocols, tuples, arrays, and more — all the higher-level language features are "compiled out" (for example, generics are specialized), and standard library code is pulled into the object file as needed (for example, array implementation).
+一个不错的思维模型是：把处于嵌入式 Swift 模式下的 Swift 编译器，看作以*传统 C 编译器*的方式工作——具体来说，编译器生成的目标文件不会调用或依赖源代码中未显式使用的符号。即使代码使用了泛型、协议、元组、数组等特性，也能做到这一点——所有高层语言特性都会被“编译掉”（例如，泛型会被特化），标准库代码则会按需拉入目标文件（例如，数组的实现）。
 
-This results in properties that are a great fit for embedded software development:
+由此得到的特性非常适合嵌入式软件开发：
 
-- **Small binaries** that can be as tiny as a few hundred bytes for "Hello World"-like programs (fully self-contained).
-- **No hidden runtime costs** – Embedded Swift's runtime library does not manage any data structures behind your back, is itself less than a kilobyte in size, and is eligible to be removed if unused.
-- **No hidden allocations** which would cause unpredictable performance cliffs.
-- **Full C/C++ interoperability** to directly interact with existing C libraries and hardware-specific code, making it easy to integrate with vendor SDKs.
-- **Modern language features** like optionals, generics, and strong type safety are all available in Embedded Swift.
-- **Full safety of Swift** is retained in Embedded Swift.
+- **体积小的二进制文件**：对于类似“Hello World”的程序，二进制文件可以小到只有几百字节（完全自包含）。
+- **没有隐藏的运行时开销**：嵌入式 Swift 的运行时库不会在背后管理任何数据结构，它本身不到 1 KB，未使用时还可以被移除。
+- **没有隐藏的内存分配**，因此不会造成难以预测的性能断崖。
+- **完整的 C/C++ 互操作性**，可直接与现有的 C 库和硬件相关代码交互，从而轻松集成厂商 SDK。
+- **现代语言特性**，如可选类型、泛型和强类型安全，在嵌入式 Swift 中全部可用。
+- 嵌入式 Swift 保留了 **Swift 的完整安全性**。
 
-For a detailed introduction and motivation into Embedded Swift, please see "[A Vision for Embedded Swift](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md)", a Swift Evolution document highlighting the main goals and approaches. Note that this is a historical document and does not capture latest development and further evolution. For an up-to-date in-depth breakdown of the language features of Embedded Swift, please see <doc:LanguageSubset>.
+关于嵌入式 Swift 的详细介绍和动机，请参阅“[A Vision for Embedded Swift](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md)”，这是一份重点阐述主要目标和方法的 Swift Evolution 文档。注意，这是一份历史文档，并未反映最新的开发和后续演进。关于嵌入式 Swift 语言特性的最新深入解析，请参阅 <doc:LanguageSubset>。
 
-## What Embedded Swift is and isn't
+## 嵌入式 Swift 是什么，不是什么
 
-- Embedded Swift **is** a way to produce small and freestanding binaries (with no, or trivial dependencies).
-- Embedded Swift **is not** a complete one-click solution to program all embedded boards and MCUs.
-- Embedded Swift **is** a compilation model that's analogous to a traditional C compiler in the sense that the compiler produces an object file (.o) that can be simply linked with your existing code, and it's not going to require you to port any libraries or runtimes.
-- Embedded Swift **is not** a HAL, it's not an SDK for development, it's not a set of libraries to program peripherals using high-level APIs. It's instead a compilation mode that's suitable for creating these components.
+- 嵌入式 Swift **是**一种生成小型独立二进制文件（没有依赖或只有极少依赖）的方式。
+- 嵌入式 Swift **不是**一个能一键为所有嵌入式开发板和 MCU 编程的完整解决方案。
+- 嵌入式 Swift **是**一种类似传统 C 编译器的编译模型，即编译器生成的目标文件（.o）可以直接与你的现有代码链接，而不需要你移植任何库或运行时。
+- 嵌入式 Swift **不是** HAL，不是开发用的 SDK，也不是一组通过高层 API 为外设编程的库。它是一种适合用来创建这些组件的编译模式。
 
-## Platform support
+## 平台支持
 
-The Swift toolchain has the ability to produce code for almost any standard ARM and RISC-V platform, and that makes Embedded Swift versatile and not limited to specific platforms or hardware devices. This way, Embedded Swift can potentially target many different microcontroller families and embedded devices.
+Swift 工具链能够为几乎所有标准 ARM 和 RISC-V 平台生成代码，这使得嵌入式 Swift 用途广泛，而不局限于特定的平台或硬件设备。因此，嵌入式 Swift 有望面向众多不同的微控制器系列和嵌入式设备。
 
-Boards with active community support include the Raspberry Pi Pico, various STM32 development boards, various nRF52840 based boards and several ESP32 variants, with more platforms being regularly added as the community grows.
+拥有活跃社区支持的开发板包括 Raspberry Pi Pico、各种 STM32 开发板、各种基于 nRF52840 的开发板以及几款 ESP32 变体，并且随着社区的发展，还在不断加入更多平台。
 
-## Interoperability with existing SDKs
+## 与现有 SDK 的互操作
 
-Software projects using Embedded Swift are typically developed in one of the following ways:
+使用嵌入式 Swift 的软件项目，通常采用以下方式之一进行开发：
 
-1. Integrating with an existing SDK (typically in C, or C++) that provides either an embedded OS, or OS-like facilities, hardware drivers, and overall functionality that's needed for embedded software.
+1. 与现有 SDK（通常用 C 或 C++ 编写）集成，由 SDK 提供嵌入式操作系统或类似操作系统的设施、硬件驱动，以及嵌入式软件所需的整体功能。
 
-2. Writing fully "baremetal" code, without any pre-existing setup or SDK. This is typically done for extremely constrained environments and/or when full control of every piece of code is needed.
+2. 编写完全“裸机”的代码，不依赖任何预先存在的配置或 SDK。这通常用于极度受限的环境，以及（或者）需要完全掌控每一段代码的情况。
 
-Both the approaches are readily available in Embedded Swift, and the choice of which approach to use depends on your specific project requirements, hardware constraints, and development preferences. For integrating with existing SDKs, Swift's C/C++ interoperability makes it straightforward to call native SDK functions, while the baremetal approach gives you complete control over every aspect of your code's execution environment.
+这两种方式在嵌入式 Swift 中都可以直接使用，选择哪种方式取决于你的具体项目需求、硬件限制和开发偏好。若要与现有 SDK 集成，Swift 的 C/C++ 互操作性让调用原生 SDK 函数变得非常简单；而裸机方式则让你能够完全掌控代码执行环境的方方面面。
 
-## Getting Started
+## 入门
 
-Before diving into Embedded Swift development, you should have:
+在深入嵌入式 Swift 开发之前，你应该具备：
 
-- Basic knowledge of the Swift programming language
-- A Swift toolchain installed on your development host
-- A target embedded platform in mind (for example, a Raspberry Pi Pico)
-  - this can also be a simulated hardware platform (for example, in QEMU), or even a full desktop OS environment in case you're not interested in controlling low-level hardware or custom electronic peripherals
+- Swift 编程语言的基础知识
+- 在开发主机上安装好的 Swift 工具链
+- 一个心仪的目标嵌入式平台（例如 Raspberry Pi Pico）
+  - 也可以是模拟的硬件平台（例如在 QEMU 中），如果你对控制底层硬件或自定义电子外设不感兴趣，甚至可以是完整的桌面操作系统环境
 
-To start using Embedded Swift, please see the <doc:InstallEmbeddedSwift> page for installation instructions.
+要开始使用嵌入式 Swift，请参阅 <doc:InstallEmbeddedSwift> 页面中的安装说明。
 
-## Guided Tutorials
+## 引导式教程
 
-To help you get started with Embedded Swift, we've prepared several step-by-step guides that cover different platforms and use cases:
+为了帮助你上手嵌入式 Swift，我们准备了几份分步指南，涵盖不同的平台和使用场景：
 
-- <doc:macOSGuide> - Try out Embedded Swift on your development machine.
-- <doc:RPiPicoGuide> - Build and run Swift code on a Raspberry Pi Pico.
-- <doc:STM32BaremetalGuide> - Set up a baremetal Swift project for STM32 microcontrollers.
+- <doc:macOSGuide>——在你的开发机上试用嵌入式 Swift。
+- <doc:RPiPicoGuide>——在 Raspberry Pi Pico 上构建并运行 Swift 代码。
+- <doc:STM32BaremetalGuide>——为 STM32 微控制器搭建裸机 Swift 项目。
 
-These guides provide a practical introduction to Embedded Swift development with specific hardware targets, showing you how to build, upload, and run your first Swift programs on embedded systems.
+这些指南结合具体的目标硬件，实用地介绍了嵌入式 Swift 开发，向你展示如何在嵌入式系统上构建、上传并运行你的第一个 Swift 程序。
 
-## Other Resources
+## 其他资源
 
-For a deeper understanding of Embedded Swift concepts and philosophy, check out these resources:
+若要更深入地理解嵌入式 Swift 的概念和理念，请查看以下资源：
 
-- <doc:LanguageSubset> - Review which Swift language features are available in Embedded Swift.
-- <doc:InstallEmbeddedSwift> - Detailed instructions for installing the required toolchain
+- <doc:LanguageSubset>——了解嵌入式 Swift 中可以使用哪些 Swift 语言特性。
+- <doc:InstallEmbeddedSwift>——安装所需工具链的详细说明
 
-For developers coming from embedded C/C++ backgrounds or those integrating Swift into existing projects:
+对于有嵌入式 C/C++ 背景的开发者，或正在将 Swift 集成到现有项目中的开发者：
 
-- <doc:Basics> - Essential knowledge for using Embedded Swift effectively
-- <doc:ConditionalCompilation> - How to share code between Embedded Swift and standard Swift
-- <doc:Libraries> - Learn how libraries and modules work in Embedded Swift.
+- <doc:Basics>——高效使用嵌入式 Swift 的必备知识
+- <doc:ConditionalCompilation>——如何在嵌入式 Swift 与标准 Swift 之间共享代码
+- <doc:Libraries>——了解库和模块在嵌入式 Swift 中如何工作。

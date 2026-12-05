@@ -1,9 +1,9 @@
-# Module self-import (ModuleSelfImport)
+# 模块自导入（ModuleSelfImport）
 
-## Overview
+## 概述
 
-A file is importing the module it belongs to, which has no effect.
+某个文件导入了它自身所属的模块，这样做没有任何效果。
 
-A module cannot import itself: the declarations in the current module are already in scope. The import statement will be ignored by the compiler.
+模块不能导入自身：当前模块中的声明已经在作用域内。编译器会忽略这条导入语句。
 
-To resolve this warning, remove the self-import.
+要消除这条警告，请移除这个自导入。

@@ -1,36 +1,38 @@
-# Integrating with the Zephyr RTOS SDK
+# 与 Zephyr RTOS SDK 集成
 
-Integrate Swift with Zephyr RTOS for embedded systems development.
+将 Swift 与 Zephyr RTOS 集成，用于嵌入式系统开发。
 
-[Zephyr](https://www.zephyrproject.org/) is an open-source RTOS for embedded systems that is sponsored by the Linux Foundation. Since it depends on CMake primarily for its build system, it can easily be integrated to be used with Embedded Swift.
+## 概述
 
-The following document outlines how to setup a Swift to Zephyr project for an emulated ARM Cortex M0, explaining a few key concepts along the way. For a complete working example on real hardware, however, refer to the [nrfx-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/nrfx-blink-sdk) project that is compatible with nRF or other boards.
+[Zephyr](https://www.zephyrproject.org/) 是一款面向嵌入式系统的开源 RTOS，由 Linux 基金会赞助。由于它的构建系统主要依赖 CMake，因此可以很容易地与嵌入式 Swift 集成使用。
 
-## Target Architecture Compatibility
+本文档概述了如何为模拟的 ARM Cortex M0 搭建一个 Swift 与 Zephyr 结合的项目，并顺带讲解几个关键概念。不过，如果需要一个在真实硬件上运行的完整示例，请参阅 [nrfx-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/nrfx-blink-sdk) 项目，它与 nRF 及其他开发板兼容。
 
-Zephyr [supports quite a few target architectures](https://docs.zephyrproject.org/latest/introduction/index.html), but not all are supported by Embedded Swift. Please refer to the following table for an overview of Zephyr-supported architectures that are supported by Swift, along with the correct target triple to use:
+## 目标架构兼容性
 
-| Architecture | Details             | Swift Triple               |
+Zephyr [支持相当多的目标架构](https://docs.zephyrproject.org/latest/introduction/index.html)，但并非所有架构都受嵌入式 Swift 支持。下表概述了 Zephyr 支持且 Swift 也支持的架构，以及应使用的正确目标三元组：
+
+| 架构 | 详细信息             | Swift 三元组               |
 |--------------|---------------------|-----------------------------|
 | ARMv6-M      | Cortex M0, M0+, M1  | armv6m-none-none-eabi      |
 | ARMv7-M      | Cortex M3           | armv7-none-none-eabi       |
 | ARMv7-EM     | Cortex M4/M4F, M7   | armv7em-none-none-eabi     |
 | ARMv8-M      | Cortex M23-85       | armv8m.main-none-none-eabi |
-| Intel        | 32-bit (i686)       | i686-unknown-none-elf      |
-| Intel        | 64-bit (x86_64)     | x86_64-unknown-none-elf    |
-| RISC-V       | 32-bit              | riscv32-none-none-eabi     |
-| RISC-V       | 64-bit              | riscv64-none-none-eabi     |
+| Intel        | 32 位 (i686)       | i686-unknown-none-elf      |
+| Intel        | 64 位 (x86_64)     | x86_64-unknown-none-elf    |
+| RISC-V       | 32 位              | riscv32-none-none-eabi     |
+| RISC-V       | 64 位              | riscv64-none-none-eabi     |
 
-## Zephyr Setup
+## 配置 Zephyr
 
-Before setting up a Swift project that works with Zephyr, you need to setup dependencies and a Zephyr workspace as per the [Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html). Regardless of your platform (macOS or Linux), ensure that you can build the blinky example without errors before starting with Swift integration:
+在搭建与 Zephyr 配合使用的 Swift 项目之前，你需要按照[入门指南](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)配置好依赖和 Zephyr 工作区。无论你使用哪个平台（macOS 或 Linux），在开始集成 Swift 之前，都要确保能够无错误地构建 blinky 示例：
 
 ```bash
 cd ~/zephyrproject/zephyr
 west build -p always -b reel_board samples/basic/blinky
 ```
 
-By default, the `main` revision of the Zephyr sources are checked out when calling `west init`, which contains pre-release and development changes that may cause instability and changing APIs that are not desirable. To checkout a specific release version of Zephyr, use the following commands:
+默认情况下，调用 `west init` 时会检出 Zephyr 源代码的 `main` 修订版本，其中包含预发布和开发中的变更，可能会带来不稳定性和不断变化的 API，这并不理想。要检出 Zephyr 的特定发布版本，请使用以下命令：
 
 ```bash
 cd ~/zephyrproject/zephyr
@@ -42,11 +44,11 @@ west packages pip --install
 pip install -r ~/zephyrproject/zephyr/scripts/requirements.txt
 ```
 
-Refer to the [Zephyr Releases](https://docs.zephyrproject.org/latest/releases/index.html) page for more information on current and LTS releases.
+关于当前版本和 LTS 版本的更多信息，请参阅 [Zephyr Releases](https://docs.zephyrproject.org/latest/releases/index.html) 页面。
 
-## Project Setup
+## 配置项目
 
-Once Zephyr is setup, the next step is to setup a project with the following files included:
+配置好 Zephyr 后，下一步是搭建一个包含以下文件的项目：
 
 ```plain
 SwiftZephyrProject/src/BridgingHeader.h
@@ -56,9 +58,9 @@ SwiftZephyrProject/CMakeLists.txt
 SwiftZephyrProject/prj.conf
 ```
 
-These are the minimum required files in order to build a Zephyr project. By convention, source files should be placed in the src/ subdirectory, but this is not a hard requirement. Also, `prj.conf` is required even if it is empty, or the project will not build.
+这些是构建 Zephyr 项目所需的最少文件。按照惯例，源文件应放在 src/ 子目录中，但这不是硬性要求。此外，即使 `prj.conf` 为空也必须存在，否则项目无法构建。
 
-Inside of `src/BridgingHeader.h`, add the following content:
+在 `src/BridgingHeader.h` 中添加以下内容：
 
 ```c
 #pragma once
@@ -67,7 +69,7 @@ Inside of `src/BridgingHeader.h`, add the following content:
 #include <zephyr/kernel.h>
 ```
 
-The `src/Main.swift` file must contain a `static func main()` as follows:
+`src/Main.swift` 文件必须包含一个 `static func main()`，如下所示：
 
 ```swift
 @main
@@ -83,7 +85,7 @@ struct Main {
 }
 ```
 
-Since Embedded Swift requires `posix_memalign` to be defined, add the following to `src/Stubs.c` to define it:
+由于嵌入式 Swift 要求定义 `posix_memalign`，请在 `src/Stubs.c` 中添加以下内容来定义它：
 
 ```c
 #include <stdlib.h>
@@ -107,15 +109,15 @@ posix_memalign(void **memptr, size_t alignment, size_t size)
 }
 ```
 
-Finally, add the following line to `prj.conf` so that the output of `print()` statements is sent to stdout:
+最后，在 `prj.conf` 中添加下面这一行，使 `print()` 语句的输出发送到 stdout：
 
 ```conf
 CONFIG_STDOUT_CONSOLE=y
 ```
 
-### CMakeLists.txt Setup
+### 配置 CMakeLists.txt
 
-The `CMakeLists.txt` setup is more involved and complex since target, compilation flags, and library linking must be specified for Swift. First, some initial setup and flags:
+`CMakeLists.txt` 的配置更加繁琐复杂，因为必须为 Swift 指定 target、编译标志和库链接。首先是一些初始配置和标志：
 
 ```cmake
 cmake_minimum_required(VERSION 3.29)
@@ -128,14 +130,14 @@ set(CMAKE_Swift_COMPILATION_MODE wholemodule)
 project(SwiftZephyrProject Swift)
 ```
 
-Next, set the compiler target to the arch you are building for. For this example we use `armv6m-none-none-eabi` which is compatible with the [Cortex-M0](https://docs.zephyrproject.org/latest/boards/qemu/cortex_m0/doc/index.html) which we will compile for in a later step. If you are targeting a different architecture, see the [Zephyr Target Architecture Compatibility](#zephyr-target-architecture-compatibility) to see which target triple to use.
+接下来，将编译器目标设置为你要构建的架构。本示例使用 `armv6m-none-none-eabi`，它与 [Cortex-M0](https://docs.zephyrproject.org/latest/boards/qemu/cortex_m0/doc/index.html) 兼容，我们会在后面的步骤中为其编译。如果你面向的是其他架构，请参阅 [Zephyr 目标架构兼容性](#目标架构兼容性)，了解应使用哪个目标三元组。
 
 ```cmake
 # Use the armv6m-none-none-eabi target triple for Swift
 set(CMAKE_Swift_COMPILER_TARGET armv6m-none-none-eabi)
 ```
 
-After setting the target triple, some additional additional Swift compiler flags need to be defined.
+设置目标三元组之后，还需要定义一些额外的 Swift 编译器标志。
 
 ```cmake
 # Set global Swift compiler flags
@@ -163,9 +165,9 @@ add_compile_options(
 )
 ```
 
-- NOTE: The `-mfloat-abi=soft` flag may need to change to `-mfloat-abi=hard` for ARM CPUs that support hard-float, such as the Cortex-M4F and Cortex-M7. This and the `-fshort-enums` flags are not required for non-ARM architectures such as Intel and RISC-V.
+- NOTE: 对于支持硬件浮点的 ARM CPU（例如 Cortex-M4F 和 Cortex-M7），可能需要将 `-mfloat-abi=soft` 标志改为 `-mfloat-abi=hard`。对于 Intel 和 RISC-V 等非 ARM 架构，不需要这个标志和 `-fshort-enums` 标志。
 
-There are quite a few other Zephyr flags that can also be imported (optional) in order to get Zephyr include paths and flags such `-mcpu`, `mthumb`, `-mabi`, and so on:
+还可以（可选地）导入相当多的其他 Zephyr 标志，以获取 Zephyr 的头文件搜索路径以及 `-mcpu`、`mthumb`、`-mabi` 等标志：
 
 ```cmake
 # Import TOOLCHAIN_C_FLAGS from Zephyr as -Xcc flags
@@ -181,7 +183,7 @@ foreach(flag ${TOOLCHAIN_C_FLAGS})
 endforeach()
 ```
 
-Next, add the following block to automatically grab Zephyr compilation flags (such as `-D__ZEPHYR__=1` and `-DKERNEL`) and set them as Swift compiler definitions. This is required to successfully build Swift code that works with Zephyr:
+接下来，添加下面的代码块，自动获取 Zephyr 的编译标志（例如 `-D__ZEPHYR__=1` 和 `-DKERNEL`），并将其设置为 Swift 编译器的定义。要成功构建与 Zephyr 配合使用的 Swift 代码，这一步是必需的：
 
 ```cmake
 # Add definitions from Zephyr to -Xcc flags
@@ -199,7 +201,7 @@ if(ZEPHYR_DEFINES)
 endif()
 ```
 
-Finally, setup targets, libraries, and additional compile options:
+最后，配置 target、库以及额外的编译选项：
 
 ```cmake
 target_sources(app PRIVATE src/Stubs.c)
@@ -229,15 +231,15 @@ target_include_directories(app_swift PRIVATE
 target_link_libraries(app PRIVATE app_swift)
 ```
 
-### Building and Running
+### 构建与运行
 
-To build the project, ensure that the Zephyr workspace is sourced first:
+要构建项目，请先确保已载入 Zephyr 工作区的环境：
 
 ```bash
 source ~/zephyrproject/.venv/bin/activate
 ```
 
-Run the following command to configure the project with CMake:
+运行以下命令，用 CMake 配置项目：
 
 ```console
 (.venv)> cmake -B build -G Ninja -DBOARD=qemu_cortex_m0 -DUSE_CCACHE=0 .
@@ -248,7 +250,7 @@ Loading Zephyr default modules (Zephyr base (cached)).
 -- Build files have been written to: ~/SwiftZephyrProject/build
 ```
 
-Then, the project can be built using `cmake --build`:
+然后，就可以使用 `cmake --build` 构建项目：
 
 ```console
 (.venv)> cmake --build build
@@ -267,7 +269,7 @@ Memory region         Used Size  Region Size  %age Used
 Generating files from ~/SwiftZephyrProject/build/zephyr/zephyr.elf for board: qemu_cortex_m0
 ```
 
-Finally, to run the example in the qemu emulator, use `ninja run`:
+最后，要在 qemu 模拟器中运行该示例，请使用 `ninja run`：
 
 ```console
 (.venv)> ninja -C build run
@@ -280,11 +282,11 @@ Loop
 Loop
 ```
 
-Congrats, you now have a Swift project running using Zephyr!
+恭喜，现在你有了一个借助 Zephyr 运行的 Swift 项目！
 
-## West Integration
+## 集成 West
 
-Up to now we have setup a project that works perfectly fine when used with just CMake and Ninja. However, projects can also be integrated with West, which is the official CLI tool used for Zephyr projects. To use `west`, start by adding a `west.yml` file to the root of the project:
+到目前为止，我们搭建的项目在只使用 CMake 和 Ninja 时完全可以正常工作。不过，项目还可以与 West 集成，它是 Zephyr 项目使用的官方命令行工具。要使用 `west`，首先在项目根目录添加一个 `west.yml` 文件：
 
 ```yml
 manifest:
@@ -302,18 +304,18 @@ manifest:
           - hal_nordic  # required by Nordic-based boards, such as nrf52840dk/nrf52840
 ```
 
-- It is recommended to set the `revision` to a tagged version of Zephyr instead of always getting the main revision, which could have changing APIs.
-- Also, please note that depending on what architecture you are targeting, you may need to add more/different targets to the `name-allowlist`, which is useful to get needed dependencies when compiling a project from a CI. See the [Zephyr workflow from swift-embedded-examples](https://github.com/swiftlang/swift-embedded-examples/blob/main/.github/workflows/build-zephyr.yml) for an example of setting up a CI for Zephyr.
+- 建议将 `revision` 设置为 Zephyr 的某个带标签的版本，而不是总是获取 main 修订版本，因为后者的 API 可能会变化。
+- 另外请注意，根据你所面向的架构，你可能需要向 `name-allowlist` 添加更多或不同的 target，这在 CI 中编译项目时获取所需依赖很有用。关于为 Zephyr 配置 CI 的示例，请参阅 [swift-embedded-examples 中的 Zephyr 工作流](https://github.com/swiftlang/swift-embedded-examples/blob/main/.github/workflows/build-zephyr.yml)。
 
-Next, set the `ZEPHYR_BASE` environment variable to tell `west` where the Zephyr workspace is located:
+接下来，设置 `ZEPHYR_BASE` 环境变量，告诉 `west` Zephyr 工作区所在的位置：
 
 ```bash
 (.venv)> export ZEPHYR_BASE=~/zephyrproject/zephyr
 ```
 
-This could even be set as a global env variable for the user in `~/.bashrc` or `~/.zshrc` if desired.
+如果需要，甚至可以在 `~/.bashrc` 或 `~/.zshrc` 中把它设置为该用户的全局环境变量。
 
-With this, `west` commands now can be run instead of having to use `cmake` and `ninja` to build and run:
+这样一来，就可以运行 `west` 命令来构建和运行项目，而不必使用 `cmake` 和 `ninja`：
 
 ```bash
 (.venv)> west build -b qemu_cortex_m0 . -p always
@@ -329,9 +331,9 @@ Loop
 Loop
 ```
 
-This setup may also be desirable since `west flash` is also available and can be used instead of invoking the flashing tools manually.
+这种配置可能也更受欢迎，因为还可以使用 `west flash`，从而不必手动调用烧录工具。
 
-If compiling a firmware for a real/physical board such as the `nrf52840dk/nrf52840`, `west flash` will work if the SEGGER J-Link host tools are installed. As an example, with the [nrfx-blink-sdk](../../../../nrfx-blink-sdk/) project:
+如果要为 `nrf52840dk/nrf52840` 这样的真实物理开发板编译固件，只要安装了 SEGGER J-Link 主机工具，`west flash` 就能正常工作。以 [nrfx-blink-sdk](../../../../nrfx-blink-sdk/) 项目为例：
 
 ```console
 > cd nrfx-blink-sdk
@@ -348,15 +350,15 @@ ninja: no work to do.
 -- runners.jlink: Flashing file: ~/swift-embedded-examples/nrfx-blink-sdk/build/zephyr/zephyr.hex
 ```
 
-The `-r jlink` param is needed for this example to use the J-Link tools instead of using `nrfjprog`, which is the default for this board and also [deprecated](https://www.nordicsemi.com/Products/Development-tools/nRF-Command-Line-Tools).
+本示例需要 `-r jlink` 参数来使用 J-Link 工具，而不是使用 `nrfjprog`。`nrfjprog` 是该开发板的默认工具，并且已经[被弃用](https://www.nordicsemi.com/Products/Development-tools/nRF-Command-Line-Tools)。
 
-## Customizing the Linker
+## 自定义链接器
 
-The default linker configuration for building a Zephyr project from CMake works well for simple projects, but it can be customized as needed. The following sections show off some useful ways to customize linking Zephyr projects for Swift.
+用 CMake 构建 Zephyr 项目时的默认链接器配置对简单项目来说效果很好，但也可以根据需要进行自定义。下面几节展示了为 Swift 自定义 Zephyr 项目链接的一些实用方法。
 
-### Stripping Out Unused Sections
+### 剥离未使用的段
 
-When compiling Swift to Zephyr projects, you may see some warnings about orphaned sections from the linker, like `.swift_modhash`:
+将 Swift 编译到 Zephyr 项目时，你可能会看到链接器给出一些关于孤立段（例如 `.swift_modhash`）的警告：
 
 ```console
 ~/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/../../../../arm-zephyr-eabi/bin/ld.bfd: warning: orphan section `.swift_modhash' from `app/libapp.a(Main.swift.obj)' being placed in section `.swift_modhash'
@@ -364,27 +366,27 @@ When compiling Swift to Zephyr projects, you may see some warnings about orphane
 ~/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/../../../../arm-zephyr-eabi/bin/ld.bfd: warning: orphan section `.swift_modhash' from `app/libapp.a(Main.swift.obj)' being placed in section `.swift_modhash
 ```
 
-These types of warnings can be suppressed by passing a custom linker script to Zephyr that discards the sections, especially if they are not needed. For example, a script called `sections.ld` can be created at the root of the project with the following contents:
+可以向 Zephyr 传入一个丢弃这些段的自定义链接器脚本来消除这类警告，尤其是在这些段并不需要的时候。例如，可以在项目根目录创建一个名为 `sections.ld` 的脚本，内容如下：
 
 ```ld
 /DISCARD/ : { *(.swift_modhash*) }
 /DISCARD/ : { *(.ARM.attributes*) *(.ARM.exidx) }
 ```
 
-Then, in `CMakeLists.txt`, add the following line:
+然后，在 `CMakeLists.txt` 中添加下面这一行：
 
 ```cmake
 # Remove unused sections
 zephyr_linker_sources(SECTIONS "sections.ld")
 ```
 
-This can also help to reduce the size of the output elf/binary since unused sections are stripped out. Be careful what sections you strip out, however, as some sections may be required.
+由于未使用的段被剥离，这也有助于减小输出的 elf 或二进制文件的体积。不过，剥离哪些段时要小心，因为有些段可能是必需的。
 
-### Linking Swift Libraries
+### 链接 Swift 库
 
-This example adds the `swiftUnicodeDataTables` library from Swift to be linked into the Zephyr project. This is useful for linking unicode symbols when using strings. See <doc:Strings> for more information on this.
+本示例将 Swift 中的 `swiftUnicodeDataTables` 库链接到 Zephyr 项目中。在使用字符串时，这对链接 Unicode 符号很有用。更多信息请参阅 <doc:Strings>。
 
-In order to add additional linker params, the CMake `target_link_libraries` invocation can be used against `zephyr_pre0` and `zephyr_final`, like this:
+要添加额外的链接器参数，可以针对 `zephyr_pre0` 和 `zephyr_final` 调用 CMake 的 `target_link_libraries`，如下所示：
 
 ```cmake
 # The code is using a String as a Dictionary key and thus require linking with libswiftUnicodeDataTables.a
@@ -413,12 +415,12 @@ target_link_libraries(zephyr_final
     )
 ```
 
-Extra code is required to find the right paths where the `swiftUnicodeDataTables.a` file is located, depending on how Swift is installed.
+根据 Swift 的安装方式，需要额外的代码来找到 `swiftUnicodeDataTables.a` 文件所在的正确路径。
 
-When this is built, depending on the target architecture, warnings may then be printed about 32-bit enums, like this:
+构建时，根据目标架构的不同，随后可能会输出关于 32 位枚举的警告，如下所示：
 
 ```console
 ~/zephyr-sdk-0.17.0/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/../../../../arm-zephyr-eabi/bin/ld.bfd: warning: ~/.local/share/swiftly/toolchains/6.1.0/usr/lib/swift/embedded/armv6m-none-none-eabi/libswiftUnicodeDataTables.a(UnicodeWord.cpp.o) uses 32-bit enums yet the output is to use variable-size enums; use of enum values across objects may fail
 ```
 
-To suppress these, simply add `-Wl,--no-enum-size-warning` to the `target_link_libraries` invocations.
+要消除这些警告，只需在 `target_link_libraries` 调用中添加 `-Wl,--no-enum-size-warning`。

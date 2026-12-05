@@ -1,19 +1,20 @@
 # ``SwiftlyDocs``
 
-Install and manage your Swift programming language toolchains.
+安装并管理你的 Swift 编程语言工具链。
 
 @Metadata {
     @DisplayName("Swiftly")
 }
 
-Swiftly helps you to easily install different Swift toolchains locally on your account.
-It provides a single path to install, update, remove, or run commands with a specific Swift toolchain.
+## 概述
+
+Swiftly 帮助你在自己的账户中轻松地在本地安装不同的 Swift 工具链。它提供了统一的方式来安装、更新、移除特定的 Swift 工具链，或使用特定的 Swift 工具链运行命令。
 
 ## Topics
 
 - <doc:getting-started>
 
-### Guides
+### 指南
 
 - <doc:install-toolchains>
 - <doc:use-toolchains>
@@ -24,6 +25,6 @@ It provides a single path to install, update, remove, or run commands with a spe
 
 - <doc:trouble>
 
-### Reference
+### 参考
 
 - <doc:swiftly-cli-reference>

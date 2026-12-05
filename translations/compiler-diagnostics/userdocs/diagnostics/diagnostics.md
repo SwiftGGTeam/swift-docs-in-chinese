@@ -1,10 +1,10 @@
-# Swift compiler diagnostics
+# Swift 编译器诊断
 
 @Metadata {
    @TechnologyRoot
 }
 
-Documentation on diagnostics emitted by the compiler and settings that control them.
+关于编译器所发出的诊断以及控制这些诊断的设置的文档。
 
 
 ## Topics

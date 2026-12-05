@@ -1,3 +1,3 @@
-# Other names read as nouns
+# 其他名称读起来像名词
 
-The names of other types, properties, variables, and constants should read as nouns.
+其他类型、属性、变量和常量的名称读起来应该像名词。

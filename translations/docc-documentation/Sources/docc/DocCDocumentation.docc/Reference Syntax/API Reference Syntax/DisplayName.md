@@ -1,18 +1,18 @@
 # ``docc/DisplayName``
 
-Configures a symbol's documentation page and any references to that page to show a custom name instead of the symbol name.
+配置符号的文档页面以及所有对该页面的引用，使其显示自定义名称而不是符号名称。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - name: The custom display name.
-    - style: The text style used to format the symbol's display name. A value of `conceptual` (the default) denotes a plain text style that's not monospaced. A value of `symbol` denotes a monospaced text style. **(optional)**
+    - name: 自定义的显示名称。
+    - style: 用于格式化符号显示名称的文本样式。值 `conceptual`（默认值）表示非等宽的纯文本样式。值 `symbol` 表示等宽文本样式。（**可选**）
 
-## Overview
+## 概述
 
-Place the `DisplayName` directive within a `Metadata` directive to configure a symbol's documentation page and any references to that page to show a custom name.
+将 `DisplayName` 指令放在 `Metadata` 指令中，可以配置符号的文档页面以及所有对该页面的引用，使其显示自定义名称。
 
 ```
 # ``SlothCreator``
@@ -22,16 +22,16 @@ Place the `DisplayName` directive within a `Metadata` directive to configure a s
 }
 ```
 
-A custom display name appears in place of the symbol's name in the following locations:
+在以下位置，自定义显示名称会代替符号名称出现：
 
-- The main header on the symbol page
-- The navigator hierarchy
-- Breadcrumbs for the symbol page and its child symbol pages 
-- Link text anywhere that includes a link to the symbol page
+- 符号页面的主标题
+- 导航器层级结构
+- 符号页面及其子符号页面的面包屑导航
+- 任何包含指向该符号页面链接的链接文本
 
-> Note: Customizing the name of a symbol page doesn't alter the page's URL.
+> Note: 自定义符号页面的名称不会改变该页面的 URL。
 
-By default, a custom display name renders without a monospaced text style. To retain the monospaced text style that's typically used when referencing APIs, specify a value of `symbol` for the optional `style` parameter:
+默认情况下，自定义显示名称不以等宽文本样式渲染。要保留引用 API 时通常使用的等宽文本样式，请为可选的 `style` 参数指定值 `symbol`：
 
 ```
 # ``SlothCreator``
@@ -41,11 +41,11 @@ By default, a custom display name renders without a monospaced text style. To re
 }
 ```
 
-> Note: Adding a `DisplayName` directive to a non-symbol page results in a warning. 
+> Note: 向非符号页面添加 `DisplayName` 指令会产生警告。
 
-### Containing Elements
+### 容器元素
 
-The following items can include a display name element:
+以下项目可以包含显示名称元素：
 
 - ``Metadata``
 

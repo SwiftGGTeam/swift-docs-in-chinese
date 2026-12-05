@@ -6,6 +6,8 @@
 
 移除所有构建缓存配置选项。
 
+## 概述
+
 ```
 package build-cache reset-configuration [--global]
   [--version] [--help]

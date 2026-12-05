@@ -1,10 +1,10 @@
-# Captures in a `@Sendable` closure (SendableClosureCaptures)
+# `@Sendable` 闭包中的捕获（SendableClosureCaptures）
 
-## Overview
+## 概述
 
-`@Sendable` closures can be called multiple times concurrently, so any captured values must also be safe to access concurrently. To prevent data races, the compiler prevents capturing mutable values in a `@Sendable` closure.
+`@Sendable` 闭包可能会被多次并发调用，因此它所捕获的任何值也必须能够安全地被并发访问。为了防止数据竞争，编译器禁止在 `@Sendable` 闭包中捕获可变值。
 
-For example:
+例如：
 
 ```swift
 func callConcurrently(
@@ -21,7 +21,7 @@ func capture() {
 }
 ```
 
-The compiler diagnoses the capture of `result` in a `@Sendable` closure:
+编译器会对在 `@Sendable` 闭包中捕获 `result` 报告诊断：
 
 ```
 |   callConcurrently {
@@ -31,7 +31,7 @@ The compiler diagnoses the capture of `result` in a `@Sendable` closure:
 | }
 ```
 
-Because the closure is marked `@Sendable`, the implementation of `callConcurrently` can call `closure` multiple times concurrently. For example, multiple child tasks within a task group can call `closure` concurrently:
+由于该闭包被标记为 `@Sendable`，`callConcurrently` 的实现可以多次并发地调用 `closure`。例如，任务组中的多个子任务可以并发地调用 `closure`：
 
 ```swift
 func callConcurrently(
@@ -49,7 +49,7 @@ func callConcurrently(
 }
 ```
 
-If the type of the capture is `Sendable` and the closure only needs the value of the variable at the point of capture, resolve the error by explicitly capturing the variable by value in the closure's capture list:
+如果被捕获值的类型是 `Sendable` 的，并且闭包只需要该变量在捕获时刻的值，可以通过在闭包的捕获列表中显式地按值捕获该变量来解决这个错误：
 
 ```swift
 func capture() {
@@ -62,7 +62,7 @@ func capture() {
 }
 ```
 
-This strategy does not apply to captures with non-`Sendable` type. Consider the following example:
+这种策略不适用于非 `Sendable` 类型的捕获。考虑下面的例子：
 
 ```swift
 class MyModel {
@@ -76,7 +76,7 @@ func capture(model: MyModel) async {
 }
 ```
 
-The compiler diagnoses the capture of `model` in a `@Sendable` closure:
+编译器会对在 `@Sendable` 闭包中捕获 `model` 报告诊断：
 
 ```
 | func capture(model: MyModel) async {
@@ -87,7 +87,7 @@ The compiler diagnoses the capture of `model` in a `@Sendable` closure:
 | }
 ```
 
-If a type with mutable state can be referenced concurrently, but all access to mutable state happens on the main actor, isolate the type to the main actor and mark the methods that don't access mutable state as `nonisolated`:
+如果一个带有可变状态的类型可能被并发引用，但对可变状态的所有访问都发生在主 actor 上，那么可以将该类型隔离到主 actor，并将不访问可变状态的方法标记为 `nonisolated`：
 
 ```swift
 @MainActor
@@ -102,9 +102,9 @@ func capture(model: MyModel) async {
 }
 ```
 
-The compiler will guarantee that the implementation of `log` does not access any main actor state.
+编译器会保证 `log` 的实现不会访问任何主 actor 的状态。
 
-If you manually ensure data-race safety, such as by using an external synchronization mechanism, you can use `nonisolated(unsafe)` to opt out of concurrency checking:
+如果你手动确保了数据竞争安全，例如使用了外部同步机制，可以使用 `nonisolated(unsafe)` 来选择退出并发检查：
 
 ```swift
 class MyModel {

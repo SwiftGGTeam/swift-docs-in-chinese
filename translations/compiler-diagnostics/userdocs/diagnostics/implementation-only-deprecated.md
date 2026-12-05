@@ -1,13 +1,13 @@
-# Deprecated implementation-only imports (ImplementationOnlyDeprecated)
+# 已弃用的仅实现导入（ImplementationOnlyDeprecated）
 
-Warnings that identify `import` declarations with the `@_implementationOnly` attribute.
+用于识别带有 `@_implementationOnly` 特性的 `import` 声明的警告。
 
 
-## Overview
+## 概述
 
-When applied to `import` declarations, the compiler-internal attribute `@_implementationOnly` attempts prevents declarations from the imported module from being exposed in the ABI or public interface of the dependent module. This attribute became deprecated when support for access levels on `import` declarations was introduced with [SE-0409].
+当应用于 `import` 声明时，编译器内部特性 `@_implementationOnly` 会试图阻止被导入模块中的声明暴露在依赖它的模块的 ABI 或公开接口中。在 [SE-0409] 引入了 `import` 声明上的访问级别支持之后，这个特性就被弃用了。
 
-One reason `@_implementationOnly import` is deprecated is that it is unsafe when used in modules that are built _without_ [library evolution][library-evolution] enabled. For example, suppose the following code were part of a library named `Foo`:
+`@_implementationOnly import` 被弃用的原因之一是：在*没有*启用[库演进][library-evolution]的情况下构建的模块中使用它是不安全的。例如，假设以下代码是一个名为 `Foo` 的库的一部分：
 
 ```swift
 // Library `Foo`
@@ -18,12 +18,12 @@ public struct Bar {
 }
 ```
 
-If `Foo` is not compiled with library evolution, then the memory layout of values of `Bar` must be known at compile time in clients of `Foo`. However, the `@_implementationOnly import` of `ImplementationDetail` prevents clients from being able to look up `Baz` which is a type that contributes to the layout of `Foo`. As a result, the layout of `Foo` will be miscalculated resulting in undefined behavior.
+如果 `Foo` 没有启用库演进进行编译，那么 `Foo` 的客户端在编译时就必须知道 `Bar` 值的内存布局。然而，对 `ImplementationDetail` 的 `@_implementationOnly import` 使客户端无法查找 `Baz`，而这个类型会影响 `Foo` 的布局。结果，`Foo` 的布局会被错误地计算，从而导致未定义行为。
 
 ## See Also
 
-- [SE-0409: Access level on imports][SE-0409]
-- [Library evolution][library-evolution]
+- [SE-0409：导入的访问级别][SE-0409]
+- [库演进][library-evolution]
 
 [SE-0409]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0409-access-level-on-imports.md
-[library-evolution]: https://www.swift.org/blog/library-evolution/
+[library-evolution]: https://swift.swiftgg.team/blog/library-evolution/

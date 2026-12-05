@@ -1,39 +1,22 @@
-# Customizing the Appearance of Your Documentation Pages
+# 自定义文档页面的外观
 
-Customize the look and feel of your documentation webpages.
+自定义文档网页的外观和风格。
 
-## Overview
+## 概述
 
-By default, rendered documentation webpages produced by DocC come with a default
-visual styling. If you wish, you may make adjustments to this styling by adding
-an optional `theme-settings.json` file to the root of your documentation catalog
-with some configuration. This file is used to customize various things like
-colors and fonts. You can even make changes to the way that specific elements
-appear, like buttons, code listings, and asides. Additionally, some metadata for
-the website can be configured in this file, and it can also be used to opt in or
-opt out of certain default rendering behavior.
+默认情况下，DocC 渲染生成的文档网页带有默认的视觉样式。如果你愿意，可以在文档目录的根目录中添加一个可选的 `theme-settings.json` 文件并写入一些配置，以此调整这种样式。这个文件用于自定义颜色和字体等各种内容。你甚至可以更改特定元素（比如按钮、代码清单和旁注）的显示方式。此外，你还可以在这个文件中配置网站的一些元数据，也可以用它来启用或停用某些默认的渲染行为。
 
-If you're curious about the full capabilities of the `theme-settings.json` file,
-you can check out the latest Open API specification for it [here][1], which
-documents all valid settings that could be present.
+如果你想了解 `theme-settings.json` 文件的全部功能，可以[在这里][1]查看它最新的 Open API 规范，其中记录了所有可以出现的有效设置。
 
-Let's walk through some basic examples of customizing the appearance of
-documentation now.
+现在，我们来看一些自定义文档外观的基本示例。
 
-### Colors
+### 颜色
 
-DocC utilizes [CSS custom properties][2] (CSS variables) to define the various
-colors that are used throughout the HTML elements of rendered documentation. Any
-key/value in the `theme.color` object of `theme-settings.json` will either
-update an existing color property used in the renderer or add a new one that
-could be referenced by existing ones.
+DocC 使用 [CSS 自定义属性][2]（CSS 变量）来定义渲染后文档的各个 HTML 元素中使用的各种颜色。`theme-settings.json` 的 `theme.color` 对象中的任何键值对，要么会更新渲染器中使用的某个现有颜色属性，要么会添加一个可以被现有属性引用的新颜色属性。
 
-**Example**
+**示例**
 
-As a simple example, the following configuration would update the background
-fill color for the "documentation intro" element to `"rebeccapurple"` by
-changing the value of the CSS property to `--color-documentation-intro-fill:
-"rebeccapurple"`.
+举个简单的例子，下面的配置会将 CSS 属性的值改为 `--color-documentation-intro-fill: "rebeccapurple"`，从而把“documentation intro”元素的背景填充色更新为 `"rebeccapurple"`。
 
 ```json
 {
@@ -45,14 +28,11 @@ changing the value of the CSS property to `--color-documentation-intro-fill:
 }
 ```
 
-![A screenshot of the documentation intro element with a purple background color](theme-screenshot-01.png)
+![背景色为紫色的 documentation intro 元素的屏幕截图](theme-screenshot-01.png)
 
-**Example**
+**示例**
 
-Note that any valid CSS color value could be used. Here is a more advanced
-example which demonstrates how specialized dark and light versions of the main
-background fill and nav colors could be defined as varying lightness percentages
-of a green hue.
+注意，可以使用任何有效的 CSS 颜色值。下面是一个更高级的示例，演示了如何将主背景填充色和导航颜色的深色与浅色专用版本，定义为同一绿色色相的不同亮度百分比。
 
 ```json
 {
@@ -73,27 +53,20 @@ of a green hue.
 }
 ```
 
-![A screenshot of the green page background in dark mode](theme-screenshot-02.png)
+![深色模式下绿色页面背景的屏幕截图](theme-screenshot-02.png)
 
-![A screenshot of the green page background in light mode](theme-screenshot-03.png)
+![浅色模式下绿色页面背景的屏幕截图](theme-screenshot-03.png)
 
-As a general rule, the default color properties provided by DocC assumes a
-naming convention where "fill" colors are used for backgrounds and "figure"
-colors are used for foreground colors, like text. Note that colors defined in 
-`theme-settings.json` will be used across all pages of your documentation bundle.
+一般来说，DocC 提供的默认颜色属性遵循这样一种命名约定：“fill”颜色用于背景，“figure”颜色用于前景色，比如文本。注意，在 `theme-settings.json` 中定义的颜色会应用于文档包的所有页面。
 
 > Tip:
-> For a more complete example of a fully customized documentation website, you
-> can check out [this fork][3] of the DocC documentation that is using this
-> [theme-settings.json file][4].
+> 要查看一个完全自定义的文档网站的更完整示例，可以参考 DocC 文档的[这个分支][3]，它使用了这个 [theme-settings.json 文件][4]。
 
-### Fonts
+### 字体
 
-By default, there are two main fonts used by DocC: one for monospaced text in
-code voice and another for all other text content. With `theme-settings.json`,
-you can customize the CSS `font-family` lists for these however you choose.
+默认情况下，DocC 主要使用两种字体：一种用于代码字体中的等宽文本，另一种用于所有其他文本内容。借助 `theme-settings.json`，你可以按自己的意愿自定义这两者的 CSS `font-family` 列表。
 
-**Example**
+**示例**
 
 ```json
 {
@@ -106,16 +79,13 @@ you can customize the CSS `font-family` lists for these however you choose.
 }
 ```
 
-![A screenshot of a documentation page with custom fonts](theme-screenshot-04)
+![使用自定义字体的文档页面的屏幕截图](theme-screenshot-04)
 
-### Borders
+### 边框
 
-Another aspect of the renderer that you may wish to modify is the way that it
-applies border to certain elements. With `theme-settings.json`, you can change
-the default border radius for all elements and also individually update the
-border styles for asides, buttons, code listings, and tutorial steps.
+你可能想修改的渲染器的另一个方面，是它为某些元素应用边框的方式。借助 `theme-settings.json`，你可以更改所有元素的默认边框圆角半径，也可以分别更新旁注、按钮、代码清单和教程步骤的边框样式。
 
-**Example**
+**示例**
 
 ```json
 {
@@ -143,45 +113,37 @@ border styles for asides, buttons, code listings, and tutorial steps.
 }
 ```
 
-![A screenshot of a tutorial page with custom button
-borders](theme-screenshot-05.png)
+![按钮使用自定义边框的教程页面的屏幕截图](theme-screenshot-05.png)
 
-![A screenshot of tutorial steps with custom borders](theme-screenshot-06.png)
+![使用自定义边框的教程步骤的屏幕截图](theme-screenshot-06.png)
 
-![A screenshot of a documentation page with custom code listing and aside border
-styles](theme-screenshot-07.png)
+![代码清单和旁注使用自定义边框样式的文档页面的屏幕截图](theme-screenshot-07.png)
 
-### Icons
+### 图标
 
-It is also possible to use `theme-settings.json` to specify custom icons to use
-in place of the default ones provided by DocC. There are a few basic steps to
-follow in order to override an icon:
+你还可以使用 `theme-settings.json` 指定自定义图标，以替代 DocC 提供的默认图标。要覆盖某个图标，需要遵循以下几个基本步骤：
 
-1. Find the identifier that maps to the icon you want to override.
-2. Add this value as an `id` attribute to the new SVG icon.
-3. Associate a relative or absolute URL to the new SVG icon with the identifier
-   in `theme-settings.json`.
+1. 找到与你想覆盖的图标对应的标识符。
+2. 将该值作为 `id` 属性添加到新的 SVG 图标中。
+3. 在 `theme-settings.json` 中，将指向新 SVG 图标的相对或绝对 URL 与该标识符关联起来。
 
 > Note:
-> You can find all the possible identifier values for every valid icon kind in
-> the Open API [specification][1] for `theme-settings.json`.
+> 你可以在 `theme-settings.json` 的 Open API [规范][1]中找到每种有效图标类型的所有可能的标识符值。
 
-You can also specify a custom favicon for your documentation website by adding
-an optional `favicon.ico` file to the root of your documentation catalog.
+你还可以在文档目录的根目录中添加一个可选的 `favicon.ico` 文件，为文档网站指定自定义的网站图标。
 
-**Example**
+**示例**
 
-As a simple example, here is how you could update the icon used for articles in
-the sidebar to be a simple box:
+举个简单的例子，下面演示如何将侧边栏中文章所用的图标更新为一个简单的方框：
 
-1. Find the identifier for article icons: `"article"`
-2. Add the `id="article"` attribute to the new SVG icon: `simple-box.svg`
+1. 找到文章图标的标识符：`"article"`
+2. 将 `id="article"` 属性添加到新的 SVG 图标 `simple-box.svg` 中
     ```svg
     <svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg" id="article">
       <rect x="2" y="2" width="10" height="10" stroke="currentColor" fill="none"></rect>
     </svg>
     ```
-3. Configure `theme-settings.json` to map the URL for the new article icon
+3. 配置 `theme-settings.json`，映射新文章图标的 URL
     ```json
     {
       "theme": {
@@ -192,16 +154,13 @@ the sidebar to be a simple box:
     }
     ```
 
-![A screenshot of the sidebar using a custom icon for
-articles](theme-screenshot-08.png)
+![文章使用自定义图标的侧边栏的屏幕截图](theme-screenshot-08.png)
 
-### Metadata
+### 元数据
 
-You can specify some text that will be used in the HTML `<title>` element for
-all webpages in `theme-settings.json` in place of the default "Documentation"
-text.
+你可以在 `theme-settings.json` 中指定一些文本，用于所有网页的 HTML `<title>` 元素，以替代默认的“Documentation”文本。
 
-**Example**
+**示例**
 
 ```json
 {
@@ -211,22 +170,17 @@ text.
 }
 ```
 
-With that configuration, the title of this page would change from "Customizing
-Your Documentation Appearance | Documentation" to "Customizing Your Documentation
-Appearance | **Custom Title**".
+使用这一配置后，本页面的标题会从“Customizing Your Documentation Appearance | Documentation”变为“Customizing Your Documentation Appearance | **Custom Title**”。
 
-### Feature Flags
+### 功能标志
 
-From time to time, there may be instances of various experimental UI features
-that can be enabled or disabled using `theme-settings.json`.
+有时可能会有各种实验性的 UI 功能，可以使用 `theme-settings.json` 启用或停用。
 
-**Example**
+**示例**
 
-If you want to disable the OnThisPageNav right side navigation, you can set the
-`features.docs.onThisPageNavigator.disable` to `true`.
+如果你想停用右侧的 OnThisPageNav 导航，可以将 `features.docs.onThisPageNavigator.disable` 设为 `true`。
 
-Note that some of these flags may be dropped in the future and new ones may
-be added as necessary for other features.
+注意，其中一些标志将来可能会被移除，也可能会根据其他功能的需要添加新的标志。
 
 ```json
 {
@@ -243,15 +197,13 @@ be added as necessary for other features.
 }
 ```
 
-### Customizing the appearance of specific pages
+### 自定义特定页面的外观
 
-Aside from the customizations available via `theme-settings.json`, Swift DocC
-provides several <doc:Metadata> directives that allow you to customize just
-one specific Article page.
+除了可以通过 `theme-settings.json` 进行的自定义之外，Swift DocC 还提供了几个 <doc:Metadata> 指令，让你可以只自定义某一个特定的文章页面。
 
-Most notably:
-- ``PageImage`` allows you to set a header image of a page.
-- ``PageColor`` allows you to set an accent color of a page.
+其中最值得注意的是：
+- ``PageImage`` 让你可以设置页面的标题图片。
+- ``PageColor`` 让你可以设置页面的强调色。
 
 [1]: https://github.com/swiftlang/swift-docc/blob/main/Sources/SwiftDocC/SwiftDocC.docc/Resources/ThemeSettings.spec.json
 [2]: https://drafts.csswg.org/css-variables/

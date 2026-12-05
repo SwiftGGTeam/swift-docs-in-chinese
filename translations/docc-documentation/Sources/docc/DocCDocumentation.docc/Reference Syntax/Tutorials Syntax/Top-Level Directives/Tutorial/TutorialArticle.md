@@ -1,46 +1,46 @@
 # ``docc/Article``
 
-Displays a tutorial article page that teaches a conceptual topic about your Swift framework or package.
+显示一个教程文章页面，讲解与你的 Swift 框架或包相关的概念性主题。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - time: An integer value that represents the estimated time it takes to complete the tutorial, in minutes. **(optional)**
+    - time: 一个整数值，表示完成该教程的预计用时，以分钟为单位。（**可选**）
 
-## Overview
+## 概述
 
-The `Article` directive defines the structure of an individual tutorial article page that teaches a conceptual topic about your Swift framework or package. 
+`Article` 指令定义单个教程文章页面的结构，这种页面讲解与你的 Swift 框架或包相关的概念性主题。
 
-A tutorial article supports many of the same directives as a ``Tutorial`` directive but doesn't teach its content through interactive exercise.
+教程文章支持许多与 ``Tutorial`` 指令相同的指令，但不会通过交互式练习来讲授内容。
 
-### Contained Elements
+### 包含的元素
 
-A tutorial page can contain the following items:
+教程页面可以包含以下项目：
 
-- term ``Intro``: Engaging introductory text and an image or video to display at the top of the page. **(optional)**
-- term ``ContentAndMedia``: A grouping that contains text and an image or video. At least one `ContentAndMedia` directive is required and must be the first element within a section. **(optional)**
-- term ``Stack``: A set of horizontally arranged groupings of text and media. **(optional)**
-- term ``Assessments``: Assessments that test the reader's knowledge about the content described in the article. **(optional)**
-- term ``Image``: An image that appears on the page. **(optional)**
+- term ``Intro``: 显示在页面顶部、引人入胜的介绍文本，以及一张图片或一段视频。（**可选**）
+- term ``ContentAndMedia``: 包含文本以及一张图片或一段视频的分组。至少需要一个 `ContentAndMedia` 指令，并且它必须是小节中的第一个元素。（**可选**）
+- term ``Stack``: 一组水平排列的文本和媒体分组。（**可选**）
+- term ``Assessments``: 测试读者对文章所述内容掌握程度的评估。（**可选**）
+- term ``Image``: 显示在页面上的图片。（**可选**）
 
 ## Topics
 
-### Providing an Introduction
+### 提供介绍
 
 - ``Intro``
 
-### Customizing Page Layout
+### 自定义页面布局
 
 - ``ContentAndMedia``
 - ``Stack``
 
-### Displaying Images
+### 显示图片
 
 - ``Image``
 
-### Testing Reader Knowledge
+### 测试读者的知识
 
 - ``Assessments``
 

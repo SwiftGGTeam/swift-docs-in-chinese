@@ -1,199 +1,156 @@
 @Tutorial(time: 10) {
-    @Intro(title: "Add observability with OpenTelemetry") {
-        Export logs, metrics, and traces from the tutorial app using
-        OpenTelemetry, and visualize them with Grafana.
+    @Intro(title: "使用 OpenTelemetry 增加可观测性") {
+        使用 OpenTelemetry 从教程应用导出日志、指标和追踪数据，并通过 Grafana 将它们可视化。
     }
 
-    @Section(title: "Add telemetry dependencies") {
+    @Section(title: "添加遥测依赖") {
         @ContentAndMedia {
-            Add the OpenTelemetry and system metrics packages to the project.
+            将 OpenTelemetry 和系统指标相关的包添加到项目中。
         }
 
         @Steps {
             @Step {
-                **Add** the telemetry dependencies to `Package.swift`.
+                **添加**遥测依赖到 `Package.swift`。
 
-                Add `swift-metrics`, `swift-distributed-tracing`, `swift-otel`, and `swift-system-metrics`
-                to the package dependencies and target products.
+                将 `swift-metrics`、`swift-distributed-tracing`、`swift-otel` 和 `swift-system-metrics` 添加到包的依赖和 target 的产品中。
 
                 @Code(name: "Package.swift", file: 4-package.0.swift, previousFile: 3-package.0.swift)
             }
         }
     }
 
-    @Section(title: "Configure OpenTelemetry") {
+    @Section(title: "配置 OpenTelemetry") {
         @ContentAndMedia {
-            Configure OpenTelemetry to export logs, metrics, and traces.
-            Logs fan out to both the terminal and an external collector via
-            the OpenTelemetry Protocol (OTLP), while metrics and traces are
-            sent to the same OTLP collector.
+            配置 OpenTelemetry 以导出日志、指标和追踪数据。日志会同时分发到终端和通过 OpenTelemetry 协议（OTLP）连接的外部收集器，而指标和追踪数据则发送到同一个 OTLP 收集器。
         }
 
         @Steps {
             @Step {
-                **Add** the new imports to `Telemetry.swift`.
+                **添加**新的导入到 `Telemetry.swift`。
 
-                Import `Metrics`, `OTel`, `ServiceLifecycle`, `SystemMetrics`, and `Tracing`.
-                These provide the APIs for metrics collection, the swift-otel library
-                for exporting telemetry in the OpenTelemetry data format,
-                service lifecycle management, system-level metrics, and distributed tracing.
+                导入 `Metrics`、`OTel`、`ServiceLifecycle`、`SystemMetrics` 和 `Tracing`。它们分别提供指标收集 API、用于以 OpenTelemetry 数据格式导出遥测数据的 swift-otel 库、服务生命周期管理、系统级指标，以及分布式追踪。
 
                 @Code(name: "Telemetry.swift", file: 4-telemetry.0.swift, previousFile: 1-telemetry.0.swift)
             }
 
             @Step {
-                **Expand** the `configureTelemetry` function to set up OpenTelemetry.
+                **扩展** `configureTelemetry` 函数以设置 OpenTelemetry。
 
-                The function builds a root `Logger` that sends logs to the console and to OTel.
-                It reuses this logger for the global logging system, for OTel's own diagnostic logs,
-                and for a `SystemMetricsMonitor` that collects CPU and memory metrics. It also
-                registers the metrics and tracing backends globally. Finally, it combines all
-                OTel services into one `ServiceGroup`.
+                该函数构建一个根 `Logger`，把日志同时发送到控制台和 OTel。这个 logger 会被复用于全局日志系统、OTel 自身的诊断日志，以及收集 CPU 和内存指标的 `SystemMetricsMonitor`。该函数还会全局注册指标和追踪的后端。最后，它把所有 OTel 服务组合到一个 `ServiceGroup` 中。
 
                 @Code(name: "Telemetry.swift", file: 4-telemetry.1.swift, previousFile: 4-telemetry.0.swift)
             }
         }
     }
 
-    @Section(title: "Wire up the entry point and server") {
+    @Section(title: "连接入口点和服务器") {
         @ContentAndMedia {
-            Update the entry point to integrate the telemetry service into the application lifecycle,
-            and add HTTP tracing middleware to the server.
+            更新入口点，将遥测服务集成到应用的生命周期中，并为服务器添加 HTTP 追踪中间件。
         }
 
         @Steps {
             @Step {
-                **Edit** `Entrypoint.swift`
+                **编辑** `Entrypoint.swift`
 
-                Update the telemetry call to use the new function that returns a logger and telemetry service.
-                Add the telemetry service to the `ServiceGroup` so that it starts and
-                stops alongside the server. Because services start in array order and shut down in
-                reverse, placing telemetry first keeps it running while the server drains.
+                更新遥测相关的调用，改用返回 logger 和遥测服务的新函数。将遥测服务添加到 `ServiceGroup` 中，使其与服务器一起启动和停止。由于服务按数组顺序启动、按相反顺序关闭，把遥测放在第一位可以让它在服务器处理完剩余请求期间保持运行。
 
-                Wrap the body in swift-log's `withLogger` to bind the logger to the task-local
-                context. Anything running inside that scope — including startup and shutdown — can
-                then read it via `Logger.current` instead of having the logger passed down to it.
+                用 swift-log 的 `withLogger` 包裹函数体，将 logger 绑定到任务局部（task-local）上下文。这样在该作用域内运行的任何代码（包括启动和关闭过程）都可以通过 `Logger.current` 读取它，而无需层层传递 logger。
 
                 @Code(name: "Entrypoint.swift", file: 4-entrypoint.0.swift, previousFile: 3-entrypoint.1.swift)
             }
 
             @Step {
-                **Edit** `ServerService.swift`
+                **编辑** `ServerService.swift`
 
-                Add Vapor's `TracingMiddleware` to automatically create a trace span for every HTTP request.
-                Enable `traceAutoPropagation` so that trace context is extracted from incoming request headers
-                and propagated to outgoing calls.
+                添加 Vapor 的 `TracingMiddleware`，自动为每个 HTTP 请求创建追踪 span。启用 `traceAutoPropagation`，从传入请求的请求头中提取追踪上下文，并将其传播到对外发出的调用中。
 
                 @Code(name: "ServerService.swift", file: 4-serverservice.0.swift, previousFile: 3-serverservice.1.swift)
             }
 
             @Step {
-                **Edit** `APIHandler.swift`
+                **编辑** `APIHandler.swift`
 
-                Log inside `listTODOs` and `createTODO` using swift-log's `Logger.current`
-                task-local, which `RequestLoggerInjectionMiddleware` binds to the request's logger.
-                Because these log lines run inside the span `TracingMiddleware` starts, the metadata
-                provider attaches `trace_id` and `span_id` — giving you a concrete log line per
-                request that correlates with its trace in Grafana.
+                在 `listTODOs` 和 `createTODO` 中使用 swift-log 的任务局部值 `Logger.current` 记录日志，`RequestLoggerInjectionMiddleware` 会将它绑定到请求的 logger。由于这些日志行在 `TracingMiddleware` 启动的 span 中运行，元数据提供者会附加 `trace_id` 和 `span_id`，从而让每个请求都有一条具体的日志行，可以与 Grafana 中对应的追踪关联起来。
 
                 @Code(name: "APIHandler.swift", file: 4-apihandler.0.swift, previousFile: 3-apihandler.4.swift)
             }
         }
     }
 
-    @Section(title: "Set up the observability stack") {
+    @Section(title: "搭建可观测性技术栈") {
         @ContentAndMedia {
-            Add a Grafana container to the Docker Compose setup to collect and visualize
-            logs, metrics, and traces via the OpenTelemetry Protocol (OTLP).
+            在 Docker Compose 配置中添加一个 Grafana 容器，通过 OpenTelemetry 协议（OTLP）收集日志、指标和追踪数据并将其可视化。
         }
 
         @Steps {
             @Step {
-                **Edit** `docker-compose.yaml`
+                **编辑** `docker-compose.yaml`
 
-                Add a `grafana` service using the `grafana/otel-lgtm` image, which bundles Grafana,
-                Loki (logs), Tempo (traces), and Prometheus (metrics). Also add OTLP environment
-                variables to the `web` service so the app knows where to export telemetry.
+                添加一个使用 `grafana/otel-lgtm` 镜像的 `grafana` 服务，该镜像集成了 Grafana、Loki（日志）、Tempo（追踪）和 Prometheus（指标）。同时为 `web` 服务添加 OTLP 环境变量，让应用知道把遥测数据导出到哪里。
 
                 @Code(name: "docker-compose.yaml", file: 4-docker-compose.0.yaml, previousFile: 3-docker-compose.0.yaml)
             }
         }
     }
 
-    @Section(title: "Run and observe") {
+    @Section(title: "运行并观察") {
         @ContentAndMedia {
-            Start the observability stack, run the app, and view logs, metrics, and traces in Grafana.
+            启动可观测性技术栈，运行应用，并在 Grafana 中查看日志、指标和追踪数据。
         }
 
         @Steps {
             @Step {
-                **Restart** the infrastructure to add Grafana alongside PostgreSQL.
+                **重启**基础设施，在 PostgreSQL 之外加入 Grafana。
 
-                In the terminal that was already running `docker compose up postgres`, press
-                `Ctrl-C` and relaunch with both services. Postgres reuses the same container, so
-                the TODOs you created in the previous chapter are still there.
+                在之前运行 `docker compose up postgres` 的终端中，按 `Ctrl-C`，然后同时启动这两个服务。Postgres 会复用同一个容器，因此你在上一章中创建的 TODO 依然存在。
 
                 @Code(name: "Terminal", file: 4-bash.0.txt)
             }
 
             @Step {
-                **Restart** the app with OpenTelemetry export configured.
+                **重启**应用，并配置好 OpenTelemetry 导出。
 
-                In the terminal running `swift run SwiftServerTodos`, press `Ctrl-C`, then relaunch
-                with the OTLP exporter environment variables set. The exporter points at Grafana's
-                OTLP endpoint on the host (port `4317`).
+                在运行 `swift run SwiftServerTodos` 的终端中按 `Ctrl-C`，然后设置 OTLP 导出器的环境变量并重新启动。导出器指向主机上 Grafana 的 OTLP 端点（端口 `4317`）。
 
                 @Code(name: "Terminal 1", file: 4-bash.1.txt)
             }
 
             @Step {
-                **Generate** some traces by making requests to the service.
+                **生成**一些追踪数据：向服务发送请求。
 
-                In the existing `curl` terminal, create and list TODOs to generate HTTP trace data.
+                在已有的 `curl` 终端中，创建并列出 TODO，以生成 HTTP 追踪数据。
 
                 @Code(name: "Terminal 2", file: 4-bash-curl.0.txt)
             }
 
             @Step {
-                **Open** Grafana in your browser.
+                **打开**浏览器中的 Grafana。
 
-                Navigate to `http://localhost:3000` and open the **Explore** view. The
-                `grafana/otel-lgtm` image preconfigures three data sources you can switch
-                between at the top of the page — Loki for logs, Tempo for traces, and
-                Prometheus for metrics.
+                访问 `http://localhost:3000` 并打开 **Explore** 视图。`grafana/otel-lgtm` 镜像预先配置了三个数据源，你可以在页面顶部切换：用于日志的 Loki、用于追踪的 Tempo，以及用于指标的 Prometheus。
 
                 @Code(name: "Browser", file: 4-bash.2.0.txt)
             }
 
             @Step {
-                **Switch** to Loki to explore logs.
+                **切换**到 Loki 浏览日志。
 
-                Pick `SwiftServerTodos` as the service name to see the log lines the app just
-                emitted. Log lines written while a request was being handled carry `trace_id`
-                and `span_id` fields — expand a line to see them, and use the trace ID link
-                to jump straight to the trace in Tempo.
+                选择 `SwiftServerTodos` 作为服务名称，查看应用刚刚输出的日志行。在处理请求期间写入的日志行带有 `trace_id` 和 `span_id` 字段；展开一行即可看到它们，点击 trace ID 链接可以直接跳转到 Tempo 中对应的追踪。
 
                 @Code(name: "Browser — logs", file: 4-bash.2.1.txt)
             }
 
             @Step {
-                **Switch** to Tempo to explore traces.
+                **切换**到 Tempo 浏览追踪。
 
-                In the Search tab, pick `SwiftServerTodos` as the service name and run the
-                query to list recent HTTP requests. Click a trace to expand the span tree —
-                the Vapor request span wraps its Fluent child spans — and use the
-                **Logs for this span** link to jump back to Loki.
+                在 Search 标签页中，选择 `SwiftServerTodos` 作为服务名称并运行查询，列出最近的 HTTP 请求。点击某条追踪以展开 span 树（Vapor 请求 span 包裹着它的 Fluent 子 span），并使用 **Logs for this span** 链接跳回 Loki。
 
                 @Code(name: "Browser — traces", file: 4-bash.2.2.txt)
             }
 
             @Step {
-                **Switch** to Prometheus to explore metrics.
+                **切换**到 Prometheus 浏览指标。
 
-                Try `process_cpu_seconds_total`, `process_resident_memory_bytes`, and
-                `process_virtual_memory_bytes` to see the system metrics emitted by
-                `SystemMetricsMonitor`. Use the Metrics Explorer to browse everything else the
-                app exports.
+                试试 `process_cpu_seconds_total`、`process_resident_memory_bytes` 和 `process_virtual_memory_bytes`，查看 `SystemMetricsMonitor` 输出的系统指标。使用 Metrics Explorer 浏览应用导出的所有其他指标。
 
                 @Code(name: "Browser — metrics", file: 4-bash.2.3.txt)
             }

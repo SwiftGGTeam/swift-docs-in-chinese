@@ -8,6 +8,8 @@
 
 迁移包或其中的单个 target，以使用指定的一组特性。
 
+## 概述
+
 ```
 package migrate [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

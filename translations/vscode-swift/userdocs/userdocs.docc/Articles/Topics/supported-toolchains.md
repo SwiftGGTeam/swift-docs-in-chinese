@@ -1,32 +1,34 @@
-# Supported Toolchains
+# 支持的工具链
 
-Find out which versions of Swift the extension supports.
+了解本扩展支持哪些 Swift 版本。
 
-The Swift extension supports the following Swift toolchains:
+## 概述
+
+Swift 扩展支持以下 Swift 工具链：
  * 5.9
  * 5.10
  * 6.0
  * 6.1
  * 6.2
 
-The extension also strives to work with the latest nightly toolchains built from the main branch.
+本扩展也力求能与基于 main 分支构建的最新 nightly 工具链配合使用。
 
-Certain features of the Swift extension will only work with newer versions of the toolchains. We recommend using the latest version of the Swift toolchain to get the most benefit out of the extension. The following features only work with certain toolchains as listed:
+Swift 扩展的某些功能仅适用于较新版本的工具链。我们建议使用最新版本的 Swift 工具链，以便充分发挥本扩展的作用。以下功能仅适用于下表所列的特定工具链：
 
-Feature                    | Minimum Toolchain Required
+功能                       | 最低工具链要求
 -------------------------- | ------------------------------------- 
-Debugging with `lldb-dap`  | 6.0
+使用 `lldb-dap` 调试       | 6.0
 <doc:docc-live-preview>    | 6.2
 
-## Toolchain Management
+## 工具链管理
 
-The Swift extension automatically detects installations of the Swift toolchain in your environment. It looks for a `swift` binary available in `PATH` and, if one cannot be found, prompts you to [install a toolchain from Swift.org](https://www.swift.org/install).
+Swift 扩展会自动检测你的环境中安装的 Swift 工具链。它会查找 `PATH` 中可用的 `swift` 二进制文件；如果找不到，就会提示你[从 Swift.org 安装工具链](https://swift.swiftgg.team/install)。
 
 <div class="warning" markdown="1">
-If you install a toolchain or Swiftly while VS Code is open, you likely will need to fully quit VS Code and then reopen it. This makes sure the extension host gets the updated PATH so that extension can find the toolchain.
+如果你在 VS Code 打开期间安装了工具链或 Swiftly，很可能需要完全退出 VS Code 后再重新打开。这样可以确保扩展宿主获得更新后的 PATH，让扩展能够找到工具链。
 </div>
 
-If you have multiple Swift toolchains installed on your system, use the command `Swift: Select Toolchain...` to tell the extension which toolchain to use. The command shows you a list of all the toolchains that VS Code found on your system and lets you switch between them.
+如果你的系统上安装了多个 Swift 工具链，可以使用 `Swift: Select Toolchain...` 命令告诉扩展要使用哪个工具链。该命令会列出 VS Code 在你系统上找到的所有工具链，并让你在它们之间切换。
 
 @Video(
     source: "toolchain-selection.mp4",
@@ -34,29 +36,29 @@ If you have multiple Swift toolchains installed on your system, use the command 
     poster: "toolchain-selection.png"
 )
 
-## Swiftly Support
+## Swiftly 支持
 
-The extension supports toolchains managed by [swiftly](https://github.com/swiftlang/swiftly), the Swift toolchain installer and manager. This is the recommended way of installing Swift toolchains on macOS and Linux. For instructions on installing swiftly see the [installation instructions on Swift.org](https://www.swift.org/install). There is also a [getting started guide for swiftly on Swift.org](https://www.swift.org/swiftly/documentation/swiftly/getting-started/).
+本扩展支持由 [swiftly](https://github.com/swiftlang/swiftly) 管理的工具链。swiftly 是 Swift 工具链的安装和管理工具，也是在 macOS 和 Linux 上安装 Swift 工具链的推荐方式。关于安装 swiftly 的说明，请参阅 [Swift.org 上的安装说明](https://swift.swiftgg.team/install)。Swift.org 上还有一份 [swiftly 入门指南](https://www.swift.org/swiftly/documentation/swiftly/getting-started/)。
 
-Choose a swiftly managed toolchain to use from the `> Swift: Select Toolchain...` menu.
+从 `> Swift: Select Toolchain...` 菜单中选择一个由 swiftly 管理的工具链来使用。
 
-If you do `swiftly use` on the command line you must restart VS Code or do `> Developer: Reload Window` in order for the VS Code Swift extension to start using the new toolchain.
+如果你在命令行中执行了 `swiftly use`，必须重启 VS Code 或执行 `> Developer: Reload Window`，VS Code 的 Swift 扩展才会开始使用新的工具链。
 
-### Installing Toolchains
+### 安装工具链
 
-The Swift extension can use swiftly to install toolchains on your behalf. This allows you to discover, install, and configure Swift toolchains directly from the VS Code interface without needing to use the command line.
+Swift 扩展可以借助 swiftly 替你安装工具链。这样你就可以直接在 VS Code 界面中发现、安装和配置 Swift 工具链，而无需使用命令行。
 
-Before using the toolchain installation feature, ensure you meet the following requirements:
+在使用工具链安装功能之前，请确保满足以下要求：
 
-* **Swiftly 1.1.0 or newer** - The installation feature requires swiftly version 1.1.0 or newer. Run **`swiftly self-update`** in your terminal to get the latest version of swiftly.
-* **Administrator Privileges** - On Linux systems, `sudo` may be required to install system dependencies for the toolchain after installation.
+* **Swiftly 1.1.0 或更新版本**——安装功能需要 swiftly 1.1.0 或更新版本。在终端中运行 **`swiftly self-update`** 来获取最新版本的 swiftly。
+* **管理员权限**——在 Linux 系统上，安装后可能需要 `sudo` 来为工具链安装系统依赖。
 
-You can access the installation commands via the `Swift: Select Toolchain...` command, or by running the following commands directly:
-- **`Swift: Install Swiftly Toolchain...`** - installs stable Swift toolchains via swiftly
-- **`Swift: Install Swiftly Snapshot Toolchain...`** - installs snapshot Swift toolchains via swiftly
+你可以通过 `Swift: Select Toolchain...` 命令访问安装命令，也可以直接运行以下命令：
+- **`Swift: Install Swiftly Toolchain...`**——通过 swiftly 安装稳定版 Swift 工具链
+- **`Swift: Install Swiftly Snapshot Toolchain...`**——通过 swiftly 安装快照版 Swift 工具链
 
-### .swift-version Support
+### .swift-version 支持
 
-Swiftly can use a special `.swift-version` file in the root of your package so that you can share your toolchain preference with the rest of your team. The VS Code Swift extension respects this file if it exists and will use the toolchain specified within it to build and test your package.
+Swiftly 可以使用包根目录下一个特殊的 `.swift-version` 文件，让你与团队其他成员共享你的工具链偏好。如果该文件存在，VS Code 的 Swift 扩展会遵从它，并使用其中指定的工具链来构建和测试你的包。
 
-For more information on the `.swift-version` file see swiftly's documentation on [sharing recommended toolchain versions](https://swiftpackageindex.com/swiftlang/swiftly/main/documentation/swiftlydocs/use-toolchains#Sharing-recommended-toolchain-versions).
+关于 `.swift-version` 文件的更多信息，请参阅 swiftly 关于[共享推荐的工具链版本](https://swiftpackageindex.com/swiftlang/swiftly/main/documentation/swiftlydocs/use-toolchains#Sharing-recommended-toolchain-versions)的文档。

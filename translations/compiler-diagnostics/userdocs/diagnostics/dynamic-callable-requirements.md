@@ -1,19 +1,19 @@
-# @dynamicCallable implementation requirements (DynamicCallable)
+# @dynamicCallable 的实现要求（DynamicCallable）
 
-## Overview
+## 概述
 
-If a type is marked with the `@dynamicCallable` attribute, it must provide a valid implementation of `dynamicallyCall(withArguments:)`, `dynamicallyCall(withKeywordArguments:)`, or both. If it fails to do so, an error will be reported at compile-time. Note that an implementation of `dynamicallyCall(withKeywordArguments:)` is required to support calls with keyword arguments.
+如果一个类型被标记了 `@dynamicCallable` 特性，它就必须提供 `dynamicallyCall(withArguments:)`、`dynamicallyCall(withKeywordArguments:)` 或两者的有效实现。如果没有做到这一点，编译时就会报错。注意，要支持带关键字实参的调用，就必须实现 `dynamicallyCall(withKeywordArguments:)`。
 
-To be considered valid, an implementation of `dynamicallyCall(withArguments:)` must:
-- Be an instance method. `static` or `class` implementations are not allowed.
-- Have an argument type which conforms to the `ExpressibleByArrayLiteral` protocol. Often, this will be the built in `Array` type.
-- The return type of `dynamicallyCall(withArguments:)` may be any valid type.
+`dynamicallyCall(withArguments:)` 的实现要被视为有效，必须满足：
+- 是一个实例方法。不允许使用 `static` 或 `class` 实现。
+- 其实参类型遵循 `ExpressibleByArrayLiteral` 协议。这通常是内置的 `Array` 类型。
+- `dynamicallyCall(withArguments:)` 的返回类型可以是任何有效类型。
 
-To be considered valid, an implementation of `dynamicallyCall(withKeywordArguments:)` must:
-- Be an instance method. `static` or `class` implementations are not allowed.
-- Have an argument type which conforms to the `ExpressibleByDictionaryLiteral` protocol. This can be `Dictionary`, `KeyValuePairs` (which may be used to support duplicated keyword arguments), or some other conforming type.
-- The `Key` associated type of the argument type must conform to the `ExpressibleByStringLiteral` protocol. This type is used to represent the dynamic argument keywords.
-- The `Value` associated type of the argument type and the return type of `dynamicallyCall(withKeywordArguments:)` may be any valid types.
+`dynamicallyCall(withKeywordArguments:)` 的实现要被视为有效，必须满足：
+- 是一个实例方法。不允许使用 `static` 或 `class` 实现。
+- 其实参类型遵循 `ExpressibleByDictionaryLiteral` 协议。它可以是 `Dictionary`、`KeyValuePairs`（可用于支持重复的关键字实参），或其他遵循该协议的类型。
+- 实参类型的 `Key` 关联类型必须遵循 `ExpressibleByStringLiteral` 协议。这个类型用于表示动态实参的关键字。
+- 实参类型的 `Value` 关联类型以及 `dynamicallyCall(withKeywordArguments:)` 的返回类型可以是任何有效类型。
 
 ## See also
 

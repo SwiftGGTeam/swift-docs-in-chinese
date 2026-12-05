@@ -1,8 +1,8 @@
-# Argument matching for trailing closures (TrailingClosureMatching)
+# 尾随闭包的实参匹配（TrailingClosureMatching）
 
-## Overview
+## 概述
 
-Where trailing closures are used to pass one or more arguments to a function, the argument label for the first trailing closure is always omitted:
+当使用尾随闭包向函数传递一个或多个实参时，第一个尾随闭包的实参标签总是被省略：
 
 ```swift
 func animate(
@@ -18,7 +18,7 @@ animate(withDuration: 0.3) /* `animations:` is unwritten. */ {
 }
 ```
 
-Sometimes, an unlabeled trailing closure argument can be matched to more than one function parameter. Before Swift 5.3, the compiler would use a __backward scanning rule__ to match the unlabeled trailing closure, scanning backwards from the end of the parameter list until finding a parameter that can accept a closure argument (a function type, unconstrained generic type, `Any`, etc.):
+有时，一个无标签的尾随闭包实参可以与多个函数形参匹配。在 Swift 5.3 之前，编译器会使用**反向扫描规则**来匹配无标签的尾随闭包，即从形参列表的末尾向前扫描，直到找到一个可以接受闭包实参的形参（函数类型、无约束的泛型类型、`Any` 等）：
 
 ```swift
 animate(withDuration: 0.3) {
@@ -28,9 +28,9 @@ animate(withDuration: 0.3) {
 // error: missing argument for parameter 'animations' in call
 ```
 
-We encounter a compiler error in this example because the backward scanning rule matches the trailing closure to the `completion` parameter instead of the `animations` parameter, even though `completion` has a default value while `animations` does not.
+在这个例子中我们遇到了编译错误，因为反向扫描规则将尾随闭包匹配到了 `completion` 形参，而不是 `animations` 形参，尽管 `completion` 有默认值而 `animations` 没有。
 
-Swift 5.3 introduces a new __forward scanning rule__, which matches trailing closures to function parameters from left to right (after matching non-trailing arguments). This leads to more predictable and easy-to-understand behavior in many situations. With the new rule, the unlabeled closure in the example above is matched to the `animations` parameter, just as most users would expect:
+Swift 5.3 引入了新的**正向扫描规则**，它会（在匹配完非尾随实参之后）从左到右将尾随闭包与函数形参进行匹配。在许多情况下，这会带来更可预测、更易于理解的行为。按照新规则，上例中的无标签闭包会被匹配到 `animations` 形参，这正符合大多数用户的预期：
 
 ```swift
 animate(withDuration: 0.3) {
@@ -38,7 +38,7 @@ animate(withDuration: 0.3) {
 } // `completion` has the default value `nil`.
 ```
 
-When scanning forwards to match an unlabeled trailing closure argument, the compiler will skip any parameter that does not __structurally resemble__ a function type and also apply a __heuristic__ to skip parameters that do not require an argument in favor of a subsequent parameter that does (see below). These rules make possible the ergonomic use of a modified version of the API given in the example above, where `withDuration` has a default value:
+在正向扫描以匹配无标签的尾随闭包实参时，编译器会跳过任何在**结构上不类似**函数类型的形参，并且还会应用一种**启发式规则**，跳过那些不需要实参的形参，转而选择后面需要实参的形参（见下文）。这些规则使得上例 API 的一个修改版本（其中 `withDuration` 有默认值）也能用起来很顺手：
 
 ```swift
 func animate(
@@ -60,29 +60,29 @@ animate {
 }
 ```
 
-For source compatibility in Swift 5, the compiler will attempt to apply *both* the new forward scanning rule and the old backward scanning rule when it encounters a function call with a single trailing closure. If the forward and backward scans produce *different valid* matches of arguments to parameters, the compiler will prefer the result of the backward scanning rule and produce a warning. To silence this warning, rewrite the function call to label the argument explicitly without using trailing closure syntax.
+为了保持 Swift 5 中的源代码兼容性，当编译器遇到只有一个尾随闭包的函数调用时，它会尝试*同时*应用新的正向扫描规则和旧的反向扫描规则。如果正向扫描和反向扫描产生了*不同的有效*实参到形参的匹配，编译器会优先采用反向扫描规则的结果，并发出警告。要消除这个警告，请改写该函数调用，不使用尾随闭包语法，而是显式地为该实参加上标签。
 
-## Structural resemblance to a function type
+## 在结构上类似函数类型
 
-A parameter structurally resembles a function type if both of the following are true:
+如果以下两个条件都成立，则一个形参在结构上类似函数类型：
 
-- the parameter is not `inout`, and
-- the __adjusted type__ of the parameter is a function type.
+- 该形参不是 `inout` 的，并且
+- 该形参的**调整后类型**是函数类型。
 
-The adjusted type of the parameter is the parameter's type as it appears in the function declaration, looking through any type aliases, and performing three additional adjustments:
+形参的调整后类型，是指该形参在函数声明中出现的类型，在透过所有类型别名之后，再进行以下三项额外调整得到的类型：
 
-1. If the parameter is an `@autoclosure`, use the result type of the parameter's declared (function) type before performing the second adjustment.
-2. If the parameter is variadic, look at the base element type.
-3. Remove all outer "optional" types.
+1. 如果该形参是 `@autoclosure`，则在进行第二项调整之前，使用该形参所声明的（函数）类型的结果类型。
+2. 如果该形参是可变参数，则查看其基础元素类型。
+3. 移除所有外层的“可选”类型。
 
-## Heuristic for skipping parameters
+## 跳过形参的启发式规则
 
-To maintain source compatibility, the forward scanning rule applies an additional heuristic when matching trailing closure arguments. If:
+为了保持源代码兼容性，正向扫描规则在匹配尾随闭包实参时会应用一种额外的启发式规则。如果：
 
-- the parameter that would match an unlabeled trailing closure argument according to the forward scanning rule does not require an argument (because it is variadic or has a default argument), _and_
-- there are parameters _following_ that parameter that _do_ require an argument, which appear before the first parameter whose label matches that of the _next_ trailing closure (if any),
+- 按照正向扫描规则将与无标签尾随闭包实参匹配的那个形参不需要实参（因为它是可变参数或有默认实参），*并且*
+- 在该形参*之后*存在*确实*需要实参的形参，并且这些形参出现在第一个标签与*下一个*尾随闭包（如果有的话）的标签相匹配的形参之前，
 
-then the compiler does not match the unlabeled trailing closure to that parameter. Instead, it examines the next parameter to see if that should be matched to the unlabeled trailing closure, as in the following example:
+那么编译器不会将无标签的尾随闭包与该形参匹配，而是会检查下一个形参，看是否应将其与无标签的尾随闭包匹配，如下例所示：
 
 ```swift
 func showAlert(
@@ -111,5 +111,5 @@ showAlert(message: "Hello, World!") {
 
 ## See Also
 
-- [SE-0279: Multiple trailing closures](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0279-multiple-trailing-closures.md)
-- [SE-0286: Forward-scan matching for trailing closures](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0286-forward-scan-trailing-closures.md)
+- [SE-0279：多个尾随闭包](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0279-multiple-trailing-closures.md)
+- [SE-0286：尾随闭包的正向扫描匹配](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0286-forward-scan-trailing-closures.md)

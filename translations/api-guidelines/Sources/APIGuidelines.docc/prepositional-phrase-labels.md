@@ -1,25 +1,23 @@
-# Label prepositional phrase arguments
+# 为介词短语实参添加标签
 
-When the first argument forms part of a prepositional phrase, give it an argument label.
+当第一个实参构成介词短语的一部分时，为它添加实参标签。
 
-## Overview
+## 概述
 
-The argument label should normally begin at the preposition. For example: `x.removeBoxes(havingLength: 12)`.
+实参标签通常应该从介词开始。例如：`x.removeBoxes(havingLength: 12)`。
 
-For more on prepositional phrases, see [prepositional phrase](https://en.wikipedia.org/wiki/Adpositional_phrase#Prepositional_phrases). For more on prepositions, see [preposition](https://en.wikipedia.org/wiki/Preposition).
+关于介词短语的更多信息，请参阅[介词短语](https://en.wikipedia.org/wiki/Adpositional_phrase#Prepositional_phrases)。关于介词的更多信息，请参阅[介词](https://en.wikipedia.org/wiki/Preposition)。
 
-An exception arises when the first two arguments represent parts of
-a single abstraction.
+当前两个实参表示同一个抽象的各个部分时，会出现例外。
 
-⛔ Splitting the label across both arguments breaks the single abstraction into two disconnected phrases:
+⛔ 把标签拆分到两个实参上，会把单一的抽象拆成两个互不相连的短语：
 
 ```swift
 a.move(**toX:** b, **y:** c)
 a.fade(**fromRed:** b, **green:** c, **blue:** d)
 ```
 
-✅ In such cases, begin the argument label *after* the preposition, to
-keep the abstraction clear.
+✅ 在这种情况下，让实参标签从介词*之后*开始，以保持抽象的清晰。
 
 ```swift
 a.moveTo(**x:** b, **y:** c)

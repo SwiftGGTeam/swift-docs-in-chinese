@@ -6,15 +6,15 @@
 
 包由一个 `Package.swift` 清单文件以及源文件、资源和其他素材组成。清单文件（也称包清单）使用 [PackageDescription](https://developer.apple.com/cn/documentation/packagedescription) 模块来定义包的名称及其内容。
 
-每个包都会声明[产品](https://docs.swift.org/latest/documentation/packagedescription/product)，即该包所产出内容的列表。产品的类型包括库、可执行文件和插件：
+每个包都会声明[产品](https://docs.swiftgg.team/latest/documentation/packagedescription/product)，即该包所产出内容的列表。产品的类型包括库、可执行文件和插件：
 
 - 库定义了一个或多个可供其他代码导入的模块。
 - 可执行文件是可以由操作系统运行的程序。
 - 插件是一段可执行代码，Swift 包管理器可以用它来提供额外的命令或构建能力。
 
-包可以声明[依赖](https://docs.swift.org/latest/documentation/packagedescription/package/dependency)，这些依赖提供来自其他 Swift 包的产品。依赖也可以指向系统库或二进制（非源代码）产物。
+包可以声明[依赖](https://docs.swiftgg.team/latest/documentation/packagedescription/package/dependency)，这些依赖提供来自其他 Swift 包的产品。依赖也可以指向系统库或二进制（非源代码）产物。
 
-每个产品由一个或多个 [target](https://docs.swift.org/latest/documentation/packagedescription/target) 组成，target 是 Swift 包的基本构建单元。每个 target 指定一个模块，并且可以声明一个或多个依赖，这些依赖可以是同一个包中的其他 target，也可以是包的依赖所提供的产品。target 可以定义库、测试套件、可执行文件、宏、二进制文件等。
+每个产品由一个或多个 [target](https://docs.swiftgg.team/latest/documentation/packagedescription/target) 组成，target 是 Swift 包的基本构建单元。每个 target 指定一个模块，并且可以声明一个或多个依赖，这些依赖可以是同一个包中的其他 target，也可以是包的依赖所提供的产品。target 可以定义库、测试套件、可执行文件、宏、二进制文件等。
 
 ### 关于模块
 

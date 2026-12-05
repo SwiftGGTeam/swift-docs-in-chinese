@@ -1,14 +1,14 @@
-# Adding Tables of Data
+# 添加数据表格
 
-Arrange information into rows and columns.
+将信息排列成行和列。
 
-## Overview
+## 概述
 
-To add a table to your documentation, start a new paragraph and add the following required elements, each on its own line:
+要向文档添加表格，请另起一个段落，并添加以下必需的元素，每个元素各占一行：
 
-* A table header, with the heading text of each column, separated by pipes (`|`)
-* A separator row, with at least 3 hyphens (`-`) for each column, separated by pipes
-* One or more rows of table cells, separating each cell of formatted content by a pipe
+* 表头，包含每一列的标题文本，用竖线（`|`）分隔
+* 分隔行，每一列至少包含 3 个连字符（`-`），用竖线分隔
+* 一行或多行表格单元格，每个包含格式化内容的单元格之间用竖线分隔
  
 ```md
 Sloth speed  | Description                          
@@ -19,7 +19,7 @@ Sloth speed  | Description
 `supersonic` | Moves faster than the speed of sound
 ```
 
-The example markup above defines the table that's shown below. Each column is only as wide as its widest cell and the table is only as wide as the sum of its columns.
+上面的示例标记定义了下面显示的表格。每一列的宽度只与其最宽的单元格相同，表格的宽度也只等于各列宽度之和。
 
 Sloth speed  | Description                          
 ------------ | ------------------------------------- 
@@ -28,9 +28,9 @@ Sloth speed  | Description
 `fast`       | Moves faster than a hare            
 `supersonic` | Moves faster than the speed of sound
 
-You don't need to pad the cells to align the column separators (`|`). However, it might make your table _markup_ easier to read, especially for large or complex tables. 
+你不需要填充单元格来对齐列分隔符（`|`）。不过，这样做可能会让表格的*标记*更易于阅读，尤其是对于大型或复杂的表格。
 
-You can also define the same table with the markup that's shown below. All other examples will use padded cells for readability.
+你也可以使用下面所示的标记定义同一个表格。为了便于阅读，其他所有示例都会使用经过填充的单元格。
 
 ```md
 Sloth speed|Description
@@ -41,7 +41,7 @@ Sloth speed|Description
 `supersonic`|Moves faster than the speed of sound
 ```
 
-You can add leading and/or trailing pipes (`|`) if you find that table markup easier to read. This doesn't affect the rendered table on the page. The leading and trailing pipes _can_ be applied inconsistently for each row, but doing so may make it harder to discern the structure of the table. 
+如果你觉得这样的表格标记更易于阅读，可以添加开头和（或）结尾的竖线（`|`）。这不会影响页面上渲染出的表格。每一行的开头和结尾竖线*可以*不一致，但这样做可能会让人更难辨认表格的结构。
 
 ```md
 | Sloth speed  | Description                          |                         
@@ -52,23 +52,22 @@ You can add leading and/or trailing pipes (`|`) if you find that table markup ea
 | `supersonic` | Moves faster than the speed of sound |
 ```
 
-The content of a table cell supports the same style attributes as other text and supports links to other content, including symbols. If a table cell's content includes a pipe (`|`) you need to escape the pipe character by preceding it with a backslash 
-(`\`). For more information about styling text, see [Format Text in Bold, Italics, and Code Voice](doc:formatting-your-documentation-content#Format-Text-in-Bold,-Italics,-and-Code-Voice).
+表格单元格的内容支持与其他文本相同的样式属性，也支持指向其他内容（包括符号）的链接。如果表格单元格的内容中包含竖线（`|`），你需要在竖线字符前加一个反斜杠（`\`）进行转义。有关设置文本样式的更多信息，请参阅[以粗体、斜体和代码字体设置文本格式](doc:formatting-your-documentation-content#以粗体、斜体和代码字体设置文本格式)。
 
-> Note: A table cell can only contain a single line of formatted content. Lists, asides, code blocks, headings, and directives are not supported inside a table cell. 
+> Note: 表格单元格只能包含单行格式化内容。表格单元格中不支持列表、旁注、代码块、标题和指令。
 
-### Aligning content in a column
+### 对齐列中的内容
 
-By default, all table columns align their content to the leading edge. To change the horizontal alignment for a column, modify the table's separator row to add a colon (`:`) around the hyphens (`-`) for that column, either before the hyphens for leading alignment, before _and_ after the hyphens for center alignment, or after the hyphens for trailing alignment.
+默认情况下，所有表格列都会将内容与前缘对齐。要更改某一列的水平对齐方式，请修改表格的分隔行，在该列的连字符（`-`）周围添加冒号（`:`）：在连字符之前添加表示前缘对齐，在连字符之前*和*之后都添加表示居中对齐，在连字符之后添加表示后缘对齐。
 
-Leading  | Center   | Trailing 
+前缘对齐 | 居中对齐 | 后缘对齐
 :------- | :------: | --------:
 `:-----` | `:----:` | `-----:` 
-![Four different rectangular blocks with their left edges aligned](table-align-leading) | ![Four different rectangular blocks with their centers horizontally aligned](table-align-center) | ![Four different rectangular blocks with their right edges aligned](table-align-trailing) 
+![四个不同的矩形块，左边缘对齐](table-align-leading) | ![四个不同的矩形块，中心水平对齐](table-align-center) | ![四个不同的矩形块，右边缘对齐](table-align-trailing) 
 
-### Spanning cells across columns
+### 跨列合并单元格
 
-By default, each table cell is one column wide and one row tall. To span a table cell across multiple columns, place two or more column separators (`|`) next to each other after the cell's content. If the spanning cell is the last or only element of a row, you need to add the extra trailing pipe (`|`) for that row, otherwise DocC interprets the row as having an additional empty cell at the end. For example:
+默认情况下，每个表格单元格宽一列、高一行。要让一个表格单元格跨越多列，请在该单元格内容后面紧挨着放置两个或更多列分隔符（`|`）。如果跨列单元格是一行中的最后一个或唯一一个元素，你需要为该行添加额外的结尾竖线（`|`），否则 DocC 会认为该行末尾还有一个额外的空单元格。例如：
 
 @Row {
   @Column {
@@ -89,13 +88,13 @@ By default, each table cell is one column wide and one row tall. To span a table
   }
 }
 
-> Tip: You might find it easier to discern the structure of your table from its markup if you use trailing pipes consistently when spanning cells.  
+> Tip: 如果在跨列合并单元格时一致地使用结尾竖线，你可能会发现更容易从标记中辨认出表格的结构。
 
-A spanning cell determines its horizontal alignment from the left-most column that it spans. Going from left to right in the example below:
+跨列单元格的水平对齐方式由它所跨越的最左边一列决定。在下面的示例中，从左到右依次为：
 
- - Cells "One" and "Five" use leading alignment because they both span the first column
- - Cell "Four" uses center alignment because it spans the second column
- - Cell "Two" uses trailing alignment because it spans the third column
+ - 单元格“One”和“Five”使用前缘对齐，因为它们都跨越了第一列
+ - 单元格“Four”使用居中对齐，因为它跨越了第二列
+ - 单元格“Two”使用后缘对齐，因为它跨越了第三列
 
 @Row {
   @Column {
@@ -116,9 +115,9 @@ A spanning cell determines its horizontal alignment from the left-most column th
   }
 }
 
-### Spanning cells across rows
+### 跨行合并单元格
 
-To span a table cell across multiple rows, write the cell's content in the first row and a single caret (`^`) in one or more cells below it. For example:
+要让一个表格单元格跨越多行，请在第一行中写入该单元格的内容，并在其下方的一个或多个单元格中写入单个脱字符（`^`）。例如：
 
 @Row {
   @Column {
@@ -139,7 +138,7 @@ To span a table cell across multiple rows, write the cell's content in the first
   }
 }
 
-A table cell can span both columns and rows by combining the syntax for both. For example:
+结合使用这两种语法，表格单元格可以同时跨越多列和多行。例如：
 
 @Row {
   @Column {

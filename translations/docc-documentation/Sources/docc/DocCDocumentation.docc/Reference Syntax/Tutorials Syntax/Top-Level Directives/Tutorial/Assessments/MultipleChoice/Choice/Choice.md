@@ -1,17 +1,17 @@
 # ``docc/Choice``
 
-Defines a single choice for a multiple-choice question in the assessments section of a tutorial page.
+为教程页面评估部分中的多项选择题定义单个选项。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - isCorrect: A Boolean `true` or `false` value that denotes whether this choice is a correct or incorrect answer. **(required)**
+    - isCorrect: 布尔值 `true` 或 `false`，表示该选项是正确答案还是错误答案。（**必需**）
 
-## Overview
+## 概述
 
-Use the `Choice` directive to define a single possible answer for a multiple-choice assessment question in a tutorial. Use the `isCorrect` parameter to denote whether the choice is a correct or incorrect answer. Then, use the ``Justification`` directive to explain why. Optionally, you can display an image for a choice.
+使用 `Choice` 指令为教程中的多项选择评估题定义单个可能的答案。使用 `isCorrect` 参数表示该选项是正确答案还是错误答案。然后，使用 ``Justification`` 指令解释原因。你还可以选择为选项显示一张图片。
 
 ```
 @Tutorial(time: 30) {
@@ -37,26 +37,26 @@ Use the `Choice` directive to define a single possible answer for a multiple-cho
 }
 ```
 
-### Contained Elements
+### 包含的元素
 
-A choice can contain the following items:
+选项可以包含以下项目：
 
-- term ``Justification``: Text that explains why the choice is either correct or incorrect. **(required)**
-- term ``Image``: An image that accompanies the choice. **(optional)**
+- term ``Justification``: 解释该选项为何正确或错误的文本。（**必需**）
+- term ``Image``: 随选项一起显示的图片。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items must include a choice:
+以下项目必须包含选项：
 
 - ``MultipleChoice``
 
 ## Topics
 
-### Responding to the Choice
+### 对选项作出反馈
 
 - ``Justification``
 
-### Displaying an Image
+### 显示图片
 
 - ``Image``
 

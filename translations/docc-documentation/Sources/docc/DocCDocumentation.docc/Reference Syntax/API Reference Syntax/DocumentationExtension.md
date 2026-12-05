@@ -1,21 +1,21 @@
 # ``DocumentationExtension``
 
-Defines whether the content in a documentation extension file replaces in-source documentation or amends it (the default).
+定义文档扩展文件中的内容是替换源代码内的文档，还是对其进行补充（默认）。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - mergeBehavior: A value of `override` to replace the in-source documentation with the extension file's content. **(required)**
+    - mergeBehavior: 值 `override` 表示用扩展文件的内容替换源代码内的文档。（**必需**）
 
-## Overview
+## 概述
 
-By default, content from the documentation-extension file is added after the content from the in-source documentation for that symbol.
+默认情况下，文档扩展文件中的内容会添加在该符号源代码内文档的内容之后。
 
-Swift framework and package APIs are typically documented using comments that reside in-source, alongside the APIs themselves. In some cases, you may wish to supplement or replace in-source documentation with content from dedicated documentation extension files. To learn about this process, see <doc:adding-supplemental-content-to-a-documentation-catalog>.
+Swift 框架和包的 API 通常使用位于源代码中、紧挨着 API 本身的注释来编写文档。在某些情况下，你可能希望用专门的文档扩展文件中的内容来补充或替换源代码内的文档。要了解这一过程，请参阅 <doc:adding-supplemental-content-to-a-documentation-catalog>。
 
-Place the `DocumentationExtension` directive within a `Metadata` directive in a documentation extension file. Set the `mergeBehavior` parameter to `append` or `override` to indicate whether the extension file's content amends or replaces the in-source documentation.
+在文档扩展文件中，将 `DocumentationExtension` 指令放在 `Metadata` 指令中。将 `mergeBehavior` 参数设为 `append` 或 `override`，以表明扩展文件的内容是补充还是替换源代码内的文档。
 
 ```
 @Metadata {
@@ -24,11 +24,11 @@ Place the `DocumentationExtension` directive within a `Metadata` directive in a 
 ```
 
 > Note:
-> You can specify a `append` merge behavior but it has the same effect as not defining a `@DocumentationExtension` and results in a warning.
+> 你可以指定 `append` 合并行为，但它的效果与不定义 `@DocumentationExtension` 相同，并且会产生警告。
 
-### Containing Elements
+### 容器元素
 
-The following items can include a documentation extension element:
+以下项目可以包含文档扩展元素：
 
 - ``Metadata``
 

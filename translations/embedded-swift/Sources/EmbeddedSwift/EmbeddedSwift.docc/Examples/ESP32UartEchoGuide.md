@@ -1,14 +1,16 @@
-# Echoing UART input on the ESP32
+# 在 ESP32 上回显 UART 输入
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/esp32-uart-echo", purpose: download, label: "Open on GitHub")
 }
 
-Run a Swift UART echo program on a RISC-V ESP32 device using the ESP-IDF SDK.
+使用 ESP-IDF SDK，在基于 RISC-V 的 ESP32 设备上运行一个 Swift UART 回显程序。
 
-This example demonstrates how to use the ESP-IDF UART driver from Swift to build a simple echo application. It wraps the ESP-IDF UART APIs in a Swift-friendly `Uart` struct and redirects Swift's standard I/O (`print()` and `readLine()`) to a custom UART port, so ordinary Swift console code communicates over a serial connection. The target is the ESP32-C6, but any RISC-V based Espressif chip works.
+## 概述
 
-The Swift code initializes UART1 on GPIO20 (TX) and GPIO19 (RX), redirects `stdin`/`stdout`/`stderr` to that port, and echoes every line it reads back to the sender:
+本示例演示了如何从 Swift 中使用 ESP-IDF UART 驱动来构建一个简单的回显应用。它将 ESP-IDF UART API 封装在一个便于 Swift 使用的 `Uart` 结构体中，并将 Swift 的标准 I/O（`print()` 和 `readLine()`）重定向到一个自定义的 UART 端口，从而让普通的 Swift 控制台代码通过串口连接进行通信。目标芯片是 ESP32-C6，但任何基于 RISC-V 的 Espressif 芯片都可以使用。
+
+这段 Swift 代码在 GPIO20（TX）和 GPIO19（RX）上初始化 UART1，将 `stdin`/`stdout`/`stderr` 重定向到该端口，并将读取到的每一行回显给发送方：
 
 ```swift
 @_cdecl("app_main")
@@ -26,64 +28,64 @@ func main() {
 }
 ```
 
-## Install ESP-IDF
+## 安装 ESP-IDF
 
-Set up the [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) development environment by following the [ESP-IDF "Get Started" guide](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32c6/get-started/index.html).
+按照 [ESP-IDF“快速入门”指南](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32c6/get-started/index.html)设置 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) 开发环境。
 
-> Important: Configure your environment specifically for RISC-V based Espressif chips. Embedded Swift doesn't support Xtensa-based products.
+> Important: 请专门针对基于 RISC-V 的 Espressif 芯片配置你的环境。嵌入式 Swift 不支持基于 Xtensa 的产品。
 
-Before adding Swift, confirm that your setup can build the standard C/C++ sample projects. A good test is building and running the `get-started/hello_world` example from ESP-IDF.
+在加入 Swift 之前，请先确认你的环境能够构建标准的 C/C++ 示例项目。一个不错的测试方法是构建并运行 ESP-IDF 中的 `get-started/hello_world` 示例。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it should report a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它应当报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Source the ESP-IDF environment script to make `idf.py` available in your shell:
+执行（source）ESP-IDF 环境脚本，使 `idf.py` 在你的 shell 中可用：
 
 ```shell
 $ . <path-to-esp-idf>/export.sh
 ```
 
-Navigate to the example directory and set your target board. Any RISC-V based Espressif chip is supported:
+进入示例目录并设置目标开发板。支持任何基于 RISC-V 的 Espressif 芯片：
 
 ```shell
 $ cd esp32-uart-echo
 $ idf.py set-target esp32c6  # or esp32c3, esp32p4, etc.
 ```
 
-Build the project:
+构建项目：
 
 ```shell
 $ idf.py build
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect your ESP32 board to your Mac using USB. Then connect a USB-UART converter to the configured UART pins (example for ESP32-C6):
+用 USB 将 ESP32 开发板连接到你的 Mac。然后将 USB-UART 转换器连接到所配置的 UART 引脚（以 ESP32-C6 为例）：
 
-- TX (GPIO20) on the board to RX on the USB-UART converter
-- RX (GPIO19) on the board to TX on the USB-UART converter
-- GND on the board to GND on the USB-UART converter
+- 开发板上的 TX（GPIO20）连接到 USB-UART 转换器上的 RX
+- 开发板上的 RX（GPIO19）连接到 USB-UART 转换器上的 TX
+- 开发板上的 GND 连接到 USB-UART 转换器上的 GND
 
-Flash the firmware:
+烧录固件：
 
 ```shell
 $ idf.py flash
 ```
 
-Open a serial terminal connected to the USB-UART converter at 115200 baud:
+打开一个串口终端，以 115200 波特率连接到 USB-UART 转换器：
 
 ```shell
 $ picocom -b 115200 /dev/ttyUSB0
 ```
 
-Type text and press Enter. The board echoes the text back to you.
+输入一些文本并按下回车键。开发板会将文本回显给你。
 
-## Modify the configuration
+## 修改配置
 
-The default UART configuration in `Main.swift` uses UART1, GPIO20 for TX, GPIO19 for RX, and a baud rate of 115200. To change these settings, modify the `Uart` initialization in `Main.swift`:
+`Main.swift` 中默认的 UART 配置使用 UART1，以 GPIO20 作为 TX、GPIO19 作为 RX，波特率为 115200。要更改这些设置，请修改 `Main.swift` 中 `Uart` 的初始化代码：
 
 ```swift
 let uart = Uart(portNum: 1, txPin: 20, rxPin: 19, baudRate: 115200)

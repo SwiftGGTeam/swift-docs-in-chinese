@@ -1,4 +1,4 @@
-# Exit testing
+# 退出测试
 
 <!--
 This source file is part of the Swift.org open source project
@@ -15,13 +15,11 @@ See https://swift.org/CONTRIBUTORS.txt for Swift project authors
   @Available(Xcode, introduced: 26.0)
 }
 
-Use exit tests to test functionality that might cause a test process to exit.
+使用退出测试来测试可能导致测试进程退出的功能。
 
-## Overview
+## 概述
 
-Your code might contain calls to [`precondition()`](https://developer.apple.com/documentation/swift/precondition(_:_:file:line:)),
-[`fatalError()`](https://developer.apple.com/documentation/swift/fatalerror(_:file:line:)),
-or other functions that can cause the current process to exit. For example:
+你的代码中可能包含对 [`precondition()`](https://developer.apple.com/documentation/swift/precondition(_:_:file:line:))、[`fatalError()`](https://developer.apple.com/documentation/swift/fatalerror(_:file:line:)) 或其他可能导致当前进程退出的函数的调用。例如：
 
 ```swift
 extension Customer {
@@ -33,18 +31,13 @@ extension Customer {
 }
 ```
 
-In this function, if `food.isDelicious` or `food.isNutritious` is `false`, the
-precondition fails and Swift forces the process to exit. You can write an exit
-test to validate preconditions like the ones above and to make sure that your
-functions correctly catch invalid inputs.
+在这个函数中，如果 `food.isDelicious` 或 `food.isNutritious` 为 `false`，前置条件就会失败，Swift 会强制进程退出。你可以编写退出测试来验证上面这样的前置条件，并确保你的函数能正确捕获无效输入。
 
-- Note: Exit tests are available on macOS, Linux, FreeBSD, OpenBSD, and Windows.
+- Note: 退出测试可在 macOS、Linux、FreeBSD、OpenBSD 和 Windows 上使用。
 
-### Create an exit test
+### 创建退出测试
 
-To create an exit test, call either the ``expect(processExitsWith:observing:_:sourceLocation:performing:)``
-or the ``require(processExitsWith:observing:_:sourceLocation:performing:)``
-macro:
+要创建退出测试，请调用 ``expect(processExitsWith:observing:_:sourceLocation:performing:)`` 或 ``require(processExitsWith:observing:_:sourceLocation:performing:)`` 宏：
 
 ```swift
 @Test func `Customer won't eat food unless it's delicious`() async {
@@ -56,47 +49,29 @@ macro:
 }
 ```
 
-The closure or function reference you pass to the macro is the _body_ of the
-exit test. When an exit test is performed at runtime, the testing library starts
-a new process with the same executable as the current process. The current task
-is then suspended (as with `await`) and waits for the child process to exit.
+你传给该宏的闭包或函数引用就是退出测试的*主体*。在运行时执行退出测试时，测试库会使用与当前进程相同的可执行文件启动一个新进程。随后，当前任务会被挂起（就像使用 `await` 时那样），等待子进程退出。
 
-- Note: An exit test cannot run within another exit test.
+- Note: 一个退出测试不能在另一个退出测试中运行。
 
-The parent process doesn't call the body of the exit test. Instead, the child
-process treats the body of the exit test as its `main()` function and calls it
-directly.
+父进程不会调用退出测试的主体。相反，子进程会把退出测试的主体当作它的 `main()` 函数并直接调用它。
 
 <!-- TODO: discuss @MainActor isolation or lack thereof -->
 
-If the body returns before the child process exits, the process exits as if
-`main()` returned normally. If the body throws an error, Swift handles it as if
-it were thrown from `main()` and forces the process to exit abnormally.
+如果主体在子进程退出之前返回，进程就会像 `main()` 正常返回那样退出。如果主体抛出错误，Swift 会像处理从 `main()` 抛出的错误那样处理它，并强制进程异常退出。
 
-### Specify an exit condition
+### 指定退出条件
 
-When you create an exit test, specify how you expect the child process exits by
-passing an instance of ``ExitTest/Condition``:
+创建退出测试时，请传入一个 ``ExitTest/Condition`` 实例，来指定你预期子进程以何种方式退出：
 
-- If you expect the exit test's body to run to completion or exit normally (for
-  example, by calling [`exit(EXIT_SUCCESS)`](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/exit.3.html)
-  from the C standard library), pass ``ExitTest/Condition/success``.
-- If you expect the body to cause the child process to exit abnormally, but the
-  exact status reported by the system is not important, pass
-  ``ExitTest/Condition/failure``.
-- If you need to check for a specific exit code or signal, pass
-  ``ExitTest/Condition/exitCode(_:)`` or ``ExitTest/Condition/signal(_:)``.
+- 如果你预期退出测试的主体会运行完毕或正常退出（例如，调用 C 标准库中的 [`exit(EXIT_SUCCESS)`](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/exit.3.html)），请传入 ``ExitTest/Condition/success``。
+- 如果你预期主体会导致子进程异常退出，但系统报告的确切状态并不重要，请传入 ``ExitTest/Condition/failure``。
+- 如果你需要检查特定的退出码或信号，请传入 ``ExitTest/Condition/exitCode(_:)`` 或 ``ExitTest/Condition/signal(_:)``。
 
-When the child process exits, the parent process resumes and compares the exit
-status of the child process against the expected exit condition you passed. If
-they match, the exit test passes; otherwise, it fails and the testing library
-records an issue.
+子进程退出后，父进程会恢复运行，并将子进程的退出状态与你传入的预期退出条件进行比较。如果两者匹配，退出测试就通过；否则测试失败，测试库会记录一个问题。
 
-### Capture state from the parent process
+### 从父进程捕获状态
 
-To pass information from the parent process to the child process, you specify
-the Swift values you want to pass in a [capture list](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/closures/#Capturing-Values)
-on the exit test's body:
+要将信息从父进程传递给子进程，请在退出测试主体的[捕获列表](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/closures/#值捕获)中指定你要传递的 Swift 值：
 
 ```swift
 @Test(arguments: Food.allJunkFood)
@@ -107,13 +82,9 @@ func `Customer won't eat food unless it's nutritious`(_ food: Food) async {
 }
 ```
 
-- Note: If you use ``expect(processExitsWith:observing:_:sourceLocation:performing:)``
-  or ``require(processExitsWith:observing:_:sourceLocation:performing:)`` with a
-  Swift compiler version lower than 6.3, the macro doesn't capture state.
+- Note: 如果你在低于 6.3 版本的 Swift 编译器中使用 ``expect(processExitsWith:observing:_:sourceLocation:performing:)`` 或 ``require(processExitsWith:observing:_:sourceLocation:performing:)``，该宏不会捕获状态。
 
-If a captured value is an argument to the current function or is `self`, the
-compiler infers the value's type. Otherwise, explicitly specify the type of the
-value using the `as` operator:
+如果被捕获的值是当前函数的参数或者是 `self`，编译器会推断该值的类型。否则，请使用 `as` 运算符显式指定该值的类型：
 
 ```swift
 @Test func `Customer won't eat food unless it's nutritious`() async {
@@ -126,20 +97,13 @@ value using the `as` operator:
 }
 ```
 
-Every value you capture in an exit test must conform to [`Sendable`](https://developer.apple.com/documentation/swift/sendable)
-and [`Codable`](https://developer.apple.com/documentation/swift/codable). The
-testing library passes each value to the exit test body by performing the
-following steps:
+你在退出测试中捕获的每个值都必须遵循 [`Sendable`](https://developer.apple.com/documentation/swift/sendable) 和 [`Codable`](https://developer.apple.com/documentation/swift/codable)。测试库通过执行以下步骤，将每个值传递给退出测试主体：
 
-1. It encodes each value using [`encode(to:)`](https://developer.apple.com/documentation/swift/encodable/encode(to:))
-   in the parent process
-2. It passes the encoded value to the child process
-3. It decodes each value using [`init(from:)`](https://developer.apple.com/documentation/swift/decodable/init(from:))
-   in the child process
+1. 在父进程中使用 [`encode(to:)`](https://developer.apple.com/documentation/swift/encodable/encode(to:)) 对每个值进行编码
+2. 将编码后的值传递给子进程
+3. 在子进程中使用 [`init(from:)`](https://developer.apple.com/documentation/swift/decodable/init(from:)) 对每个值进行解码
 
-If a captured value's type does not conform to both `Sendable` and `Codable`, or
-if the value is not explicitly specified in the exit test body's capture list,
-the compiler emits an error:
+如果某个被捕获值的类型没有同时遵循 `Sendable` 和 `Codable`，或者该值没有在退出测试主体的捕获列表中显式指定，编译器就会报错：
 
 ```swift
 @Test func `Customer won't eat food unless it's nutritious`() async {
@@ -151,17 +115,11 @@ the compiler emits an error:
 }
 ```
 
-### Gather output from the child process
+### 收集子进程的输出
 
-The ``expect(processExitsWith:observing:_:sourceLocation:performing:)`` and
-``require(processExitsWith:observing:_:sourceLocation:performing:)`` macros
-return an instance of ``ExitTest/Result`` that contains information about the
-state of the child process. 
+``expect(processExitsWith:observing:_:sourceLocation:performing:)`` 和 ``require(processExitsWith:observing:_:sourceLocation:performing:)`` 宏会返回一个 ``ExitTest/Result`` 实例，其中包含有关子进程状态的信息。
 
-By default, the child process is configured without a standard output or
-standard error stream. If your test needs to review the content of either of
-these streams, pass the key path to the corresponding ``ExitTest/Result``
-property to the macro:
+默认情况下，子进程在配置时没有标准输出流或标准错误流。如果你的测试需要检查这两个流中任一个的内容，请将对应 ``ExitTest/Result`` 属性的键路径传给该宏：
 
 ```swift
 extension Customer {
@@ -188,14 +146,6 @@ extension Customer {
 }
 ```
 
-- Note: The content of the standard output and standard error streams can
-  contain any arbitrary sequence of bytes, including sequences that aren't valid
-  UTF-8 and can't be decoded by [`String.init(cString:)`](https://developer.apple.com/documentation/swift/string/init(cstring:)-6kr8s).
-  These streams are globally accessible within the child process, and any code
-  running in an exit test may write to it including the operating system and any
-  third-party dependencies you declare in your package description or Xcode
-  project.
+- Note: 标准输出流和标准错误流的内容可以包含任意字节序列，包括不是有效 UTF-8、无法用 [`String.init(cString:)`](https://developer.apple.com/documentation/swift/string/init(cstring:)-6kr8s) 解码的序列。这些流在子进程中可全局访问，在退出测试中运行的任何代码都可能向其写入内容，包括操作系统以及你在包描述或 Xcode 项目中声明的任何第三方依赖。
 
-The testing library always sets ``ExitTest/Result/exitStatus`` to the actual
-exit status of the child process (as reported by the system) even if you do not
-observe `\.exitStatus`.
+即使你没有观察 `\.exitStatus`，测试库也总会将 ``ExitTest/Result/exitStatus`` 设置为子进程的实际退出状态（由系统报告）。

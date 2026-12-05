@@ -1,15 +1,17 @@
-# Blinking an LED in Morse code on the Raspberry Pi Pico
+# 让 Raspberry Pi Pico 上的 LED 闪烁摩尔斯电码
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "RPiPicoBlinkGuide-card", alt: "A Raspberry Pi Pico board.")
 }
 
-Run a baremetal Swift program on a Raspberry Pi Pico that spells "Hello Swift!" in Morse code on the onboard LED, with no SDK or operating system.
+在 Raspberry Pi Pico 上运行一个裸机 Swift 程序，用板载 LED 以摩尔斯电码拼出“Hello Swift!”，无需任何 SDK 或操作系统。
 
-This example demonstrates how to build a baremetal Embedded Swift kernel image for the Raspberry Pi Pico's RP2040 chip from scratch, without depending on the Pico SDK. The package provides its own `RP2040` hardware abstraction layer that wraps the chip's memory-mapped registers (GPIO, clocks, resets, the SIO block, and more), a `crt0.S` startup file, and a `Package.swift` built with a custom Mach-O toolset that gets converted to the UF2 firmware format. See <doc:RPiPicoGuide> for the CMake-based Pico SDK approach to this same board.
+## 概述
 
-The `Application` entry point configures the LED pin as an output, then loops forever, blinking out the message using dots and dashes:
+本示例演示了如何在不依赖 Pico SDK 的情况下，从零开始为 Raspberry Pi Pico 的 RP2040 芯片构建一个裸机嵌入式 Swift 内核镜像。该包提供了自己的 `RP2040` 硬件抽象层，用于封装芯片的内存映射寄存器（GPIO、时钟、复位、SIO 模块等），还提供了一个 `crt0.S` 启动文件，以及一个使用自定义 Mach-O 工具集构建的 `Package.swift`，其构建结果会被转换为 UF2 固件格式。针对同一块开发板、基于 CMake 的 Pico SDK 方案，请参阅 <doc:RPiPicoGuide>。
+
+`Application` 入口点将 LED 引脚配置为输出，然后无限循环，用点和划闪烁出消息：
 
 ```swift
 import RP2040
@@ -35,31 +37,31 @@ struct Application {
 }
 ```
 
-> Note: This is a baremetal example — there's no SDK or operating system involved. See <doc:Baremetal> for general guidance on baremetal Embedded Swift development.
+> Note: 这是一个裸机示例——不涉及任何 SDK 或操作系统。关于裸机嵌入式 Swift 开发的一般性指导，请参阅 <doc:Baremetal>。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory and build it:
+进入示例目录并构建：
 
 ```shell
 $ cd rpi-pico-blink
 $ make
 ```
 
-The Makefile drives `swift build` with a custom `armv6m-apple-none-macho` triple and toolset, then converts the resulting Mach-O binary to the UF2 firmware format using `Tools/macho2uf2.py`.
+Makefile 使用自定义的 `armv6m-apple-none-macho` 三元组和工具集来驱动 `swift build`，然后使用 `Tools/macho2uf2.py` 将生成的 Mach-O 二进制文件转换为 UF2 固件格式。
 
-## Run on a device
+## 在设备上运行
 
-Connect the Pico board to your Mac using USB, and make sure it's in USB Mass Storage firmware upload mode (hold the BOOTSEL button while plugging in the board, or make sure the flash memory doesn't already contain valid firmware).
+用 USB 将 Pico 开发板连接到你的 Mac，并确保它处于 USB 大容量存储固件上传模式（在插入开发板的同时按住 BOOTSEL 按钮，或者确保闪存中尚未包含有效的固件）。
 
-Copy the UF2 firmware to the mounted volume:
+将 UF2 固件复制到已挂载的卷中：
 
 ```shell
 $ cp .build/armv6m-apple-none-macho/release/Application.uf2 /Volumes/RP2040
 ```
 
-The onboard LED blinks the message in Morse code repeatedly.
+板载 LED 会以摩尔斯电码反复闪烁出这条消息。

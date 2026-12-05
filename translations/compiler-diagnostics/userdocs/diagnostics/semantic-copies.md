@@ -1,3 +1,3 @@
-# Semantic copies (SemanticCopies)
+# 语义复制（SemanticCopies）
 
-Experimental
+实验性

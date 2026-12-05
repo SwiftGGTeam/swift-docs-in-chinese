@@ -7,6 +7,8 @@
 
 列出包中可用的 trait。
 
+## 概述
+
 ```
 package show-traits [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

@@ -6,6 +6,8 @@
 
 描述当前包。
 
+## 概述
+
 ```
 package describe [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

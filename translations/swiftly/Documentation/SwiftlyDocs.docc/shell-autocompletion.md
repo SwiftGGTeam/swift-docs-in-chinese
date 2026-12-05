@@ -1,10 +1,12 @@
-# Add shell auto-completions
+# 添加 shell 自动补全
 
-Generate shell autocompletions for swiftly.
+为 swiftly 生成 shell 自动补全。
 
-Swiftly can generate shell autocompletion scripts for your shell to automatically complete subcommands, arguments, options and flags. It does this using the [swift-argument-parser](https://apple.github.io/swift-argument-parser/documentation/argumentparser/installingcompletionscripts/), which has support for Bash, Z shell, and Fish.
+## 概述
 
-You can ask swiftly to generate the script using the hidden `--generate-completion-script` flag with the type of shell like this:
+Swiftly 可以为你的 shell 生成自动补全脚本，用于自动补全子命令、参数、选项和标志。这一功能借助 [swift-argument-parser](https://apple.github.io/swift-argument-parser/documentation/argumentparser/installingcompletionscripts/) 实现，它支持 Bash、Z shell 和 Fish。
+
+你可以使用隐藏的 `--generate-completion-script` 标志并指定 shell 类型，让 swiftly 生成脚本，如下所示：
 
 ```
 swiftly --generate-completion-script <shell>
@@ -12,13 +14,13 @@ swiftly --generate-completion-script <shell>
 
 @TabNavigator {
     @Tab("zsh") {
-        If you have [oh-my-zsh](https://ohmyz.sh/) installed then this command will install the swiftly completions into the default directory:
+        如果你安装了 [oh-my-zsh](https://ohmyz.sh/)，这条命令会把 swiftly 的补全脚本安装到默认目录中：
 
         ```
         swiftly --generate-completion-script zsh > ~/.oh-my-zsh/completions/_swiftly
         ```
 
-        Otherwise, you'll need to add a path for completion scripts to your function path, and turn on completion script autoloading. First, add these lines to ~/.zshrc:
+        否则，你需要将补全脚本所在的路径添加到函数路径中，并开启补全脚本的自动加载。首先，将以下几行添加到 ~/.zshrc：
 
         ```
         fpath=(~/.zsh/completions $fpath)
@@ -26,7 +28,7 @@ swiftly --generate-completion-script <shell>
         compinit
         ```
 
-        Next, create the completion directory and add the swiftly completions to it:
+        然后，创建补全目录，并将 swiftly 的补全脚本添加到其中：
 
         ```
         mkdir -p ~/.zsh/completions && swiftly --generate-completion-script zsh > ~/.zsh/completions/_swiftly
@@ -34,20 +36,20 @@ swiftly --generate-completion-script <shell>
     }
 
     @Tab("bash") {
-        If you have [bash-completion](https://github.com/scop/bash-completion) installed then this command will install the swiftly completions into the default directory:
+        如果你安装了 [bash-completion](https://github.com/scop/bash-completion)，这条命令会把 swiftly 的补全脚本安装到默认目录中：
 
         ```
         swiftly --generate-completion-script bash > swiftly.bash
         # copy swiftly.bash to /usr/local/etc/bash_completion.d
         ```
 
-        Without bash-completion create a directory for the completion and generate the script in there:
+        如果没有安装 bash-completion，请为补全脚本创建一个目录，并在其中生成脚本：
 
         ```
         mkdir -p ~/.bash_completions && swiftly --generate-completion-script bash > ~/.bash_completions/swiftly.bash
         ```
 
-        Add a line to source that script in your `~/.bash_profile` or `~/.bashrc` file:
+        在你的 `~/.bash_profile` 或 `~/.bashrc` 文件中添加一行，用于加载（source）该脚本：
 
         ```
         source ~/.bash_completions/swiftly.bash
@@ -55,7 +57,7 @@ swiftly --generate-completion-script <shell>
     }
 
     @Tab("fish") {
-        Generate the completion script to any path in the environment variable `$fish_completion_path`. Typically this command will generate the script in the right place:
+        将补全脚本生成到环境变量 `$fish_completion_path` 中的任一路径下。通常，这条命令会把脚本生成到正确的位置：
 
         ```
         swiftly --generate-completion-script fish > ~/.config/fish/completions/swiftly.fish
@@ -63,4 +65,4 @@ swiftly --generate-completion-script <shell>
     }
 }
 
-Once you have installed the completions you can type out a swiftly command, and press a special key (for example, tab) and the shell will show you the available subcommand, argument, or options to make it easier to assemble a working command-line.
+安装补全脚本后，你可以输入 swiftly 命令，然后按下特殊按键（例如 Tab 键），shell 就会显示可用的子命令、参数或选项，让你更轻松地拼出一条可用的命令行。

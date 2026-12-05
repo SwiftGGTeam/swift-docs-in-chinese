@@ -1,12 +1,12 @@
-# Sending closure risks causing data races (SendingClosureRisksDataRace)
+# 发送闭包有引发数据竞争的风险（SendingClosureRisksDataRace）
 
-## Overview
+## 概述
 
-Sharing mutable state between concurrent tasks can cause data races in your program. Resolve this error by only accessing mutable state in one task at a time.
+在并发任务之间共享可变状态，可能会导致程序中出现数据竞争。要解决这个错误，请确保同一时间只在一个任务中访问可变状态。
 
-If a type does not conform to `Sendable`, the compiler enforces that each instance of that type is only accessed by one concurrency domain at a time. The compiler also prevents you from capturing values in closures that are sent to another concurrency domain if the value can be accessed from the original concurrency domain too.
+如果一个类型不遵循 `Sendable`，编译器会强制要求该类型的每个实例在同一时间只被一个并发域访问。如果某个值也可以从原来的并发域访问，编译器还会阻止你在被发送到另一个并发域的闭包中捕获该值。
 
-For example:
+例如：
 
 ```swift
 class MyModel {
@@ -22,7 +22,7 @@ class MyModel {
 }
 ```
 
-The compiler diagnoses the capture of `self` in the task closure:
+编译器会对在任务闭包中捕获 `self` 报告诊断：
 
 ```
 | class MyModel {
@@ -35,9 +35,9 @@ The compiler diagnoses the capture of `self` in the task closure:
 |   }
 ```
 
-This code is invalid because the task that calls `perform()` runs concurrently with the task that calls `update()`. The `MyModel` type does not conform to `Sendable`, and it has unprotected mutable state that both concurrent tasks could access simultaneously.
+这段代码是无效的，因为调用 `perform()` 的任务与调用 `update()` 的任务是并发运行的。`MyModel` 类型不遵循 `Sendable`，并且它有未受保护的可变状态，两个并发任务可能会同时访问这些状态。
 
-To eliminate the risk of data races, all tasks that can access the `MyModel` instance must be serialized. The easiest way to accomplish this is to isolate `MyModel` to a global actor, such as the main actor:
+为了消除数据竞争的风险，所有可以访问 `MyModel` 实例的任务都必须串行化。最简单的实现方式是将 `MyModel` 隔离到一个全局 actor，例如主 actor：
 
 ```swift
 @MainActor
@@ -52,9 +52,9 @@ class MyModel {
 }
 ```
 
-This resolves the data race because the two tasks that can access the `MyModel` value must switch to the main actor to access its state and methods.
+这样就解决了数据竞争，因为可以访问 `MyModel` 值的两个任务都必须切换到主 actor 才能访问它的状态和方法。
 
-The other approach to resolving the error is to ensure that only one task has access to the `MyModel` value at a time. For example:
+解决该错误的另一种方法，是确保同一时间只有一个任务能访问 `MyModel` 值。例如：
 
 ```swift
 class MyModel {
@@ -68,4 +68,4 @@ class MyModel {
 }
 ```
 
-This code is safe from data races because the caller of `perform` cannot access the `model` parameter again after the call. The `sending` parameter modifier indicates that the implementation of the function sends the value to a different concurrency domain, so it's no longer safe to access the value in the caller. This ensures that only one task has access to the value at a time.
+这段代码不会发生数据竞争，因为 `perform` 的调用方在调用之后无法再次访问 `model` 参数。`sending` 参数修饰符表示该函数的实现会将这个值发送到另一个并发域，因此在调用方中继续访问该值已不再安全。这确保了同一时间只有一个任务能访问该值。

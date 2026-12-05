@@ -6,6 +6,8 @@
 
 移除现有的镜像。
 
+## 概述
+
 ```
 package config unset-mirror [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

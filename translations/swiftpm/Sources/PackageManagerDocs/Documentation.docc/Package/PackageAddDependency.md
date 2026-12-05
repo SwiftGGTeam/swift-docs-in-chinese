@@ -6,6 +6,8 @@
 
 向清单中添加一个包依赖。
 
+## 概述
+
 ```
 package add-dependency <dependency>
   [--package-path=<package-path>] [--cache-path=<cache-path>]

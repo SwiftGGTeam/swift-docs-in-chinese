@@ -1,35 +1,30 @@
-# Other Formatting Options
+# 其他格式选项
 
-Improve the presentation and structure of your content by incorporating special page elements.
+通过加入特殊的页面元素，改善内容的呈现方式和结构。
 
-## Overview
+## 概述
 
-DocC offers support for various types of elements such as [tables](doc:adding-tables-of-data), notes, and asides.
+DocC 支持多种类型的元素，例如[表格](doc:adding-tables-of-data)、注释和旁注。
 
-### Add Notes and Other Asides
+### 添加注释和其他旁注
 
-There may be circumstances when you want to get the reader's attention to 
-provide additional advice, or to warn them about common errors or requisite 
-configuration. For those situations, use an aside. 
+在某些情况下，你可能想要引起读者的注意，以便提供额外的建议，或者提醒他们注意常见的错误或必要的配置。在这些情况下，请使用旁注。
 
-DocC supports the following types of asides:
+DocC 支持以下类型的旁注：
 
-> Note: General information that applies to some users.
+> Note: 适用于部分用户的一般信息。
 
-> Important: Important information, such as a requirement.
+> Important: 重要信息，例如某项要求。
 
-> Warning: Critical information, like potential data loss or an irrecoverable state.
+> Warning: 关键信息，例如可能造成的数据丢失或无法恢复的状态。
 
-> Tip: Helpful information, such as shortcuts, suggestions, or hints.
+> Tip: 有用的信息，例如快捷方式、建议或提示。
 
-> Experiment: Instructional information to reinforce a learning objective, or to encourage developers to try out different parts of your framework.
+> Experiment: 用于巩固学习目标，或鼓励开发者尝试你的框架中不同部分的指导性信息。
 
-DocC supports two syntax alternatives for asides; one using Markdown's list syntax and the other using Markdown's block quote syntax.
+DocC 为旁注提供了两种可选的语法：一种使用 Markdown 的列表语法，另一种使用 Markdown 的块引用语法。
 
-For short single-line asides, these syntax alternatives differ only by their first character
----either a hyphen (`-`), asterisk (`*`), or plus sign (`+`) for the list syntax or a greater-than sign (`>`) for the quote syntax---
-followed by a space, the type of aside (case insensitive), a colon, and the formatted content of the aside.
-These examples below are all equivalent:
+对于简短的单行旁注，这两种语法仅在第一个字符上有所不同——列表语法使用连字符（`-`）、星号（`*`）或加号（`+`），引用语法使用大于号（`>`）——后面跟一个空格、旁注的类型（不区分大小写）、一个冒号，以及旁注的格式化内容。下面这些示例都是等价的：
 
 ```md
 - Note: Some information 
@@ -38,16 +33,16 @@ These examples below are all equivalent:
 > Note: Some information 
 ```
 
-The text of an aside can use the same style attributes as other text, and include links to other content, including symbols. 
+旁注的文本可以使用与其他文本相同的样式属性，也可以包含指向其他内容（包括符号）的链接。
 
-> Tip: DocC automatically capitalizes the first word of the aside's content unless that word already includes a capitalized letter. 
+> Tip: DocC 会自动将旁注内容的第一个单词首字母大写，除非该单词已经包含大写字母。
 
-If you want to include more than one paragraph of content in the aside---or include lists, code blocks, or images---then the two syntax alternatives differ in how they extend to cover those paragraphs, lists, code blocks, or images: 
+如果你想在旁注中包含多个段落的内容——或者包含列表、代码块或图片——那么这两种语法在如何扩展以涵盖这些段落、列表、代码块或图片方面有所不同：
 
-- For the list item syntax (with a `-`, `*`, or `+` prefix), you need to indent additional paragraphs, and other types of content, as far as the start of the containing list item so that the first character of that content lines up with the first letter of the type of aside.
-- For the block quote syntax (with a `-`, `*`, or `+` prefix), you need to start each line---*including* blank lines between paragraphs, and other types of content---with a greater-than sign (`>`).
+- 对于列表项语法（以 `-`、`*` 或 `+` 为前缀），你需要将额外的段落以及其他类型的内容缩进到所在列表项的起始位置，使这些内容的第一个字符与旁注类型的第一个字母对齐。
+- 对于块引用语法（以 `-`、`*` 或 `+` 为前缀），你需要在每一行——*包括*段落之间的空行以及其他类型的内容——的开头加上一个大于号（`>`）。
 
-If you prefer, both these multi-element syntaxes can sometimes be more clear when the first paragraph, after the type of tag and colon, is also on a new line:
+如果你愿意，当第一个段落也另起一行写在标签类型和冒号之后时，这两种多元素语法有时会更加清晰：
 
 @TabNavigator {
     @Tab("First paragraph on the same line as the tag") {
@@ -91,24 +86,19 @@ If you prefer, both these multi-element syntaxes can sometimes be more clear whe
 }
 
 > Tip: 
-> If you have much information to provide about a subtopic, consider using a subsection rather than a multi-paragraph aside. 
-> This can help with the flow of the text and make the information appear less visually heavy on the page.
+> 如果关于某个子主题你有很多信息要提供，可以考虑使用一个小节，而不是包含多个段落的旁注。这有助于文本的流畅性，也能让信息在页面上显得不那么厚重。
 
-### Include Special Characters in Text
+### 在文本中包含特殊字符
 
-To escape one or more special characters, precede each with a backslash 
-(`\`). 
+要转义一个或多个特殊字符，请在每个字符前加上反斜杠（`\`）。
 
-For example, to display an asterisk (`*`) at the beginning of a line and prevent 
-DocC from converting it into a bulleted list item, place a backslash immediately before it.
+例如，要在一行的开头显示一个星号（`*`），并防止 DocC 将其转换为项目符号列表项，请在它前面紧挨着放一个反斜杠。
 
 ```
 \* Not a bulleted list item.
 ```
 
-If you use single (`*`) or double (`**`) asterisks to apply italic or bold 
-styling, respectively, you can escape any asterisks that the text contains so 
-DocC doesn't prematurely terminate the styling. 
+如果你使用单个（`*`）或两个（`**`）星号来分别应用斜体或粗体样式，可以对文本中包含的星号进行转义，这样 DocC 就不会提前结束该样式。
 
 ```
 *Sloths require sustenance\* to perform activities.*
@@ -116,7 +106,6 @@ DocC doesn't prematurely terminate the styling.
 **Sloths require sustenance\*\* to perform activities.**
 ```
 
-DocC also supports the translation of hex codes and HTML entities. For example, using the hex code `\&#xa9;`
-will render as the copyright sign (&#xa9;).
+DocC 还支持转换十六进制代码和 HTML 实体。例如，使用十六进制代码 `\&#xa9;` 会被渲染为版权符号（&#xa9;）。
 
 <!-- Copyright (c) 2023-2025 Apple Inc and the Swift Project authors. All Rights Reserved. -->

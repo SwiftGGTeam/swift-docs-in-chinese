@@ -1,37 +1,38 @@
-# Uninstall Swift toolchains
+# 卸载 Swift 工具链
 
-Remove unneeded Swift toolchains.
+移除不再需要的 Swift 工具链。
 
-After installing several toolchains the list of the available toolchains may become unwieldy, and each toolchain can occupy substantial storage space.
-This guide covers how to uninstall no longer needed toolchains that were installed with swiftly.
+## 概述
 
-If you have a released version that you want to uninstall then give the exact three digit version (major, minor and patch):
+安装了多个工具链之后，可用工具链的列表可能会变得难以管理，而且每个工具链都可能占用大量存储空间。本指南介绍如何卸载那些通过 swiftly 安装、但已不再需要的工具链。
+
+如果你想卸载某个发布版本，请给出完整的三段式版本号（主版本号、次版本号和修订版本号）：
 
 ```
 $ swiftly uninstall 5.6.1
 ```
 
-When you're done working with every patch of a minor Swift release you can remove them all by omitting the patch version.
+当你不再需要某个 Swift 次版本的所有修订版本时，可以省略修订版本号，将它们全部移除。
 
 ```
 $ swiftly uninstall 5.6
 ```
 
-Snapshots can be removed individually using the version (or main) and the date.
+快照可以通过版本（或 main）加日期的方式逐个移除。
 
 ```
 $ swiftly uninstall main-snapshot-2022-08-30
 $ swiftly uninstall 5.7-snapshot-2022-08-30
 ```
 
-It can be time consuming to remove all of the snapshots that you have installed. You can remove all of the main or version snapshots with one command.
+逐个移除已安装的所有快照可能会很耗时。你可以用一条命令移除所有 main 快照或某个版本的所有快照。
 
 ```
 $ swiftly uninstall main-snapshot
 $ swiftly uninstall 5.7-snapshot
 ```
 
-You can see the installed toolchains that remain with the list subcommand:
+你可以使用 list 子命令查看剩余的已安装工具链：
 
 ```
 $ swiftly list
@@ -44,4 +45,4 @@ Installed snapshot toolchains
 -----------------------------
 ```
 
-Here you have seen how you can uninstall toolchains in different ways using swiftly to help manage your development environment.
+至此，你已经了解了如何借助 swiftly 以不同方式卸载工具链，以便管理你的开发环境。

@@ -6,6 +6,8 @@
 
 以 JSON 格式打印解析后的 Package.swift。
 
+## 概述
+
 ```
 package dump-package [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

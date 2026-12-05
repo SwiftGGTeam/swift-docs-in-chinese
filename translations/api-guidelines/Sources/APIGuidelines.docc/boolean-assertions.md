@@ -1,7 +1,7 @@
-# Boolean methods read as assertions
+# 布尔方法读起来像断言
 
-Uses of Boolean methods and properties should read as assertions about the receiver when the use is nonmutating.
+当使用是非可变的时，布尔方法和属性的使用读起来应该像是对接收者的断言。
 
-## Overview
+## 概述
 
-For example: `x.isEmpty`, `line1.intersects(line2)`.
+例如：`x.isEmpty`、`line1.intersects(line2)`。

@@ -1,14 +1,14 @@
-# Unnecessary unsafe (UnnecessaryUnsafe)
+# 不必要的 unsafe（UnnecessaryUnsafe）
 
-## Overview
+## 概述
 
-This warning is emitted when an `unsafe` marker appears on an expression that contains no unsafe operations. The marker may have been added preemptively or the unsafe operation it was needed for may no longer be considered unsafe.
+当 `unsafe` 标记出现在一个不包含任何不安全操作的表达式上时，就会发出这个警告。该标记可能是预先添加的，也可能它原本所需要的不安全操作已不再被视为不安全。
 
-This group is a subgroup of <doc:unnecessary-effect-marker>.
+该组是 <doc:unnecessary-effect-marker> 的子组。
 
-## Example
+## 示例
 
-Some APIs with 'unsafe' in their names are actually annotated with `@safe`. For example, invoking `Array.withUnsafeBytes(_:)` does not require an `unsafe` marker when `-strict-memory-safety` is specified:
+一些名称中带有“unsafe”的 API 实际上被标注为 `@safe`。例如，在指定了 `-strict-memory-safety` 时，调用 `Array.withUnsafeBytes(_:)` 并不需要 `unsafe` 标记：
 
 ```swift
 func process(_ values: [UInt8]) {
@@ -19,11 +19,11 @@ func process(_ values: [UInt8]) {
 }
 ```
 
-The call to `withUnsafeBytes(_:)` by itself is safe and the closure body performs no unsafe operations, so the outer `unsafe` is unnecessary. The unsafe operation would be using the buffer's pointer inside the closure, which can be acknowledged closer to the source of the unsafety.
+对 `withUnsafeBytes(_:)` 的调用本身是安全的，而且闭包体中没有执行任何不安全操作，因此外层的 `unsafe` 是不必要的。真正的不安全操作是在闭包内部使用缓冲区的指针，这可以在更靠近不安全来源的地方进行确认。
 
-## How to fix
+## 如何修复
 
-Remove the `unsafe` marker from the outer expression. If a use inside the closure is the actually-unsafe operation, mark only that use:
+从外层表达式中移除 `unsafe` 标记。如果闭包内部的某个用法才是真正不安全的操作，那么只标记该用法：
 
 ```swift
 func process(_ values: [UInt8]) {

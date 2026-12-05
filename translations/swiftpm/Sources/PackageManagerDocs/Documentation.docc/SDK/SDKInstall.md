@@ -7,6 +7,8 @@
 
 将指定的 Swift SDK bundle 安装到 SwiftPM 可以发现的位置。
 
+## 概述
+
 如果该 artifact bundle 位于远程位置，会先将其下载到本地文件系统。
 
 ```

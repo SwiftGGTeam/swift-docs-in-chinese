@@ -1,4 +1,4 @@
-# Associating bugs with tests
+# 将 bug 与测试关联
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,28 +10,22 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Associate bugs uncovered or verified by tests.
+关联由测试发现或验证的 bug。
 
-## Overview
+## 概述
 
-Tests allow developers to prove that the code they write is working as expected.
-If code isn't working correctly, bug trackers are often used to track the work
-necessary to fix the underlying problem. It's often useful to associate
-specific bugs with tests that reproduce them or verify they are fixed.
+测试能让开发者证明他们编写的代码按预期工作。如果代码工作不正常，通常会使用 bug 跟踪系统来跟踪修复底层问题所需的工作。将特定的 bug 与复现它们或验证它们已被修复的测试关联起来，往往很有用。
 
-- Note: "Bugs" as described in this document may also be referred to as
-  "issues." To avoid confusion with the ``Issue`` type in the testing library,
-  this document consistently refers to them as "bugs."
+- Note: 本文中所说的“bug”也可能被称为“issue”。为了避免与测试库中的 ``Issue`` 类型混淆，本文统一将它们称为“bug”。
 
-## Associate a bug with a test
+## 将 bug 与测试关联
 
-To associate a bug with a test, use one of these functions:
+要将 bug 与测试关联，请使用以下函数之一：
 - ``Trait/bug(_:_:)``
 - ``Trait/bug(_:id:_:)-10yf5``
 - ``Trait/bug(_:id:_:)-3vtpl``
 
-The first argument to these functions is a URL representing the bug in its
-bug-tracking system:
+这些函数的第一个参数是一个 URL，表示该 bug 在其 bug 跟踪系统中的位置：
 
 ```swift
 @Test("Food truck engine works", .bug("https://www.example.com/issues/12345"))
@@ -42,8 +36,7 @@ func engineWorks() async {
 }
 ```
 
-You can also specify the bug's _unique identifier_ in its bug-tracking system in
-addition to, or instead of, its URL:
+除了 URL 之外，你也可以指定该 bug 在其 bug 跟踪系统中的*唯一标识符*，或者用它来代替 URL：
 
 ```swift
 @Test(
@@ -58,17 +51,11 @@ func engineWorks() async {
 }
 ```
 
-A bug's URL is passed as a string and must be parseable according to
-[RFC&nbsp;3986](https://www.ietf.org/rfc/rfc3986.txt). A bug's unique identifier
-can be passed as an integer or as a string. For more information on the formats
-recognized by the testing library, see <doc:BugIdentifiers>.
+bug 的 URL 以字符串形式传递，并且必须能够按照 [RFC&nbsp;3986](https://www.ietf.org/rfc/rfc3986.txt) 进行解析。bug 的唯一标识符可以以整数或字符串的形式传递。关于测试库可识别的格式的更多信息，请参阅 <doc:BugIdentifiers>。
 
-## Add titles to associated bugs
+## 为关联的 bug 添加标题
 
-A bug's unique identifier or URL may be insufficient to uniquely and clearly
-identify a bug associated with a test. Bug trackers universally provide a
-"title" field for bugs that is not visible to the testing library. To add a
-bug's title to a test, include it after the bug's unique identifier or URL:
+bug 的唯一标识符或 URL 可能不足以唯一且清晰地标识与测试关联的 bug。bug 跟踪系统普遍为 bug 提供一个“标题”字段，而测试库无法看到这个字段。要将 bug 的标题添加到测试中，请将它放在 bug 的唯一标识符或 URL 之后：
 
 ```swift
 @Test(

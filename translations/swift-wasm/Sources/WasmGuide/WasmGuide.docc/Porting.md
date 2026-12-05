@@ -1,26 +1,16 @@
-# Porting code from other platforms
+# 从其他平台移植代码
 
-Make your code cross-platform and compatible with WebAssembly by checking for libraries and APIs
-available for this platform.
+通过检查该平台可用的库和 API，让你的代码跨平台并与 WebAssembly 兼容。
 
-In the currently standardized form widely supported by browsers and other hosts, WebAssembly
-is a 32-bit architecture. You have to take this into account when porting code from other
-platforms, since `Int` type is a signed 32-bit integer, and `UInt` is an unsigned 32-bit integer
-when building with Wasm. You'll need to audit codepaths that cast 64-bit integers to `Int`
-or `UInt`, and a good amount of cross-platform test coverage can help with that.
+## 概述
 
-Additionally, there are differences in APIs exposed by the standard C library and Swift core
-libraries which we discuss in the next few subsections.
+在目前已标准化、并被浏览器和其他宿主广泛支持的形式中，WebAssembly 是一种 32 位架构。从其他平台移植代码时，你必须考虑到这一点，因为在为 Wasm 构建时，`Int` 类型是有符号 32 位整数，`UInt` 是无符号 32 位整数。你需要审查那些将 64 位整数转换为 `Int` 或 `UInt` 的代码路径，而充分的跨平台测试覆盖会对此有所帮助。
 
-## `WASILibc` module
+此外，标准 C 库和 Swift 核心库所暴露的 API 也存在差异，我们将在接下来的几个小节中讨论。
 
-When porting existing projects from other platforms to Wasm you might stumble upon code that
-relies on importing a platform-specific [C
-library](https://en.wikipedia.org/wiki/C_standard_library) module directly. It looks like `import
-Glibc` on Linux, or `import Darwin` on Apple platforms. Fortunately, most of the standard C library
-APIs are available when using Swift for Wasm, you just need to use `import WASILibc` to get access to it.
-You will most likely want to preserve compatibility with other platforms, thus your imports would look
-like this:
+## `WASILibc` 模块
+
+将现有项目从其他平台移植到 Wasm 时，你可能会遇到直接导入平台特定 [C 库](https://en.wikipedia.org/wiki/C_standard_library)模块的代码。在 Linux 上它看起来像 `import Glibc`，在 Apple 平台上则是 `import Darwin`。幸运的是，在 Swift for Wasm 中，大多数标准 C 库 API 都是可用的，你只需使用 `import WASILibc` 即可访问它们。你很可能还想保持与其他平台的兼容性，因此你的导入语句看起来会是这样：
 
 ```swift
 #if canImport(Darwin)
@@ -32,65 +22,55 @@ import WASILibc
 #endif
 ```
 
-### Limitations
+### 限制
 
-WebAssembly and [WASI](https://wasi.dev/) provide a constrained environment. Multi-threading, for example,
-is an experimental feature and is only supported in development snapshots from the `main` branch. Please be aware of these limitations when
-porting your code, which also has an impact on what can be supported in the Swift
-Foundation library.
+WebAssembly 和 [WASI](https://wasi.dev/) 提供的是一个受限的环境。例如，多线程是一项实验性特性，仅在 `main` 分支的开发快照中受支持。移植代码时请注意这些限制，它们也会影响 Swift Foundation 库所能支持的内容。
 
-## Swift Foundation and Dispatch
+## Swift Foundation 与 Dispatch
 
-[The Foundation core library](https://swift.org/core-libraries/#foundation) is available in
-Wasm, but in a limited capacity. The main reason is that [the Dispatch core
-library](https://swift.org/core-libraries/#libdispatch) is unavailable, as it relies heavily on multi-threading support
-that is still experimental in Swift for WebAssembly. Many Foundation APIs rely on the presence of Dispatch under the hood. A few other types are unavailable in browsers
-or aren't standardized in WASI hosts, such as support for sockets and low-level networking,
-and they had to be disabled. These types are therefore absent in Foundation for Wasm:
+[Foundation 核心库](https://swift.org/core-libraries/#foundation)在 Wasm 中可用，但功能有限。主要原因是 [Dispatch 核心库](https://swift.org/core-libraries/#libdispatch)不可用，因为它严重依赖多线程支持，而多线程在 Swift for WebAssembly 中仍处于实验阶段。许多 Foundation API 在底层依赖 Dispatch 的存在。另有少数类型在浏览器中不可用，或者在 WASI 宿主中尚未标准化（例如对套接字和底层网络的支持），因此不得不将其禁用。所以，以下类型在 Wasm 版 Foundation 中缺失：
 
-| Type or module | Status |
+| 类型或模块 | 状态 |
 |----------------|--------|
-| `FoundationNetworking` | ❌ Unavailable |
-| `FileManager` | ✅ Available after 6.0 |
-| `Host` | ✅ Partially available after 6.0 |
-| `Notification` | ✅ Available after 6.0 |
-| `NotificationQueue` | ❌ Unavailable |
-| `NSKeyedArchiver` | ✅ Available after 6.0 |
-| `NSKeyedArchiverHelpers` | ✅ Available after 6.0 |
-| `NSKeyedCoderOldStyleArray` | ✅ Available after 6.0 |
-| `NSKeyedUnarchiver` | ✅ Available after 6.0 |
-| `NSNotification` | ✅ Available after 6.0 |
-| `NSSpecialValue` | ✅ Available after 6.0 |
-| `Port` | ✅ Available after 6.0 |
-| `PortMessage` | ✅ Available after 6.0 |
-| `Process` | ❌ Unavailable. Consider using the new `Subprocess` library available in Swift 6.2. |
-| `ProcessInfo` | ✅ Partially available after 5.7 |
-| `PropertyListEncoder` | ✅ Available after 6.0 |
-| `RunLoop` | ❌ Unavailable |
-| `Stream` | ✅ Partially available after 6.0 |
-| `SocketPort` | ❌ Unavailable |
-| `Thread` | ✅ Available in `main` development snapshots |
-| `Timer` | ❌ Unavailable |
-| `UserDefaults` | ✅ Available after 6.0 |
+| `FoundationNetworking` | ❌ 不可用 |
+| `FileManager` | ✅ 6.0 起可用 |
+| `Host` | ✅ 6.0 起部分可用 |
+| `Notification` | ✅ 6.0 起可用 |
+| `NotificationQueue` | ❌ 不可用 |
+| `NSKeyedArchiver` | ✅ 6.0 起可用 |
+| `NSKeyedArchiverHelpers` | ✅ 6.0 起可用 |
+| `NSKeyedCoderOldStyleArray` | ✅ 6.0 起可用 |
+| `NSKeyedUnarchiver` | ✅ 6.0 起可用 |
+| `NSNotification` | ✅ 6.0 起可用 |
+| `NSSpecialValue` | ✅ 6.0 起可用 |
+| `Port` | ✅ 6.0 起可用 |
+| `PortMessage` | ✅ 6.0 起可用 |
+| `Process` | ❌ 不可用。可以考虑使用 Swift 6.2 中提供的新 `Subprocess` 库。 |
+| `ProcessInfo` | ✅ 5.7 起部分可用 |
+| `PropertyListEncoder` | ✅ 6.0 起可用 |
+| `RunLoop` | ❌ 不可用 |
+| `Stream` | ✅ 6.0 起部分可用 |
+| `SocketPort` | ❌ 不可用 |
+| `Thread` | ✅ 在 `main` 开发快照中可用 |
+| `Timer` | ❌ 不可用 |
+| `UserDefaults` | ✅ 6.0 起可用 |
 
 
 ## Swift Testing
 
-The new [Swift Testing](https://developer.apple.com/documentation/testing) library is the recommended way
-to write tests for your Wasm projects. All of its cross-platform APIs are available on WebAssembly, providing a modern and expressive way to validate your code.
+新的 [Swift Testing](https://developer.apple.com/documentation/testing) 库是为 Wasm 项目编写测试的推荐方式。它所有的跨平台 API 都可以在 WebAssembly 上使用，为验证代码提供了一种现代且富有表现力的方式。
 
 ## XCTest
 
-[The swift-corelibs-xctest project](https://github.com/swiftlang/swift-corelibs-xctest) is available
-on WebAssembly platforms, and you can use it to write tests for your Wasm projects.
+[swift-corelibs-xctest 项目](https://github.com/swiftlang/swift-corelibs-xctest)可在 WebAssembly 平台上使用，你可以用它为 Wasm 项目编写测试。
 
-The following XCTest features are unavailable when targeting Wasm:
+以 Wasm 为目标时，以下 XCTest 功能不可用：
 
-| API | Status |
+| API | 状态 |
 |----------------|--------|
-| `XCTestExpectation` | ❌ Unavailable |
-| `XCTNSPredicateExpectation` | ❌ Unavailable |
-| `XCTNSNotificationExpectation` | ❌ Unavailable |
-| `XCTWaiter` | ❌ Unavailable |
-| `XCTest.perform` | ❌ Unavailable |
-| `XCTest.run` | ❌ Unavailable |
+| `XCTestExpectation` | ❌ 不可用 |
+| `XCTNSPredicateExpectation` | ❌ 不可用 |
+| `XCTNSNotificationExpectation` | ❌ 不可用 |
+| `XCTWaiter` | ❌ 不可用 |
+| `XCTest.perform` | ❌ 不可用 |
+| `XCTest.run` | ❌ 不可用 |

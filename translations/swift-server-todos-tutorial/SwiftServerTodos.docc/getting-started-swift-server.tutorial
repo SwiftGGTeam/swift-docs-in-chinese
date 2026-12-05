@@ -1,21 +1,21 @@
-@Tutorials(name: "Get Started with Swift Server") {
-    @Intro(title: "Explore Swift on the server by building a Vapor app") {
+@Tutorials(name: "Swift 服务器端入门") {
+    @Intro(title: "通过构建 Vapor 应用探索服务器端 Swift") {
         
-        Learn about cloud services in Swift by building and extending a Vapor app.
+        通过构建并扩展一个 Vapor 应用，了解如何用 Swift 开发云服务。
         
-        In this tutorial, you’ll explore building a basic service to use Swift Service Lifecycle, provide API endpoints using OpenAPI, and persist content to a database using the object-relational mapper Fluent.
+        在本教程中，你将构建一个基础服务：使用 Swift Service Lifecycle，借助 OpenAPI 提供 API 端点，并通过对象关系映射器 Fluent 将内容持久化到数据库中。
     }
 
-    @Chapter(name: "Before you begin") {
-        Getting ready to start the tutorial.
+    @Chapter(name: "开始之前") {
+        为开始本教程做好准备。
         
         @Image(source: "swift.svg", alt: "placeholder")
 
         @TutorialReference(tutorial: "doc:0-setup")
     }
     
-    @Chapter(name: "Build a basic Vapor app") {
-        Get started by building a basic Vapor app.
+    @Chapter(name: "构建一个基础的 Vapor 应用") {
+        从构建一个基础的 Vapor 应用开始。
         
         @Image(source: "Vapor 4 Logo Small.png", alt: "vapor logo")
         
@@ -25,8 +25,8 @@
         @TutorialReference(tutorial: "doc:4-telemetry")
     }
 
-    @Chapter(name: "Review and next steps") {
-        Review what you’ve learned and next steps.
+    @Chapter(name: "回顾与后续步骤") {
+        回顾你学到的内容以及后续步骤。
         
         @Image(source: "swift.svg", alt: "placeholder")
 

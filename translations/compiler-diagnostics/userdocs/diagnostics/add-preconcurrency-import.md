@@ -1,12 +1,12 @@
-# Add @preconcurrency import (AddPreconcurrencyImport)
+# 添加 @preconcurrency 导入（AddPreconcurrencyImport）
 
-## Overview
+## 概述
 
-Adding `@preconcurrency` to an import suppresses or downgrades `Sendable`-related diagnostics that originate from the imported module.
+给导入添加 `@preconcurrency`，可以抑制或降级源自被导入模块的、与 `Sendable` 相关的诊断。
 
-When a module was written before Swift concurrency was introduced, its types may not have `Sendable` conformances. Importing such a module with `@preconcurrency` tells the compiler to treat missing `Sendable` conformances from that module more leniently, suppressing warnings in `minimal` and `targeted` strict concurrency modes and downgrading errors to warnings in `complete` mode.
+如果一个模块是在 Swift 并发引入之前编写的，它的类型可能没有 `Sendable` 遵循。使用 `@preconcurrency` 导入这样的模块，会告诉编译器以更宽松的方式对待该模块中缺失的 `Sendable` 遵循：在 `minimal` 和 `targeted` 严格并发模式下抑制警告，在 `complete` 模式下把错误降级为警告。
 
-To resolve this warning, add `@preconcurrency` to the import declaration:
+要消除这条警告，请给导入声明添加 `@preconcurrency`：
 
 ```swift
 @preconcurrency import NonStrictModule

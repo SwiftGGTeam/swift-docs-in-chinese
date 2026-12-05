@@ -1,22 +1,19 @@
 # ``SwiftLinux``
 
-Build and host libraries, apps, and services on Linux.
+在 Linux 上构建和托管库、应用与服务。
 
 @Metadata {
     @DisplayName("Linux")
-    @TitleHeading("Platforms")
+    @TitleHeading("平台")
 }
 
-## Overview
+## 概述
 
-Linux is a **Tier 1** platform under
-[SP-0001, Swift Platform Support Tiers](https://github.com/swiftlang/swift-evolution/blob/main/policies/0001-platform-support-tiers.md), and a toolchain host.
-The Swift project provides official toolchain builds, so you can both
-develop and deploy Swift on Linux.
+根据 [SP-0001，Swift 平台支持分级](https://github.com/swiftlang/swift-evolution/blob/main/policies/0001-platform-support-tiers.md)，Linux 是**第 1 级**（Tier 1）平台，同时也是工具链宿主平台。Swift 项目提供官方的工具链构建版本，因此你既可以在 Linux 上开发 Swift，也可以在 Linux 上部署 Swift。
 
-### Platform support
+### 平台支持
 
-| Distribution | Minimum version |
+| 发行版 | 最低版本 |
 |---|---|
 | Ubuntu | 22.04 |
 | Debian | 12 |
@@ -24,15 +21,9 @@ develop and deploy Swift on Linux.
 | Amazon Linux | 2023 |
 | Red Hat Universal Base Image | 9 |
 
-Every supported distribution includes the same set of tools: Swift Package
-Manager, SourceKit-LSP, the LLDB debugger, and the Swift REPL.
+每个受支持的发行版都包含同一套工具：Swift 包管理器、SourceKit-LSP、LLDB 调试器和 Swift REPL。
 
-Apple Inc. owns support for Linux and requires pull request testing to pass
-before merging changes that affect it. See
-[Install Swift on Linux](https://www.swift.org/getting-started/#on-linux) to
-get started, or the full
-[platform support matrix](https://www.swift.org/platform-support/) for how
-Linux compares with every other platform Swift supports.
+Apple Inc. 负责 Linux 的支持，并要求影响 Linux 的变更在合并之前必须通过拉取请求测试。请参阅[在 Linux 上安装 Swift](https://swift.swiftgg.team/getting-started/#on-linux) 来开始使用，或者查看完整的[平台支持矩阵](https://swift.swiftgg.team/platform-support/)，了解 Linux 与 Swift 支持的其他所有平台相比如何。
 
 ## Topics
 

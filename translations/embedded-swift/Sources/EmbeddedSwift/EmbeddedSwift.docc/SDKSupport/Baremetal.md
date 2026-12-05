@@ -1,38 +1,38 @@
-# Using Embedded Swift in baremetal mode
+# 在裸机模式下使用嵌入式 Swift
 
-Program without an SDK for maximum control and minimal size.
+不借助 SDK 进行编程，以获得最大的控制权和最小的体积。
 
-## Overview
+## 概述
 
-Developing in "baremetal mode" means programming directly for the hardware without any operating system or SDK abstractions. This provides maximum control and minimum codesize, but requires deeper understanding of the hardware.
+以“裸机模式”开发，意味着直接针对硬件编程，不借助任何操作系统或 SDK 抽象。这能提供最大的控制权和最小的代码体积，但需要对硬件有更深入的了解。
 
-Embedded Swift supports true baremetal development, where you directly program hardware peripherals by manipulating memory-mapped registers. This approach is suitable for:
+嵌入式 Swift 支持真正的裸机开发，你可以通过操作内存映射寄存器来直接为硬件外设编程。这种方式适用于：
 
-- Extremely resource-constrained environments
-- Safety-critical applications that need deterministic behavior
-- Projects requiring full control over every aspect of the hardware
-- Educational purposes to understand how hardware and software interact
+- 资源极度受限的环境
+- 需要确定性行为的安全关键型应用
+- 需要完全掌控硬件方方面面的项目
+- 用于理解硬件与软件如何交互的教学目的
 
-## Key components of a baremetal project
+## 裸机项目的关键组成部分
 
-A complete baremetal project typically includes:
+一个完整的裸机项目通常包括：
 
-1. **Startup code** - Sets up the initial environment before `main()` runs
-2. **Interrupt vector table** - Maps hardware events to handler functions
-3. **Linker script** - Defines memory layout and sections
-4. **Hardware register definition code** - To interface with peripherals
-5. **Runtime support** - For example, implementations of functions like `memcpy` and `malloc`
-6. **Application logic** - Your actual embedded application code
+1. **启动代码**——在 `main()` 运行之前设置初始环境
+2. **中断向量表**——将硬件事件映射到处理函数
+3. **链接器脚本**——定义内存布局和段
+4. **硬件寄存器定义代码**——用于与外设交互
+5. **运行时支持**——例如 `memcpy` 和 `malloc` 等函数的实现
+6. **应用逻辑**——你实际的嵌入式应用代码
 
-For a full working example of all these components, see <doc:STM32BaremetalGuide>. The rest of this document provides general platform-independent guidance when working in baremetal mode. However, much of the problem space of baremetal development is outside of the scope of this documentation, and requires deeper familiary with your specific setup. This information is typically provided by your board vendor, the spec of the MCU, the ISA spec of the execution core, the C toolchain documentation, ELF file format spec, and other similar sources.
+关于包含所有这些组成部分的完整可运行示例，请参阅 <doc:STM32BaremetalGuide>。本文档的其余部分提供在裸机模式下工作时通用的、与平台无关的指导。不过，裸机开发涉及的许多问题超出了本文档的范围，需要你对自己的具体环境有更深入的了解。这些信息通常由开发板厂商、MCU 规格说明、执行核心的 ISA 规格说明、C 工具链文档、ELF 文件格式规格说明以及其他类似来源提供。
 
-## Hardware access patterns
+## 硬件访问模式
 
-### 1. Direct memory access using pointers
+### 1. 使用指针直接访问内存
 
-Note that using UnsafePointers to directly access registers at known addresses is not recommended in almost any situation because doing that correctly is tricky, it's inherently unsafe (and shifts the safety responsibility to the user) and can easily cause very hard to debug runtime problems. However, sometimes it might be neccessary to use this method.
+注意，几乎在任何情况下，都不建议使用 UnsafePointer 直接访问已知地址上的寄存器，因为要正确做到这一点很棘手，这种方式本质上是不安全的（并且会把保证安全的责任转移给使用者），还很容易导致极难调试的运行时问题。不过，有时可能确实有必要使用这种方法。
 
-One common issue when directly accessing hardware registers is that the compiler may optimize away repeated reads or writes, thinking they're redundant. This is a problem that's inherent to pointers in most programming languages (including C and C++).
+直接访问硬件寄存器时的一个常见问题是，编译器可能会认为重复的读取或写入是多余的，从而将其优化掉。这是大多数编程语言（包括 C 和 C++）中指针固有的问题。
 
 ```swift
 // Accessing a register at address 0x40010000
@@ -43,7 +43,7 @@ let gpioDataRegister = UnsafeMutablePointer<UInt32>(bitPattern: gpioBase)!
 gpioDataRegister.pointee |= (1 << 5) // Set bit 5
 ```
 
-Hardware registers are volatile - their values can change independently of your program's execution (due to hardware events, interrupts, or peripheral operation). To ensure correct behavior, you must inform the compiler that these memory locations are volatile, preventing unwanted optimizations:
+硬件寄存器是易变的（volatile）——它们的值可能独立于程序的执行而发生变化（由于硬件事件、中断或外设操作）。为了确保行为正确，你必须告知编译器这些内存位置是易变的，以防止不必要的优化：
 
 ```swift
 // Need to use these flags: -enable-experimental-feature Volatile
@@ -56,28 +56,28 @@ let gpioDataRegister = VolatileMappedRegister<UInt32>(unsafeBitPattern: gpioBase
 gpioDataRegister.store(1 << 5)
 ```
 
-Whenever possible, consider using Swift MMIO (see below) which does also provide proper volatile semantics, but more importantly provides type safety on individual registers and their fields.
+只要条件允许，请考虑使用 Swift MMIO（见下文）。它同样提供正确的易变语义，但更重要的是，它为单个寄存器及其字段提供了类型安全。
 
-### 2. Using Swift MMIO for type-safe register access
+### 2. 使用 Swift MMIO 进行类型安全的寄存器访问
 
-Swift MMIO provides strongly-typed access to memory-mapped hardware and can automatically generate register definitions from SVD files. It can provide a higher-level type-safe access to hardware registers, for example:
+Swift MMIO 为内存映射硬件提供强类型访问，并且可以根据 SVD 文件自动生成寄存器定义。它能为硬件寄存器提供更高层、类型安全的访问方式，例如：
 
 ```swift
 // Type-safe register access
 gpioa.odr.write { $0.odr5 = true } // Set pin 5 high
 ```
 
-See [Swift MMIO](https://github.com/apple/swift-mmio/) for details and <doc:STM32BaremetalGuide> for a guided example of using it.
+详情请参阅 [Swift MMIO](https://github.com/apple/swift-mmio/)，使用它的引导式示例请参阅 <doc:STM32BaremetalGuide>。
 
-## Creating a linker script and data segment relocation
+## 创建链接器脚本与数据段重定位
 
-A baremetal project requires a custom linker script to properly place code and data in memory. This is a relatively complex task to get right, and requires understanding of the memory map, flash and RAM setup of your target device, as well as understanding the ELF file format and what code/data sections do you expect your entire program to use.
+裸机项目需要一个自定义的链接器脚本，才能将代码和数据正确地放置到内存中。要做好这件事相对复杂，你需要了解目标设备的内存映射、闪存和 RAM 配置，还需要了解 ELF 文件格式，以及你预计整个程序会用到哪些代码段和数据段。
 
-Besides just defining the position of code at runtime, a linker script needs to also:
-- Handle and coordinate the initialization of "zero-fill" global variables (aka the BSS section)
-- Handle and coordinate the initialization of non-zero writable global variables (copying initial values from flash to RAM)
+除了定义代码在运行时的位置之外，链接器脚本还需要：
+- 处理并协调“零填充”全局变量（即 BSS 段）的初始化
+- 处理并协调非零可写全局变量的初始化（将初始值从闪存复制到 RAM）
 
-Here's an incomplete sketch of an example linker script:
+下面是一个不完整的示例链接器脚本草图：
 
 ```
 MEMORY
@@ -97,7 +97,7 @@ SECTIONS
 }
 ```
 
-A sketch of an example corresponding startup code (in C):
+与之对应的示例启动代码草图（用 C 编写）：
 
 ```c
 void ResetISR(void) {
@@ -120,21 +120,19 @@ void ResetISR(void) {
 }
 ```
 
-Both these code snippets are not fully functional, they are only demonstrating the complexity of what the linker script and startup code need to do to initialize global variables.
+这两段代码都不能完整运行，它们只是用来展示链接器脚本和启动代码为了初始化全局变量需要完成的工作有多复杂。
 
-Tip: If this handling is not done correctly, a typical symptom is that global variables "don't work", that is, reading from them doesn't yield the right value, and writing to them doesn't persist. A good way to double check this is by using a debugger, dumping memory at runtime and checking if it matches the virtual memory layout of the ELF file.
+Tip: 如果这部分处理不正确，典型的症状是全局变量“不起作用”，也就是说，从中读取得不到正确的值，向其写入的内容也无法保留。一个很好的复核方法是使用调试器，在运行时转储内存，并检查它是否与 ELF 文件的虚拟内存布局一致。
 
-Also, projects are often created using linker script examples copied from a manufacturers website, sample code, etc. Whilst this may often work initially, be particularly careful that .got sections are included correctly, as shown above.
-Prior to 6.5, Swift can produce position independent code (PIC) even on embedded bare metal, which may utilise a Global Offset Table (GOT).
-Ensuring, if such sections are generated, they are included in firmware, placed correctly and symbols defined by the linker take account of them, will help avoid subtle, hard to reproduce crashes in some cases.
+此外，项目经常是用从制造商网站、示例代码等处复制来的链接器脚本示例创建的。虽然这样起初往往能正常工作，但要特别注意像上面所示那样正确包含 .got 段。在 6.5 之前，即使是在嵌入式裸机环境中，Swift 也可能生成位置无关代码（PIC），而这种代码可能会用到全局偏移表（GOT）。如果生成了这类段，确保它们被包含在固件中、放置在正确的位置，并且链接器定义的符号考虑到了它们，这有助于在某些情况下避免隐蔽且难以复现的崩溃。
 
-## Vector table and interrupts
+## 向量表与中断
 
-The vector table is a critical component that maps hardware interrupts and exceptions to specific handler functions in your code. It's typically placed at the beginning of flash memory and contains function pointers that the processor uses when responding to various events.
+向量表是一个关键组成部分，它将硬件中断和异常映射到代码中特定的处理函数。它通常位于闪存的起始位置，包含处理器在响应各种事件时使用的函数指针。
 
-The processor automatically jumps to the appropriate handler when an interrupt occurs by indexing into this table. If you don't provide a specific handler, it's common to point to a default handler that can help with debugging.
+发生中断时，处理器会通过索引这张表自动跳转到相应的处理函数。如果你没有提供特定的处理函数，通常会让它指向一个有助于调试的默认处理函数。
 
-Example vector table structure:
+向量表结构示例：
 
 ```c
 // Vector table for ARM Cortex-M
@@ -147,7 +145,7 @@ __attribute__((section(".vectors"))) const void *VectorTable[] = {
 };
 ```
 
-If you want to actually handle an interrupt (for example, a GPIO or UART interrupt) in your Swift code, you can forward declare the function in C, and define it using `@cdecl` in Swift:
+如果你想在 Swift 代码中真正处理某个中断（例如 GPIO 或 UART 中断），可以在 C 中前向声明该函数，并在 Swift 中用 `@cdecl` 定义它：
 
 ```c
 // In startup.c or header file
@@ -163,18 +161,18 @@ func uartInterruptHandler() {
 }
 ```
 
-However, note that Swift currently does not provide any form of synchronization or "interrupt safety" for the code that executes the interrupt. Namely, if your interrupt handler modifies global variables that are also accessed by your main program, you need to be careful about data races and ensure proper synchronization (such as using atomic operations or disabling interrupts during critical sections). Additionally, interrupt handlers should be kept short and fast to avoid blocking other important system events.
+不过请注意，Swift 目前并不为执行中断的代码提供任何形式的同步或“中断安全”。也就是说，如果你的中断处理函数修改了主程序也会访问的全局变量，你就需要留意数据竞争，并确保进行适当的同步（例如使用原子操作，或在临界区期间禁用中断）。此外，中断处理函数应当保持简短、快速，以免阻塞其他重要的系统事件。
 
-## Building a minimal project
+## 构建最小项目
 
-To build an Embedded Swift baremetal project with SwiftPM, you will need a setup like this:
+要使用 SwiftPM 构建嵌入式 Swift 裸机项目，你需要这样的配置：
 
-- Your main application target defined in Package.swift.
-- A helper C code helper target defined in Package.swift - this will contain your C startup code, vector table and possibly an assembly file.
-- Invoke `swift build` with a `--triple` argument that specifies the target CPU architecture and output object file format.
-- Use a `toolset.json` file that defines the common Swift and C compilation flags, and linking flags. This will, for example, enable the Embedded Swift mode when compiling Swift code, and point the linker at the right linker script.
+- 在 Package.swift 中定义的主应用 target。
+- 在 Package.swift 中定义的辅助 C 代码 target——它包含你的 C 启动代码、向量表，可能还有一个汇编文件。
+- 调用 `swift build` 时传入 `--triple` 参数，指定目标 CPU 架构和输出目标文件的格式。
+- 使用一个 `toolset.json` 文件，定义通用的 Swift 和 C 编译标志以及链接标志。例如，它会在编译 Swift 代码时启用嵌入式 Swift 模式，并让链接器使用正确的链接器脚本。
 
-Example file structure:
+示例文件结构：
 
 ```
 MyBaremetalProject/
@@ -191,7 +189,7 @@ MyBaremetalProject/
 └── README.md
 ```
 
-Example toolset.json file:
+示例 toolset.json 文件：
 
 ```json
 {
@@ -211,7 +209,7 @@ Example toolset.json file:
 }
 ```
 
-Example Package.swift file:
+示例 Package.swift 文件：
 
 ```swift
 // swift-tools-version: 5.9
@@ -241,7 +239,7 @@ let package = Package(
 )
 ```
 
-Example compilation invocation:
+示例编译调用：
 
 ```bash
 swift build --triple armv7em-none-eabi --toolset toolset.json

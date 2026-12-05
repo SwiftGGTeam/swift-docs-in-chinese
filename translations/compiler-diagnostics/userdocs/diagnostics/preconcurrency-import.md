@@ -1,4 +1,3 @@
-# Extraneous @preconcurrency imports (PreconcurrencyImport)
+# 多余的 @preconcurrency 导入（PreconcurrencyImport）
 
-Warnings that diagnose `@preconcurrency import` declarations that don't need `@preconcurrency`,
-experimental and disabled by default.
+诊断不需要 `@preconcurrency` 的 `@preconcurrency import` 声明的警告，属于实验性功能，默认禁用。

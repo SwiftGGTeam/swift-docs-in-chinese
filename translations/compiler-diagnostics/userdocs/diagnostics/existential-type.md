@@ -1,68 +1,33 @@
-# Existential Types and Performance (ExistentialType)
+# 存在类型与性能（ExistentialType）
 
-## Overview
+## 概述
 
-Existential types enable runtime polymorphism by allowing a variable to store a
-type-erased value - a value whose concrete type is not known at compile time,
-but is known to conform to a specified protocol.
+存在类型允许变量存储一个经过类型擦除的值（即具体类型在编译时未知、但已知遵循某个指定协议的值），从而实现运行时多态。
 
-## Performance Costs
+## 性能开销
 
-To accommodate the variation in size and layout of the concrete values at
-runtime, existentials are implemented as containers with two main components:
+为了适应运行时具体值在大小和布局上的差异，存在类型被实现为包含两个主要组成部分的容器：
 
-1. A pointer to the heap-allocated value (values up to 24 bytes are inlined).
-2. A witness table to extract the concrete type and dispatch to the
-   corresponding concrete implementation.
+1. 一个指向堆上分配的值的指针（不超过 24 字节的值会被内联存储）。
+2. 一个见证表，用于提取具体类型并分派到相应的具体实现。
 
-This runtime abstraction imposes performance penalties rendering existentials
-undesirable for performance-critical code paths.
+这种运行时抽象会带来性能损失，使得存在类型不适合用于性能关键的代码路径。
 
-1. ***Exclusivity Enforcement*** - Existential containers obscure the concrete
-   type from the compiler, preventing static verification of Swift's [Law of
-   Exclusivity](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md).
-   This forces the compiler to insert dynamic runtime checks on each access to
-   prevent simultaneous conflicting accesses. These checks verify at runtime
-   that the existential value is not being accessed elsewhere, potentially
-   causing a runtime trap if exclusivity is violated. In tight loops or
-   performance-critical paths with frequent property or method access on
-   existentials, these dynamic exclusivity checks dominate the combined cost of
-   heap allocation and dynamic dispatch. The type-erased nature of existentials
-   makes it particularly difficult for the compiler to optimize away these
-   checks through static analysis.
+1. ***独占性强制检查***：存在容器向编译器隐藏了具体类型，使其无法静态验证 Swift 的[独占性法则](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md)。这迫使编译器在每次访问时插入动态的运行时检查，以防止同时发生相互冲突的访问。这些检查会在运行时验证该存在值没有在其他地方被访问，如果违反了独占性，就可能导致运行时陷阱（trap）。在紧凑的循环或频繁访问存在值的属性或方法的性能关键路径中，这些动态独占性检查的开销会超过堆分配和动态分派二者的开销之和。存在类型的类型擦除特性，使得编译器尤其难以通过静态分析来优化掉这些检查。
 
-2. ***Reference Counting*** - Existentials use the witness table to implement
-   retain/release operations on reference-counted values (both reference and
-   value types) during copy, move, and destroy operations. In addition to the
-   overhead of calling these functions, this indirection prevents inlining of
-   the reference counting logic.
+2. ***引用计数***：在复制、移动和销毁操作期间，存在类型会借助见证表对引用计数的值（包括引用类型和值类型）执行 retain/release 操作。除了调用这些函数的开销之外，这种间接方式还会阻止引用计数逻辑被内联。
 
-3. ***Heap Allocation*** - Existentials use heap allocation for all values
-   larger than 24 bytes, including value types like structs. Heap allocations
-   are costly, and accessing a heap-allocated value via a pointer incurs
-   indirection overhead with potential for cache misses.
+3. ***堆分配***：对于所有大于 24 字节的值，包括结构体这样的值类型，存在类型都会使用堆分配。堆分配的开销很大，而且通过指针访问堆上分配的值会带来间接访问的开销，还可能导致缓存未命中。
 
-4. ***Dynamic Dispatch*** - Method calls on existential types always use dynamic
-   dispatch via the witness table, even for non-virtual methods, since the
-   concrete type of the value is not known at compile time. Apart from the
-   overhead of calling these methods indirectly via the witness table, the
-   indirection prevents standard compiler optimizations such as function
-   inlining and specialization.
+4. ***动态分派***：由于值的具体类型在编译时未知，存在类型上的方法调用总是通过见证表进行动态分派，即使对于非虚方法也是如此。除了通过见证表间接调用这些方法的开销之外，这种间接方式还会阻止函数内联和特化等标准的编译器优化。
 
-## Alternatives
+## 替代方案
 
-Given the significant runtime costs imposed by the use of existentials, it is
-only recommended to use existentials sparingly in performance-critical code,
-preferably at API boundaries or for heterogeneous collections where performance
-is not critical. Various solutions to eliminate the use of existentials require
-redesigning the code to avoid runtime polymorphism.
+鉴于使用存在类型会带来显著的运行时开销，建议只在性能关键的代码中谨慎地使用存在类型，最好只在 API 边界处或性能不关键的异构集合中使用。消除存在类型使用的各种方案，都需要重新设计代码以避免运行时多态。
 
-### 1. Concrete Types
+### 1. 具体类型
 
-If possible, change the implementation to use concrete types. Function
-overloading can be used to implement separate functions with the same name for
-every concrete type. Knowing the exact object type at compile time enables the
-whole suite of compiler optimizations.
+如果可能，将实现改为使用具体类型。可以利用函数重载，为每个具体类型分别实现同名的函数。在编译时知道确切的对象类型，就能启用全套的编译器优化。
 
 ```swift
 protocol Editor { ... }
@@ -73,16 +38,9 @@ func moveCursor(_ emacs: Emacs) { ... }
 func moveCursor(_ vim: Vim) { ... }
 ```
 
-### 2. Generic Constraints
+### 2. 泛型约束
 
-For functions that follow the same template for all concrete types conforming to
-a protocol, [generic
-constraints](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/generics/#Type-Constraints)
-can be used instead of repeating the code manually with function overloading.
-The compiler will instantiate the code for all concrete types, ensuring static
-dispatch, inlining, stack allocation for value types, and other standard
-compiler optimizations blocked by the indirection from dynamic dispatch. This is
-especially useful for homogeneous collections.
+对于那些对遵循某个协议的所有具体类型都遵循同一模板的函数，可以使用[泛型约束](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/generics/#类型约束)，而不必借助函数重载来手动重复代码。编译器会为所有具体类型实例化这段代码，从而确保静态分派、内联、值类型的栈分配，以及其他会被动态分派的间接方式所阻碍的标准编译器优化。这对同构集合尤其有用。
 
 ```swift
 func processEditors<T: Editor>(_ editors: [T]) {
@@ -95,17 +53,9 @@ let editors: [Emacs] = [Emacs(), Emacs(), Emacs()]
 processEditors(editors)
 ```
 
-### 3. Opaque Types
+### 3. 不透明类型
 
-If a single concrete type that conforms to a protocol is being used on all
-paths, but the concrete type needs to stay hidden, consider using an [opaque
-type](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/opaquetypes/).
-Opaque types afford the flexibility of switching to a different concrete type as
-long as it conforms to the same protocol. Since the compiler knows the concrete
-type, the code will not incur any existential container overhead and method
-calls will be dispatched statically unless the opaque type is used across module
-boundaries and cross-module optimization is disabled or the function cannot be
-inlined.
+如果所有路径上使用的都是同一个遵循某协议的具体类型，但这个具体类型需要保持隐藏，那么可以考虑使用[不透明类型](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/opaquetypes/)。不透明类型提供了灵活性，只要遵循同一个协议，就可以切换到不同的具体类型。由于编译器知道具体类型，代码不会产生任何存在容器的开销，方法调用也会被静态分派，除非不透明类型跨模块边界使用并且跨模块优化被禁用，或者函数无法被内联。
 
 ```swift
 func instantiateBestEditor() -> some Editor {
@@ -119,14 +69,9 @@ func getDeprecatedEditorPair() -> (some Editor, some Editor) {
 }
 ```
 
-### 4. Enum Types
+### 4. 枚举类型
 
-Use an
-[enum](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/enumerations/)
-to model the domain if there is a known fixed set of types conforming to a
-protocol that cannot be extended by clients. Dispatch on `enum` cases incurs no
-overhead since it is optimized to a jump table. There is also no performance
-loss from pointer indirection since enums are stack allocated.
+如果遵循某个协议的类型是一组已知的固定类型，并且客户端无法扩展，那么可以使用[枚举](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/enumerations/)来对该领域建模。对 `enum` 成员进行分派不会产生任何开销，因为它会被优化为跳转表。由于枚举是在栈上分配的，也不会因指针间接访问而造成性能损失。
 
 ```swift
 enum Editor {
@@ -142,19 +87,9 @@ enum Editor {
 }
 ```
 
-### 5. Type Erasure
+### 5. 类型擦除
 
-Type erasure is a technique that hides the concrete types of constrained objects
-behind a single type. Conceptually, this technique involves explicitly
-implementing a witness-table-like functionality in Swift, mimicking existential
-containers. This is particulary useful for heterogeneous collections. In the
-following example, we intend to call `moveCursor` on a heterogeneous collection
-of `Editor` types. So we wrap all `Editor` types inside an `AnyEditor` struct
-that implements a generic initializer to capture the concrete type and invoke
-its `moveCursor` implementation inside a closure. This approach can be easily
-extended to other methods. While the code still incurs the indirection cost of
-invoking the methods via closures, it can be controlled and limited to specific
-methods.
+类型擦除是一种将受约束对象的具体类型隐藏在单一类型背后的技术。从概念上讲，这种技术需要在 Swift 中显式地实现类似见证表的功能，以模仿存在容器。这对异构集合尤其有用。在下面的例子中，我们打算在一个由 `Editor` 类型组成的异构集合上调用 `moveCursor`。因此，我们将所有 `Editor` 类型都包装在一个 `AnyEditor` 结构体中，这个结构体实现了一个泛型构造器来捕获具体类型，并在一个闭包中调用该类型的 `moveCursor` 实现。这种方法可以很容易地扩展到其他方法。虽然这段代码仍然会产生通过闭包调用方法的间接开销，但这种开销是可控的，并且可以限制在特定的方法上。
 
 ```swift
 struct AnyEditor: Editor {
@@ -175,12 +110,6 @@ let editors: [AnyEditor] = [
 ]
 ```
 
-## Summary
+## 总结
 
-Existential types trade performance for flexibility - values are heap allocated
-and accessed indirectly through a pointer, reference counting is not inlined,
-and methods are dispatched dynamically. It is strongly recommended to refactor
-hot paths in the code to eliminate runtime polymorphism. Use concrete types,
-generic constraints, or opaque types to ensure that the types are known at
-compile time. Use enum if the set of cases is fixed and known ahead-of-time. Use
-type erasure for heterogeneous collections.
+存在类型以性能为代价换取灵活性：值在堆上分配并通过指针间接访问，引用计数不会被内联，方法也会被动态分派。强烈建议重构代码中的热点路径，以消除运行时多态。使用具体类型、泛型约束或不透明类型，来确保类型在编译时已知。如果成员集合是固定且预先已知的，就使用枚举。对于异构集合，使用类型擦除。

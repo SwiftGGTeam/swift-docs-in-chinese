@@ -1,16 +1,16 @@
-# Unknown warning group (UnknownWarningGroup)
+# 未知的警告组（UnknownWarningGroup）
 
-Warnings for unrecognized warning groups specified in `-Wwarning` or `-Werror`.
+针对 `-Wwarning` 或 `-Werror` 中指定的无法识别的警告组发出的警告。
 
 
-## Overview
+## 概述
 
 ```sh
 swiftc -Werror non_existing_group file.swift
 <unknown>:0: warning: unknown warning group: 'non_existing_group'
 ```
 
-Such warnings are emitted after the behavior for all specified warning groups has been processed, which means their behavior can also be specified. For example:
+此类警告是在处理完所有指定警告组的行为之后才发出的，这意味着它们的行为同样可以被指定。例如：
 
 ```sh
 swiftc -Werror UnknownWarningGroup -Werror non_existing_group file.swift

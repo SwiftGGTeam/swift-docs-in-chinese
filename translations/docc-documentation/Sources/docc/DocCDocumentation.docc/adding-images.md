@@ -1,39 +1,35 @@
-# Adding Images to Your Content
+# 在内容中添加图片
 
-Elevate your content's visual appeal by adding images.
+通过添加图片提升内容的视觉吸引力。
 
-## Overview
+## 概述
 
-DocC extends Markdown's image support so you can provide appearance and 
-display scale-aware versions of an image. You use specific components to create image filenames, and DocC uses the most appropriate version of the image when displaying your documentation.
+DocC 扩展了 Markdown 对图片的支持，让你可以为图片提供适配外观模式和显示比例的不同版本。你使用特定的组成部分来创建图片文件名，DocC 在显示文档时会使用最合适的图片版本。
 
-![An image of a filename that's split into four labeled sections to highlight the individual components. From left to right, the components are the image name, the appearance mode, the display scale, and the file extension.](docc-image-filename)
+![一个图片文件名被拆分为四个带标注的部分，以突出显示各个组成部分。从左到右依次为图片名称、外观模式、显示比例和文件扩展名。](docc-image-filename)
 
-| Component | Description |
+| 组成部分 | 描述 |
 | --- | --- |
-| Image name | **Required**. Identifies the image within the documentation catalog. The name must be unique across all images in the catalog, even if you store them in separate folders. |
-| Appearance | **Optional**. Identifies the appearance mode in which DocC uses the image. Add `~dark` directly after the image name to identify the image as a dark mode variant. |
-| Display scale | **Optional**. Identifies the display scale at which DocC uses the image. Possible values are `@1x`, `@2x`, and `@3x`. When specifying a display scale, add it directly before the file extension. |
-| File extension | **Required**. Identifies the type of image. The supported file extensions are `png`, `jpg`, `jpeg`, `svg` and `gif`. |
+| 图片名称 | **必需**。在文档目录中标识该图片。该名称在目录的所有图片中必须唯一，即使你将它们存放在不同的文件夹中也是如此。 |
+| 外观 | **可选**。标识 DocC 在哪种外观模式下使用该图片。在图片名称后直接加上 `~dark`，即可将该图片标识为深色模式变体。 |
+| 显示比例 | **可选**。标识 DocC 在哪种显示比例下使用该图片。可能的值为 `@1x`、`@2x` 和 `@3x`。指定显示比例时，请将其直接加在文件扩展名之前。 |
+| 文件扩展名 | **必需**。标识图片的类型。支持的文件扩展名为 `png`、`jpg`、`jpeg`、`svg` 和 `gif`。 |
 
-> Tip: To best support your readers, provide images in standard resolution and `@2x` scale.
+> Tip: 为了更好地服务读者，请提供标准分辨率和 `@2x` 比例的图片。
 
-For example, the following are all valid DocC image filenames:
+例如，以下都是有效的 DocC 图片文件名：
 
-- term `sloth.png`: An image that's independent of all appearance modes and display scales.
-- term `sloth~dark.png`: An image that's specific to dark mode, but is display-scale independent.
-- term `sloth~dark@2x.png`: An image that's specific to dark mode and the 2× display scale.
+- term `sloth.png`: 与所有外观模式和显示比例都无关的图片。
+- term `sloth~dark.png`: 专用于深色模式、但与显示比例无关的图片。
+- term `sloth~dark@2x.png`: 专用于深色模式和 2× 显示比例的图片。
 
-> Important: Include the image files in your documentation catalog. For more information, see <doc:documenting-a-swift-framework-or-package>.
+> Important: 请将图片文件放入你的文档目录中。有关更多信息，请参阅 <doc:documenting-a-swift-framework-or-package>。
 
-To add an image, use an exclamation mark (`!`), a set of brackets 
-(`[]`), and a set of parentheses (`()`).
+要添加图片，请使用一个感叹号（`!`）、一对方括号（`[]`）和一对圆括号（`()`）。
 
-Within the brackets, add a description of the image. This text, otherwise known as _alternative text_, is used by screen readers for people who have vision difficulties. Provide enough detail to describe the image so that people can understand what the image shows.  
+在方括号中添加对图片的描述。这段文本也称为*替代文本*，屏幕阅读器会为有视觉障碍的人朗读它。请提供足够的细节来描述图片，让人们能够理解图片展示的内容。
 
-Within the parentheses, include only the image name. Omit the appearance, 
-display scale, and file extension components. Don't include the path to the 
-image.
+在圆括号中只写图片名称。省略外观、显示比例和文件扩展名部分，也不要包含图片的路径。
 
 ```markdown
 ![A sloth hanging off a tree.](sloth)

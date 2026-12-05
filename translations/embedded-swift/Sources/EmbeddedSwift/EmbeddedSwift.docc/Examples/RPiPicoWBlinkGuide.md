@@ -1,15 +1,17 @@
-# Blinking an LED in Morse code on the Raspberry Pi Pico W with the Pico SDK
+# 使用 Pico SDK 让 Raspberry Pi Pico W 上的 LED 闪烁摩尔斯电码
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-picow-blink-sdk", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "RPiPicoWBlinkGuide-card", alt: "A Raspberry Pi Pico W board.")
 }
 
-Run a Swift program on a Raspberry Pi Pico W or Pico 2 W that signals "SOS" in Morse code using the Pico SDK's Wi-Fi chip driver.
+在 Raspberry Pi Pico W 或 Pico 2 W 上运行一个 Swift 程序，借助 Pico SDK 的 Wi-Fi 芯片驱动，以摩尔斯电码发出“SOS”信号。
 
-This example demonstrates how to integrate with the Pico SDK's CMake build system on a Wi-Fi-enabled Pico board. Unlike the plain Raspberry Pi Pico, the Pico W and Pico 2 W don't wire their LED directly to a GPIO pin — it's attached to the onboard CYW43439 wireless chip instead, so the LED is controlled through the `cyw43_arch` driver rather than the regular GPIO API. See <doc:RPiPicoGuide> for the CMake and Pico SDK integration this example builds on for the non-Wi-Fi Pico.
+## 概述
 
-The Swift code initializes the Wi-Fi chip driver, then toggles its LED in a loop that spells "SOS" using dots and dashes:
+本示例演示了如何在支持 Wi-Fi 的 Pico 开发板上与 Pico SDK 的 CMake 构建系统集成。与普通的 Raspberry Pi Pico 不同，Pico W 和 Pico 2 W 的 LED 并没有直接连接到 GPIO 引脚，而是连接在板载的 CYW43439 无线芯片上，因此需要通过 `cyw43_arch` 驱动而不是常规的 GPIO API 来控制 LED。本示例针对不带 Wi-Fi 的 Pico 所基于的 CMake 与 Pico SDK 集成方式，请参阅 <doc:RPiPicoGuide>。
+
+Swift 代码先初始化 Wi-Fi 芯片驱动，然后在循环中切换 LED 状态，用点和划拼出“SOS”：
 
 ```swift
 @main
@@ -41,24 +43,24 @@ struct Main {
 }
 ```
 
-## Install dependencies
+## 安装依赖
 
-- A Raspberry Pi Pico W or Pico 2 W board. If you have a plain Pico (non-W) instead, see <doc:RPiPicoGuide> or the [rpi-pico-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink-sdk) example instead.
-- Follow the setup steps in the [Pico "Getting Started" guide](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf). In particular, you'll need:
-  - A checkout of the [pico-sdk](https://github.com/raspberrypi/pico-sdk.git), with git submodules checked out.
-  - A checkout of the [pico-examples](https://github.com/raspberrypi/pico-examples.git).
-  - CMake.
-  - The [Arm Embedded Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads).
+- 一块 Raspberry Pi Pico W 或 Pico 2 W 开发板。如果你手上是普通的 Pico（非 W 版），请改为参阅 <doc:RPiPicoGuide> 或 [rpi-pico-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink-sdk) 示例。
+- 按照 [Pico“入门”指南](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf)中的步骤进行设置。具体来说，你需要：
+  - [pico-sdk](https://github.com/raspberrypi/pico-sdk.git) 的一份检出，并检出其 git 子模块。
+  - [pico-examples](https://github.com/raspberrypi/pico-examples.git) 的一份检出。
+  - CMake。
+  - [Arm 嵌入式工具链](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads)。
 
-Before adding Swift, confirm that your setup can build the standard C/C++ sample projects. A good test is building and running the "blink" example from pico-examples.
+在加入 Swift 之前，请先确认你的环境能够构建标准的 C/C++ 示例项目。一个不错的测试方法是构建并运行 pico-examples 中的“blink”示例。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory, set the required environment variables, and configure the build:
+进入示例目录，设置所需的环境变量，并配置构建：
 
 ```shell
 $ cd rpi-picow-blink-sdk
@@ -68,20 +70,20 @@ $ export PICO_TOOLCHAIN_PATH='<path-to-the-arm-toolchain>'
 $ cmake -B build -G Ninja . -DCMAKE_EXPORT_COMPILE_COMMANDS=On
 ```
 
-Build the project:
+构建项目：
 
 ```shell
 $ cmake --build build
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect the Pico W board to your Mac using USB, and make sure it's in USB Mass Storage firmware upload mode (hold the BOOTSEL button while plugging in the board, or make sure the flash memory doesn't already contain valid firmware).
+用 USB 将 Pico W 开发板连接到你的 Mac，并确保它处于 USB 大容量存储固件上传模式（在插入开发板的同时按住 BOOTSEL 按钮，或者确保闪存中尚未包含有效的固件）。
 
-Copy the UF2 firmware to the mounted volume:
+将 UF2 固件复制到已挂载的卷中：
 
 ```shell
 $ cp build/swift-blinky.uf2 /Volumes/RP2040  # or /Volumes/RP2350 for Pico 2 W
 ```
 
-The LED blinks the "SOS" pattern in Morse code repeatedly.
+LED 会以摩尔斯电码反复闪烁出“SOS”图案。

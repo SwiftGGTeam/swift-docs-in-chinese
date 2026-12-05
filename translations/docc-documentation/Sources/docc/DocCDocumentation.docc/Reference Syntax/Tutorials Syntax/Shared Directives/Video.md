@@ -1,46 +1,46 @@
 # ``docc/Video``
 
-Displays a video in a tutorial.
+在教程中显示一段视频。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - source: The name and file extension of a video in your Swift framework or package project. **(required)**
-    - poster: The name and file extension of an image in your Swift framework or package project. This image serves as a poster image for the video and shows when the video isn't playing. **(required)**
+    - source: 你的 Swift 框架或包项目中某段视频的名称和文件扩展名。（**必需**）
+    - poster: 你的 Swift 框架或包项目中某张图片的名称和文件扩展名。这张图片用作视频的封面图，在视频未播放时显示。（**必需**）
 
 
-## Overview
+## 概述
 
-The `Video` directive displays a video in your tutorial. Provide the name of a video and the name of a poster image to show when the video isn't playing.
+`Video` 指令在教程中显示一段视频。请提供视频的名称，以及在视频未播放时显示的封面图的名称。
 
 ```
 @Video(source: "sloth-smiling.mp4", poster: "happy-sloth-frame.png")
 ````
 
-Videos and poster images can exist anywhere in your code base, but it's good practice to centralize them in a resources folder. You create a resources` folder in your documentation catalog.
+视频和封面图可以放在代码库中的任何位置，但好的做法是将它们集中放在一个资源文件夹中。你可以在文档目录中创建一个 resources` 文件夹。
 
-Within your code base, media file names must be unique. Videos must be in *.mov* or *.mp4* format. Poster images must be in *.png*, *.jpg*, *.jpeg*, *.svg*, or *.gif* format.
+在代码库中，媒体文件名必须唯一。视频必须为 *.mov* 或 *.mp4* 格式。封面图必须为 *.png*、*.jpg*、*.jpeg*、*.svg* 或 *.gif* 格式。
 
-- Tip: To differentiate tutorial media files from reference documentation media files, you may wish to prefix media file names with tutorial\.
+- Tip: 为了区分教程媒体文件和参考文档媒体文件，你可能希望给媒体文件名加上 tutorial 前缀。
 
-### Provide Poster Image Variants
+### 提供封面图变体
 
-To ensure poster images look great on both standard and high-resolution displays, and in light and dark appearance modes, you can provide up to four versions of each image.
+为了确保封面图在标准显示屏和高分辨率显示屏上、在浅色和深色外观模式下都有出色的效果，你可以为每张图片提供最多四个版本。
 
-Use the following naming conventions for poster image files:
+封面图文件请使用以下命名约定：
 
-- term Standard Light: *[filename].[extension]*, e.g. *filename.png*
-- term High-Resolution Light: *[filename]@2x.[extension]*, e.g. *filename@2x.png*
-- term Standard Dark: *[filename]~dark.[extension]*, e.g. *filename~dark.png*
-- term High-Resolution Dark: *[filename]~dark@2x.[extension]*, e.g. *filename~dark@2x.png*
+- term 标准浅色: *[filename].[extension]*，例如 *filename.png*
+- term 高分辨率浅色: *[filename]@2x.[extension]*，例如 *filename@2x.png*
+- term 标准深色: *[filename]~dark.[extension]*，例如 *filename~dark.png*
+- term 高分辨率深色: *[filename]~dark@2x.[extension]*，例如 *filename~dark@2x.png*
 
-Exclude the resolution and appearance variant suffixes when specifying an image name in the `poster` parameter. For example, when you specify `@Video(source: "sloth-smiling.mp4", poster: "happy-sloth-frame.png")`, the appropriate variant automatically displays based on the reader's context. If the reader views the tutorial on a high-resolution display with a dark appearance mode enabled, *happy-sloth-frame~dark@2x.png* is shown. At minimum, strive to provide high-resolution variants in light and dark appearance modes. If you don't provide a certain variant, the system displays the closest match.
+在 `poster` 参数中指定图片名称时，请不要包含分辨率和外观变体后缀。例如，当你指定 `@Video(source: "sloth-smiling.mp4", poster: "happy-sloth-frame.png")` 时，系统会根据读者的环境自动显示相应的变体。如果读者在启用了深色外观模式的高分辨率显示屏上查看教程，就会显示 *happy-sloth-frame~dark@2x.png*。至少应尽量提供浅色和深色外观模式下的高分辨率变体。如果你没有提供某个变体，系统会显示最接近的匹配项。
 
-### Containing Elements
+### 容器元素
 
-The following tutorial elements can include videos.
+以下教程元素可以包含视频。
 
 * ``ContentAndMedia``
 * ``Intro``

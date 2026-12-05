@@ -1,29 +1,27 @@
-# Take advantage of defaulted parameters
+# 利用带默认值的参数
 
-Take advantage of defaulted parameters when it simplifies common uses.
+当能简化常见用法时，利用带默认值的参数。
 
-## Overview
+## 概述
 
-Any parameter with a single commonly-used value is a candidate for a default. Default arguments improve readability by hiding irrelevant information.
+任何只有一个常用值的参数都适合设置默认值。默认实参通过隐藏无关信息来提高可读性。
 
-⛔ Passing every option explicitly buries the one argument that matters among values callers rarely change:
+⛔ 显式传入每个选项，会把唯一重要的实参埋没在调用者很少修改的值当中：
 
 ```swift
 let order = lastName.compare(
   royalFamilyName**, options: [], range: nil, locale: nil**)
 ```
 
-✅ can become the much simpler:
+✅ 可以变得简单得多：
 
 ```swift
 let order = lastName.**compare(royalFamilyName)**
 ```
 
-Default arguments are generally preferable to the use of method
-families, because they impose a lower cognitive burden on anyone
-trying to understand the API.
+默认实参通常比使用方法族更可取，因为它们给试图理解 API 的人带来的认知负担更小。
 
-✅ A single method with defaults replaces the whole family below, at a much lower cognitive cost:
+✅ 一个带默认值的方法就可以取代下面的整个方法族，而认知成本要低得多：
 
 ```swift
 extension String {
@@ -35,7 +33,7 @@ extension String {
 }
 ```
 
-⛔ The above may not be simple, but it is much simpler than:
+⛔ 上面的方法也许并不简单，但比下面这种要简单得多：
 
 ```swift
 extension String {
@@ -53,10 +51,4 @@ extension String {
 }
 ```
 
-Every member of a method family needs to be separately documented
-and understood by users. To decide among them, a user needs to
-understand all of them, and occasional surprising relationships—for
-example, `foo(bar: nil)` and `foo()` aren't always synonyms—make
-this a tedious process of ferreting out minor differences in
-mostly identical documentation.  Using a single method with
-defaults provides a vastly superior programmer experience.
+方法族中的每个成员都需要单独编写文档，用户也需要逐一理解。要在它们之间做出选择，用户需要理解所有成员，而且偶尔出现的令人意外的关系（例如，`foo(bar: nil)` 和 `foo()` 并不总是等价的）会让这变成一个繁琐的过程：在几乎相同的文档中找出细微的差别。使用一个带默认值的方法，能提供好得多的编程体验。

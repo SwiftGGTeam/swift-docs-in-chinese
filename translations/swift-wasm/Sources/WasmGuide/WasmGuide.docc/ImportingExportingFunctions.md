@@ -1,21 +1,21 @@
-# Importing and Exporting Functions
+# 导入和导出函数
 
-WebAssembly modules often need to interact with their host environment.
-This guide demonstrates how to build a Swift guest module that both exports
-functions to the host and imports functions from it, using `WasmKit` as the host application.
+WebAssembly 模块经常需要与其宿主环境交互。本指南以 `WasmKit` 作为宿主应用，演示如何构建一个 Swift 客体模块，它既向宿主导出函数，也从宿主导入函数。
 
-This process involves two Swift packages:
-1.  **Guest**: The WebAssembly module running inside the virtual machine.
-2.  **Host**: The application that loads and executes the guest module.
+## 概述
 
-## 1. The Guest Module
+这个过程涉及两个 Swift 包：
+1.  **客体（Guest）**：在虚拟机内部运行的 WebAssembly 模块。
+2.  **宿主（Host）**：加载并执行客体模块的应用。
 
-First, create a Swift package for the guest module. This module will:
--   **Export** an `add` function that the host can call.
--   **Import** a `print_result` function from the host to display the result.
+## 1. 客体模块
 
-**`Package.swift` for the Guest:**
-Enable the `Extern` experimental feature to use the `@_extern` attribute.
+首先，为客体模块创建一个 Swift 包。这个模块将会：
+-   **导出**一个可供宿主调用的 `add` 函数。
+-   从宿主**导入**一个 `print_result` 函数，用来显示结果。
+
+**客体的 `Package.swift`**：
+启用 `Extern` 实验性特性，以便使用 `@_extern` 特性。
 ```swift
 // swift-tools-version:6.2
 import PackageDescription
@@ -36,13 +36,11 @@ let package = Package(
 )
 ```
 
-**Source code for the Guest (`Sources/Guest/Guest.swift`):**
+**客体的源代码（`Sources/Guest/Guest.swift`）**：
 
-The imported function must be annotated with both `@_extern(c, ...)` and `@_extern(wasm, ...)`.
-`@_extern(c, ...)` ensures the C calling convention is used, so the Wasm import has the expected
-signature. `@_extern(wasm, ...)` declares it as a Wasm import from the host module.
+导入的函数必须同时标注 `@_extern(c, ...)` 和 `@_extern(wasm, ...)`。`@_extern(c, ...)` 确保使用 C 调用约定，从而使 Wasm 导入具有预期的签名。`@_extern(wasm, ...)` 将其声明为来自宿主模块的 Wasm 导入。
 
-In Swift 6.3 and later (including development snapshots), you can use the `@c` attribute ([SE-0495](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0495-cdecl.md)) for the export:
+在 Swift 6.3 及更高版本（包括开发快照）中，你可以使用 `@c` 特性（[SE-0495](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0495-cdecl.md)）进行导出：
 
 ```swift
 // 1. Import a function from the host
@@ -61,7 +59,7 @@ public func addAndPrint(_ lhs: Int32, _ rhs: Int32) -> Int32 {
 }
 ```
 
-On earlier Swift versions, use `@_cdecl` instead:
+在更早的 Swift 版本中，请改用 `@_cdecl`：
 
 ```swift
 // 1. Import a function from the host
@@ -80,25 +78,25 @@ public func addAndPrint(_ lhs: Int32, _ rhs: Int32) -> Int32 {
 }
 ```
 
-## 2. Building the Guest
+## 2. 构建客体
 
-Compile the guest package using the Swift SDK for WebAssembly.
+使用 WebAssembly Swift SDK 编译客体包。
 
 ```bash
 # In the root directory of your guest package
 swift build --swift-sdk <YOUR_WASM_SDK_ID>
 ```
-Swift Package Manager will produce a `.wasm` file at `.build/wasm32-unknown-wasi/debug/Guest.wasm`. Copy it to a known location:
+Swift 包管理器会在 `.build/wasm32-unknown-wasi/debug/Guest.wasm` 生成一个 `.wasm` 文件。将它复制到一个已知的位置：
 ```bash
 cp .build/wasm32-unknown-wasi/debug/Guest.wasm guest.wasm
 ```
 
-## 3. The Host Application (WasmKit)
+## 3. 宿主应用（WasmKit）
 
-Now, create the host application that will execute the guest module.
+现在，创建用来执行客体模块的宿主应用。
 
-**`Package.swift` for the Host:**
-Add `WasmKit` and `WasmKitWASI` as dependencies.
+**宿主的 `Package.swift`**：
+添加 `WasmKit` 和 `WasmKitWASI` 作为依赖。
 
 ```swift
 // swift-tools-version:6.2
@@ -119,7 +117,7 @@ let package = Package(
 )
 ```
 
-**Source code for the Host (`Sources/Host/Host.swift`):**
+**宿主的源代码（`Sources/Host/Host.swift`）**：
 
 ```swift
 import WasmKit
@@ -160,9 +158,9 @@ struct Host {
 }
 ```
 
-## 4. Running the Host
+## 4. 运行宿主
 
-Run the host application to see the interaction in action.
+运行宿主应用，看看两者实际是如何交互的。
 
 ```bash
 # In the root directory of your host package

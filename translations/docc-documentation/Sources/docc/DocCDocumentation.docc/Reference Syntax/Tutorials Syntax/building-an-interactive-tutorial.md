@@ -1,32 +1,32 @@
-# Building an Interactive Tutorial
+# 构建交互式教程
 
-Construct a step-by-step guided learning experience for your Swift framework or package. 
+为你的 Swift 框架或包构建分步引导式的学习体验。
 
-## Overview
+## 概述
 
-A tutorial expands your Swift framework or package's reference documentation with interactive educational content. Create a tutorial by adding a table of contents and individual tutorial pages that walk the reader through coding exercises that teach your APIs.
+教程通过交互式的教学内容扩展你的 Swift 框架或包的参考文档。要创建教程，请添加一个目录以及若干教程页面，这些页面带领读者完成编码练习，从而讲授你的 API。
 
-![Two diagrams representing different pages in a tutorial. On the left, a diagram of a blocked out table of contents page. On the right, a blocked out version of a tutorial page.](building-tutorial)
+![两幅示意图，分别代表教程中的不同页面。左侧是目录页面的示意图，右侧是教程页面的示意图。](building-tutorial)
 
-### Scope Your Tutorial
+### 确定教程的范围
 
-A good tutorial starts with a well-designed plan of what you're going to teach. When deciding what your tutorial covers, do the following:
+好的教程始于一份精心设计的教学计划。在决定教程涵盖哪些内容时，请执行以下操作：
 
-* Define Your Audience. Decide whether you're targeting new developers or experienced programmers. Consider what skills you expect readers to have before they start working through the tutorial. Knowing your audience helps you write to their level of knowledge and experience.
+* 确定你的受众。决定你面向的是新手开发者还是经验丰富的程序员。考虑你期望读者在开始学习教程之前具备哪些技能。了解你的受众，有助于你按照他们的知识和经验水平来写作。
 
-* Define Teaching Goals. Consider what you need the reader be able to do after working through your tutorial. Outline everything you expect the reader to learn. Then, use your outline to structure the different parts of your tutorial.
+* 确定教学目标。考虑读者在学完你的教程后需要能够做到什么。列出你期望读者学到的所有内容的大纲，然后根据大纲来组织教程的各个部分。
 
-* Define the Scope. Think about what the reader actually does to learn the concepts you defined. A tutorial needs to be engaging and produce a sense of accomplishment. Identify specific tasks the reader can perform and projects they can build.
+* 确定范围。思考读者为了学习你所确定的概念，实际上要做些什么。教程需要引人入胜，并能带来成就感。确定读者可以执行的具体任务以及可以构建的项目。
 
-### Prepare Your Code Project
+### 准备代码项目
 
-In order to prepare your framework or package project for a tutorial, you need a documentation catalog. If your code base's folder doesn't have a documentation catalog, learn how to add one in <doc:documenting-a-swift-framework-or-package>. Inside the documentation catalog, add a folder for your tutorial content. By default, a documentation catalog includes a Resources folder. This is where you place tutorial images, code-listing files, and other assets.
+要为教程准备你的框架或包项目，你需要一个文档目录。如果你的代码库文件夹中没有文档目录，请在 <doc:documenting-a-swift-framework-or-package> 中了解如何添加。在文档目录中，为教程内容添加一个文件夹。默认情况下，文档目录包含一个 Resources 文件夹，你可以在这里放置教程图片、代码清单文件和其他素材。
 
-### Add a Table of Contents Page
+### 添加目录页面
 
-A table of contents page sets context and introduces the reader to your tutorial. It needs to provide enough information that the reader can gain a solid understanding of what your APIs do, before they start performing tutorial steps. The table of contents also organizes your tutorial pages into chapters so readers can browse and navigate to them.
+目录页面用于交代背景并向读者介绍你的教程。它需要提供足够的信息，让读者在开始执行教程步骤之前，就能透彻理解你的 API 的作用。目录还会将教程页面组织成章节，方便读者浏览并导航到这些页面。
 
-Use a text editor and the following listing to create a table of contents file named `Table Of Contents.tutorial`.
+使用文本编辑器和下面的代码清单，创建一个名为 `Table Of Contents.tutorial` 的目录文件。
 
 ```
 @Tutorials(name: "Add the name of your tutorial here. This usually matches your framework name.") {
@@ -50,15 +50,15 @@ Use a text editor and the following listing to create a table of contents file n
 }
 ````
 
-The top level of the listing the includes a ``Tutorials`` directive. This directive, and the directives it contains, define the structure of the page.
+代码清单的顶层包含一个 ``Tutorials`` 指令。这个指令及其包含的指令定义了页面的结构。
 
-Rename the table of contents file and replace the placeholder content with your custom content. Use the ``Intro`` directive to introduce the reader to your tutorial through engaging text and imagery. Next, use ``Chapter`` directives to reference the step-by-step pages.
+重命名目录文件，并将占位内容替换为你的自定义内容。使用 ``Intro`` 指令，通过引人入胜的文字和图像向读者介绍你的教程。接下来，使用 ``Chapter`` 指令引用分步讲解的页面。
 
-For more information about table of contents pages, see ``Tutorials``.
+有关目录页面的更多信息，请参阅 ``Tutorials``。
 
-### Add Step-By-Step Pages
+### 添加分步讲解页面
 
-Tutorial pages provide instructions that walk through using your APIs in realistic ways. A tutorial project can include a single tutorial page, or many. Create a new tutorial page using your favorite editor. Give the file a name and add the `.tutorial` extension, then copy the following template into the file.
+教程页面提供操作说明，带领读者以贴近实际的方式使用你的 API。一个教程项目可以只包含一个教程页面，也可以包含多个。使用你喜欢的编辑器创建一个新的教程页面。为文件命名并加上 `.tutorial` 扩展名，然后将下面的模板复制到文件中。
 
 ```
 @Tutorial(time: number) {
@@ -92,7 +92,7 @@ Tutorial pages provide instructions that walk through using your APIs in realist
 }
 ```
 
-Replace the placeholders with your custom content. Use the ``Intro`` directive to introduce the reader to the page's content, ``Steps`` directives to define steps the reader follows, and ``Section`` directives to organize the steps into related groups. For example, your tutorial might include a section of steps that walks through creating something, and another section that walks through customizing it. At the end of each tutorial page, you can optionally use an ``Assessments`` directive to test the reader's knowledge. See the ``Code`` directive to learn how to provide code for a step.
+将占位内容替换为你的自定义内容。使用 ``Intro`` 指令向读者介绍页面内容，使用 ``Steps`` 指令定义读者要遵循的步骤，并使用 ``Section`` 指令将步骤组织成相关的分组。例如，你的教程可以包含一个带领读者创建某样东西的步骤小节，以及另一个带领读者对其进行自定义的小节。在每个教程页面的末尾，你可以选择使用 ``Assessments`` 指令测试读者的知识。要了解如何为步骤提供代码，请参阅 ``Code`` 指令。
 
 ```
 @Tutorial(time: 20) {
@@ -153,27 +153,27 @@ Replace the placeholders with your custom content. Use the ``Intro`` directive t
 }
 ```
 
-Repeat the process for any additional tutorial pages, and remember to add each page you create to the table of contents.
+对其他教程页面重复上述过程，并记得将你创建的每个页面添加到目录中。
 
-For more information about tutorial pages, see ``Tutorial``.
+有关教程页面的更多信息，请参阅 ``Tutorial``。
 
-### Reference Images and Videos
+### 引用图片和视频
 
-Add any images and videos that you reference throughout your tutorial to the Resources folder of your documentation catalog. Because DocC references these media files by name, their names must be unique. See ``Image`` and ``Video`` for supported media file formats, variants, and naming conventions.
+将教程中引用的所有图片和视频添加到文档目录的 Resources 文件夹中。由于 DocC 按名称引用这些媒体文件，它们的名称必须唯一。有关支持的媒体文件格式、变体和命名约定，请参阅 ``Image`` 和 ``Video``。
 
-- Tip: To differentiate tutorial media from reference documentation media, you can add a prefix like _tutorial\__ to your media files.
+- Tip: 为了区分教程媒体与参考文档媒体，你可以为媒体文件添加类似 *tutorial\_* 的前缀。
 
-### View Your Tutorial
+### 查看教程
 
-To view your tutorial, invoke the following command to compile it:
+要查看教程，请调用以下命令来编译它：
 
 ```
 docc preview MyPackage.docc --fallback-display-name MyPackage --fallback-bundle-identifier com.example.MyPackage --fallback-bundle-version 1
 ```
 
-DocC compiles your documentation catalog and generates the tutorial. Copy the URL from the terminal and paste it into your browser to view the tutorial.
+DocC 会编译你的文档目录并生成教程。从终端复制 URL 并粘贴到浏览器中，即可查看教程。
 
 
-Learn how to share your documentation in <doc:distributing-documentation-to-other-developers>.
+在 <doc:distributing-documentation-to-other-developers> 中了解如何共享你的文档。
 
 <!-- Copyright (c) 2021-2025 Apple Inc and the Swift Project authors. All Rights Reserved. -->

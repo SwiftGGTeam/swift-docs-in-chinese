@@ -1,19 +1,19 @@
 # ``docc/Tutorials``
 
-Displays a table of contents page for readers to navigate the pages of an interactive tutorial.
+显示一个目录页面，供读者在交互式教程的各个页面之间导航。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - name: The name of your tutorial. This typically matches the name of the Swift framework or package you're documenting. **(required)**
+    - name: 教程的名称。它通常与你正在编写文档的 Swift 框架或包的名称一致。（**必需**）
 
-## Overview
+## 概述
 
-The `Tutorials` directive defines the structure of the table of contents page readers navigate to access individual tutorial pages.
+`Tutorials` 指令定义目录页面的结构，读者通过该页面导航，访问各个教程页面。
 
-Use a text editor to add a tutorial table of contents file to your documentation catalog. Ensure the filename ends with `.tutorial`, then copy and paste the template below into your editor. Replace the placeholder content provided with custom content.
+使用文本编辑器向你的文档目录添加一个教程目录文件。确保文件名以 `.tutorial` 结尾，然后将下面的模板复制并粘贴到编辑器中。将其中提供的占位内容替换为自定义内容。
 
 ``` 
 @Tutorials(name: "SlothCreator") {
@@ -34,11 +34,11 @@ Use a text editor to add a tutorial table of contents file to your documentation
 }
 ````
 
-Use the `name` parameter to specify the name of your overall tutorial. This appears throughout the tutorial and in the tutorial's URL when published on the web. Next, use the ``Intro`` directive to introduce the reader to your tutorial through engaging text and imagery. Then, use ``Chapter`` directives to reference the step-by-step pages. Chapters can also include images.
+使用 `name` 参数指定整个教程的名称。该名称会出现在教程的各处，并在发布到网上时出现在教程的 URL 中。接下来，使用 ``Intro`` 指令，通过引人入胜的文字和图像向读者介绍你的教程。然后，使用 ``Chapter`` 指令引用分步讲解的页面。章节也可以包含图片。
 
-### Group Related Chapters
+### 对相关章节进行分组
 
-Use the ``Volume`` directive to group related chapters together if you need another level of organization. Volumes can also include images.
+如果你需要再增加一层组织结构，可以使用 ``Volume`` 指令将相关章节分为一组。卷也可以包含图片。
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -77,9 +77,9 @@ Use the ``Volume`` directive to group related chapters together if you need anot
 }
 ````
 
-### Offer Resources for Continued Learning
+### 提供继续学习的资源
 
-If your tutorial has related resources, use the ``Resources`` directive to share them.
+如果你的教程有相关资源，可以使用 ``Resources`` 指令来共享它们。
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -119,29 +119,29 @@ If your tutorial has related resources, use the ``Resources`` directive to share
 }
 ````
 
-To walk through the creation of a simple tutorial project from start to finish, see <doc:building-an-interactive-tutorial>.
+要逐步了解从头到尾创建一个简单教程项目的过程，请参阅 <doc:building-an-interactive-tutorial>。
 
-### Contained Elements
+### 包含的元素
 
-A table of contents page can contain the following items:
+目录页面可以包含以下项目：
 
-- term ``Intro``: Engaging introductory text and an image or video to display at the top of the table of contents page. **(required)**
-- term ``Chapter``: A chapter of a tutorial. This links to individual tutorial pages. A table of contents page must include at least one chapter. **(optional)**
-- term ``Resources``: A section that contains links to related resources, like downloads, sample code, and videos. **(optional)**
-- term ``Volume``: A group of related chapters. **(optional)**
+- term ``Intro``: 显示在目录页面顶部、引人入胜的介绍文本，以及一张图片或一段视频。（**必需**）
+- term ``Chapter``: 教程的一个章节，链接到各个教程页面。目录页面必须至少包含一个章节。（**可选**）
+- term ``Resources``: 一个包含相关资源链接的部分，比如下载内容、示例代码和视频。（**可选**）
+- term ``Volume``: 一组相关的章节。（**可选**）
 
 ## Topics
 
-### Providing an Introduction
+### 提供介绍
 
 - ``Intro``
 
-### Organizing Content
+### 组织内容
 
 - ``Chapter``
 - ``Volume``
 
-### Sharing Resources
+### 共享资源
 
 - ``Resources``
 

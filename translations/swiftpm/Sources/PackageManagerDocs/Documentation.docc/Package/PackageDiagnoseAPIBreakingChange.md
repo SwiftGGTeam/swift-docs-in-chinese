@@ -7,6 +7,8 @@
 
 诊断包中 Swift 模块的 API 破坏性变更。
 
+## 概述
+
 ```
 package diagnose-api-breaking-changes
   [--package-path=<package-path>] [--cache-path=<cache-path>]

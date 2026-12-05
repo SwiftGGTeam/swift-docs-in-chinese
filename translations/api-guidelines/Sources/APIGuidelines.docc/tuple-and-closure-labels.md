@@ -1,12 +1,10 @@
-# Label tuple members and name closure parameters
+# 为元组成员添加标签并为闭包参数命名
 
-Label tuple members and name closure parameters where they appear in your API.
+当元组成员和闭包参数出现在你的 API 中时，为元组成员添加标签，并为闭包参数命名。
 
-## Overview
+## 概述
 
-These names have
-explanatory power, can be referenced from documentation comments,
-and provide expressive access to tuple members.
+这些名称具有解释作用，可以在文档注释中引用，还能以富有表达力的方式访问元组成员。
 
 ```swift
 /// Ensure that we hold uniquely-referenced storage for at least
@@ -27,6 +25,4 @@ mutating func ensureUniqueStorage(
 ) -> (**reallocated:** Bool, **capacityChanged:** Bool)
 ```
 
-Names used for closure parameters should be chosen like
-parameter names (see <doc:parameter-names-for-documentation>) for top-level functions. Labels for
-closure arguments that appear at the call site are not supported.
+闭包参数的名称应该像顶层函数的参数名称那样选择（参阅 <doc:parameter-names-for-documentation>）。不支持在调用处出现的闭包实参标签。

@@ -1,32 +1,23 @@
-# Name according to side-effects
+# 根据副作用命名
 
-Name functions and methods according to their side-effects.
+根据函数和方法的副作用来为它们命名。
 
-## Overview
+## 概述
 
-* Those without side-effects should read as noun phrases,
-  e.g. `x.distance(to: y)`, `i.successor()`.
+* 没有副作用的函数和方法，读起来应该像名词短语，例如 `x.distance(to: y)`、`i.successor()`。
 
-* Those with side-effects should read as imperative verb phrases,
-  e.g., `print(x)`, `x.sort()`, `x.append(y)`.
+* 有副作用的函数和方法，读起来应该像祈使式的动词短语，例如 `print(x)`、`x.sort()`、`x.append(y)`。
 
-* Name mutating/nonmutating method pairs consistently.
-  A mutating method will often have a nonmutating variant with
-  similar semantics, but that returns a new value rather than
-  updating an instance in-place.
+* 一致地为可变/非可变方法对命名。一个可变方法通常会有一个语义相似的非可变变体，但该变体返回一个新值，而不是就地更新实例。
 
-  * When the operation is naturally described by a verb, use the
-    verb's imperative for the mutating method and apply the "ed" or
-    "ing" suffix to name its nonmutating counterpart.
+  * 当操作很自然地由动词描述时，可变方法使用该动词的祈使形式，非可变的对应方法则加上“ed”或“ing”后缀来命名。
 
-    |Mutating|Nonmutating|
+    |可变|非可变|
     |-|-|
     |`x.sort()`|`z = x.sorted()`|
     |`x.append(y)`|`z = x.appending(y)`|
 
-    * Prefer to name the nonmutating variant using the verb's past
-      [participle](https://en.wikipedia.org/wiki/Participle) (usually
-      appending "ed"):
+    * 优先使用动词的过去[分词](https://en.wikipedia.org/wiki/Participle)（通常是加上“ed”）来命名非可变变体：
 
       ```swift
       /// Reverses `self` in-place.
@@ -39,10 +30,7 @@ Name functions and methods according to their side-effects.
       let y = x.reversed()
       ```
 
-    * When adding "ed" is not grammatical because the verb has a direct
-      object, name the nonmutating variant using the verb's present
-      [participle](https://en.wikipedia.org/wiki/Participle), by
-      appending "ing."
+    * 当动词带有直接宾语，加“ed”不合语法时，使用动词的现在[分词](https://en.wikipedia.org/wiki/Participle)，即加上“ing”，来命名非可变变体。
 
       ```swift
       /// Strips all the newlines from `self`
@@ -55,11 +43,9 @@ Name functions and methods according to their side-effects.
       let oneLine = t.strippingNewlines()
       ```
 
-  * When the operation is naturally described by a noun, use the
-    noun for the nonmutating method and apply the "form" prefix to
-    name its mutating counterpart.
+  * 当操作很自然地由名词描述时，非可变方法使用该名词，可变的对应方法则加上“form”前缀来命名。
 
-    |Nonmutating|Mutating|
+    |非可变|可变|
     |-|-|
     |`x = y.union(z)`|`y.formUnion(z)`|
     |`j = c.successor(i)`|`c.formSuccessor(&i)`|

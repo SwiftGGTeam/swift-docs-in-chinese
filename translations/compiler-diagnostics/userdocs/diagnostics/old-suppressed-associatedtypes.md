@@ -1,24 +1,18 @@
-# Migrating away from experimental suppressed associated types (OldSuppressedAssociatedTypes)
+# 从实验性的被抑制关联类型迁移（OldSuppressedAssociatedTypes）
 
-[SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md) 
-officially introduced the ability to define protocols with associated types that are `~Copyable` and/or
-`~Escapable` (i.e., "suppressed"), which relaxes the requirement on types conforming to that protocol.
-During the evolution process, a prototype version of this feature existed under the experimental feature
-named `SuppressedAssociatedTypes`. **That experimental feature is now deprecated** and is source-incompatible with the accepted
-version detailed in SE-503. 
+[SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md) 正式引入了定义带有 `~Copyable` 和/或 `~Escapable`（即“被抑制的”）关联类型的协议的能力，这放宽了对遵循该协议的类型的要求。在演进过程中，这项特性曾以名为 `SuppressedAssociatedTypes` 的实验性特性的形式存在过一个原型版本。**该实验性特性现已被弃用**，并且与 SE-503 中详述的最终被接受的版本在源代码上不兼容。
 
-This document provides high-level guidance for users of this experimental feature to help them
-update their code to be compatible with [SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md).
-Please see the evolution proposal for complete details of the accepted functionality.
+## 概述
 
-## Source Changes
+本文档为这项实验性特性的用户提供概要性的指导，帮助他们更新代码，使其与 [SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md) 兼容。关于被接受的功能的完整细节，请参阅该演进提案。
 
->The difference between the prototype experimental feature and SE-503 is with its treatment of primary associated types that are suppressed.
+## 源代码变化
+
+>原型实验性特性与 SE-503 之间的区别在于对被抑制的主关联类型的处理方式。
 >
->Thus, if your suppressions were only on associated types that are **not** primary i.e., not mentioned within the angle
-brackets of the protocol in which they're defined, then there are no source changes required.
+>因此，如果你的抑制只作用于**非**主关联类型（即没有在定义它们的协议的尖括号中提到的关联类型），那么就不需要修改源代码。
 
-Primary associated types are those that are mentioned within angle brackets of a protocol:
+主关联类型是指在协议的尖括号中提到的那些关联类型：
 
 ```swift
 protocol Mailbox<Items> {
@@ -31,18 +25,14 @@ protocol Mailbox<Items> {
 }
 ```
 
-Relative to the prototype, [SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md) 
-infers default requirements for primary associated types in places they were not already. The defaults are expanded
-within extensions of the protocol:
+相对于原型，[SE-503](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0503-suppressed-associated-types.md) 会在原本没有默认要求的地方为主关联类型推断默认要求。这些默认要求会在协议的扩展中展开：
 
 ```swift
 extension Mailbox {} // OLD
 extension Mailbox where Items: ~Copyable {} // NEW
 ```
 
-The defaults are also expanded in generic contexts where a conformance requirement involving that protocol is written. 
-So, to preserve existing behavior, you'll need add explicit suppressions on the associated types induced by those
-conformance requirements within those contexts:
+在写有涉及该协议的遵循要求的泛型上下文中，这些默认要求也会被展开。因此，为了保持现有的行为，你需要在这些上下文中，为由这些遵循要求引入的关联类型添加显式的抑制：
 
 ```swift
 func foo<T>(..) where T: Mailbox {} // OLD
@@ -53,43 +43,39 @@ struct PostOffice<M: Mailbox> where M.Items: ~Copyable {} // NEW
 ```
 
 
-## ABI Changes
+## ABI 变化
 
->This section is only of interest to who distribute pre-built shared libraries and declared a public
->protocol that has a suppressed primary associated type.
+>本节只与那些分发预构建共享库，并且声明了带有被抑制主关联类型的公开协议的人有关。
 
-The implementation of SE-503 changes the mangling scheme for generic signatures as a result of the inferred defaults. 
-Suppose you have this protocol:
+由于推断出的默认要求，SE-503 的实现改变了泛型签名的修饰（mangling）方案。假设你有这样一个协议：
 
 ```swift
 protocol Drink<Flavor> {
   associatedtype Flavor: ~Copyable
 }
 ```
-and these two functions that are completely explicit about whether `T.Flavor` is Copyable or not:
+以及下面这两个函数，它们完全显式地说明了 `T.Flavor` 是否为 Copyable：
 
 ```swift
 func foo<T: Drink>(_ t: T) where T.Flavor: Copyable {}
 func bar<T: Drink>(_ t: T) where T.Flavor: ~Copyable {}
 ```
 
-In the prototype version of the feature, `bar`'s requirement `T.Flavor: ~Copyable` was redundant, whereas 
-`foo`'s requirement `T.Flavor: Copyable` was _not_ redundant, so it would be included in the mangled symbol of `foo`:
+在这项特性的原型版本中，`bar` 的要求 `T.Flavor: ~Copyable` 是多余的，而 `foo` 的要求 `T.Flavor: Copyable` *不是*多余的，因此它会被包含在 `foo` 的修饰后符号中：
 
 ```
 $s1X3fooyyxAA5DrinkRzs8Copyable6FlavorRpzlF ---> X.foo<A where A: X.Drink, A.Flavor: Swift.Copyable>(A) -> ()
 $s1X3baryyxAA5DrinkRzlF ---> X.bar<A where A: X.Drink>(A) -> ()
 ```
 
-With SE-503, this _almost_ flips around. It's now `foo` whose requirement is redundant, and `bar`'s mangled symbol now
-mentions the requirement `T.Flavor: ~Copyable`:
+在 SE-503 中，情况*几乎*反了过来。现在是 `foo` 的要求变得多余，而 `bar` 的修饰后符号现在会提到要求 `T.Flavor: ~Copyable`：
 
 ```
 $s1X3fooyyxAA5DrinkRzlF ---> X.foo<A where A: X.Drink>(A) -> ()
 $s1X3baryyxAA5DrinkRz6FlavorRj_zlF ---> X.bar<A where A: X.Drink, A.Flavor: ~Swift.Copyable>(A) -> ()
 ```
 
-It's possible to preserve the old symbol for `bar` by using `@abi` to produce its symbol as if `T.Flavor: Copyable`:
+可以使用 `@abi`，像 `T.Flavor: Copyable` 那样生成 `bar` 的符号，从而保留它的旧符号：
 
 ```swift
 // $s1X3baryyxAA5DrinkRzlF ---> X.bar<A where A: X.Drink>(A) -> ()
@@ -97,4 +83,4 @@ It's possible to preserve the old symbol for `bar` by using `@abi` to produce it
 func bar<T: Drink>(_ t: T) where T.Flavor: ~Copyable {}
 ```
 
-But, only [brittle internal compiler features](https://github.com/swiftlang/swift/blob/main/docs/StandardLibraryProgrammersManual.md#_silgen_name) can be used preserve `foo`'s old mangled symbol `$s1X3fooyyxAA5DrinkRzs8Copyable6FlavorRpzlF`.
+但是，要保留 `foo` 的旧修饰后符号 `$s1X3fooyyxAA5DrinkRzs8Copyable6FlavorRpzlF`，就只能使用[脆弱的编译器内部特性](https://github.com/swiftlang/swift/blob/main/docs/StandardLibraryProgrammersManual.md#_silgen_name)。

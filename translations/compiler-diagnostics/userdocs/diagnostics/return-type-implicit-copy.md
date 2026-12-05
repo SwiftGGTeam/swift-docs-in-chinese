@@ -1,37 +1,18 @@
-# Implicit Copy On Return (ReturnTypeImplicitCopy)
+# 返回时的隐式复制（ReturnTypeImplicitCopy）
 
-## Overview
+## 概述
 
-Returning `Array` or `Dictionary` values from functions and closures is a common
-pattern in Swift. However, these collection types are backed by heap-allocated
-storage, and returning them from a function produces an implicit copy of the
-collection value.
+从函数和闭包中返回 `Array` 或 `Dictionary` 值是 Swift 中的常见模式。然而，这些集合类型由堆分配的存储作为支撑，从函数中返回它们会产生集合值的一次隐式复制。
 
-## Problem
+## 问题
 
-When a function returns an `Array` or a `Dictionary`, it must first construct
-the collection in heap-allocated backing storage. The caller then receives a
-copy of the collection value - a wrapper struct that contains a pointer to that
-storage. Although no element-by-element deep copy occurs at the return boundary
-(Swift's collections use copy-on-write to defer that until mutation), the heap
-allocation itself is unavoidable, and the copy of the wrapper value carries its
-own costs.
+当函数返回 `Array` 或 `Dictionary` 时，它必须先在堆分配的底层存储中构造该集合。随后调用方会收到该集合值的一份副本——一个包含指向该存储的指针的包装结构体。尽管在返回边界处不会发生逐元素的深复制（Swift 的集合使用写时复制，将深复制推迟到修改时才进行），但堆分配本身是无法避免的，而且包装值的复制也有其自身的开销。
 
-1. ***Heap Allocation***: The called function must heap-allocate backing storage
-   for the collection it constructs. This allocation cost is paid on every call,
-   and the storage is deallocated once the *caller* is done with the result.
+1. ***堆分配***：被调用的函数必须为其构造的集合在堆上分配底层存储。每次调用都要付出这一分配开销，并且在*调用方*使用完结果后，该存储会被释放。
 
-2. ***Reference Counting***: The backing storage is reference-counted. Passing
-   the wrapper value to the caller involves retain/release operations, and when
-   the caller's copy goes out of scope, the storage must be released and
-   potentially deallocated.
+2. ***引用计数***：底层存储是引用计数的。将包装值传递给调用方会涉及 retain/release 操作，而当调用方的副本离开作用域时，该存储必须被 release，并可能被释放。
 
-These costs are especially significant in performance-critical *loops*, where
-calling a function that returns a collection on every iteration leads to
-repeated allocations and reference counting overhead that can dominate execution
-time. The compiler is often unable to eliminate these costs because the returned
-collection may be mutated or escape in ways that prevent the optimizer from
-proving the copy is unnecessary.
+在性能关键的*循环*中，这些开销尤其显著：每次迭代都调用一个返回集合的函数，会导致反复的内存分配和引用计数开销，而这些开销可能占据执行时间的大头。编译器通常无法消除这些开销，因为返回的集合可能会被修改或以某种方式逃逸，使优化器无法证明这次复制是不必要的。
 
 ```swift
 // Each call allocates and returns a new array
@@ -47,13 +28,11 @@ for frame in frames {
 }
 ```
 
-## Alternatives
+## 替代方案
 
-### 1. Use `inout` parameters
+### 1. 使用 `inout` 参数
 
-Pass the collection as an `inout` parameter instead of returning it. This allows
-the function to populate the caller's collection directly, avoiding the need to
-allocate and return a new value.
+将集合作为 `inout` 参数传入，而不是将其返回。这样函数就可以直接填充调用方的集合，无需分配并返回一个新值。
 
 ```swift
 func getVisibleItems(_ result: inout [Item]) {
@@ -64,9 +43,7 @@ var items: [Item] = []
 getVisibleItems(&items)
 ```
 
-When used in a loop, the caller can reuse the same collection across iterations
-by clearing and refilling it, avoiding the need for repeated heap allocations
-entirely.
+在循环中使用时，调用方可以通过清空并重新填充同一个集合，在各次迭代之间复用它，从而完全避免反复的堆分配。
 
 ```swift
 var items: [Item] = []
@@ -77,19 +54,11 @@ for frame in frames {
 }
 ```
 
-### 2. Use `Span` for read-only access
+### 2. 使用 `Span` 进行只读访问
 
-When the caller only needs to read the collection's elements without taking
-ownership, consider exposing the data as a
-[`Span`](https://developer.apple.com/documentation/swift/span). A `Span` is a
-non-escapable view into contiguous memory. The compiler guarantees that a `Span`
-cannot outlive the view data so its usage incurs no additional heap allocation
-and reference counting overhead. The `Span` value itself is a lightweight data
-structure with a pointer and a count, making it cheap to create and pass around.
+当调用方只需要读取集合的元素而不需要取得其所有权时，可以考虑将数据以 [`Span`](https://developer.apple.com/documentation/swift/span) 的形式暴露出来。`Span` 是一个指向连续内存的不可逃逸视图。编译器保证 `Span` 的生命周期不会超过它所查看的数据，因此使用它不会带来额外的堆分配和引用计数开销。`Span` 值本身是一个只包含指针和计数的轻量级数据结构，创建和传递的开销都很低。
 
-This approach works well when the data the function is returning is already
-stored somewhere with a known lifetime. Instead of returning a copy of the
-collection, expose a `Span` that presents a view of the existing storage:
+当函数要返回的数据已经存储在某个生命周期已知的地方时，这种方法效果很好。与其返回集合的副本，不如暴露一个 `Span`，提供对现有存储的视图：
 
 ```swift
 struct Scene {
@@ -105,16 +74,11 @@ for frame in frames {
 }
 ```
 
-### 3. Restructure to avoid returning transient collections
+### 3. 调整结构以避免返回临时集合
 
-In some cases, a function builds a collection only for the caller to immediately
-process and discard it. The collection itself is transient so the caller does
-not need to own a standalone copy of it. This pattern can be restructured so
-that the function passes the data to a caller-provided closure instead of
-returning it, avoiding the allocation entirely.
+在某些情况下，函数构建一个集合，只是为了让调用方立即处理并丢弃它。这个集合本身是临时的，因此调用方并不需要拥有它的一份独立副本。可以调整这种模式的结构，让函数把数据传给调用方提供的闭包，而不是将其返回，从而完全避免内存分配。
 
-For example, consider a `pop` operation on a stack type, which would naturally
-return an array:
+例如，考虑栈类型上的 `pop` 操作，它自然会返回一个数组：
 
 ```swift
 // Allocates a new array on every call
@@ -125,9 +89,7 @@ mutating func pop(count: Int) -> [Element] {
 }
 ```
 
-Instead, the function can grant the caller temporary read-only access to the
-elements via a closure, then remove them afterward. No intermediate collection
-is allocated:
+作为替代，该函数可以通过闭包授予调用方对这些元素的临时只读访问权限，然后再移除它们。这样不会分配任何中间集合：
 
 ```swift
 // Passes a view of the popped elements to the closure, then removes them
@@ -140,8 +102,7 @@ mutating func pop<T>(
 }
 ```
 
-The caller processes the elements through the closure without ever owning a
-separate collection:
+调用方通过闭包处理这些元素，而从不拥有一个独立的集合：
 
 ```swift
 stack.pop(count: n) { elements in
@@ -151,11 +112,6 @@ stack.pop(count: n) { elements in
 }
 ```
 
-## Summary
+## 总结
 
-Returning `Array` or `Dictionary` values from functions involves heap allocation
-and reference counting overhead that can accumulate in performance-critical code
-paths. Use `inout` parameters to allow the caller to provide and reuse storage,
-`Span` for non-owning read-only access, or restructure the code to avoid
-materializing intermediate collections. These alternatives eliminate the implicit
-copies that occur when returning collection values.
+从函数中返回 `Array` 或 `Dictionary` 值会涉及堆分配和引用计数开销，这些开销在性能关键的代码路径中可能不断累积。可以使用 `inout` 参数让调用方提供并复用存储，使用 `Span` 进行不获取所有权的只读访问，或者调整代码结构以避免生成中间集合。这些替代方案可以消除返回集合值时产生的隐式复制。

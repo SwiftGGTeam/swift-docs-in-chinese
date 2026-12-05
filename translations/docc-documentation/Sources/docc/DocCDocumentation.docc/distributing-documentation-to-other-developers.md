@@ -1,34 +1,26 @@
-# Distributing Documentation to Other Developers
+# 向其他开发者分发文档
 
-Share your documentation by hosting it on a web server.
+将文档托管在 Web 服务器上来共享它。
 
-## Overview
+## 概述
 
-As soon as you create a Swift framework or package, DocC is ready to
-generate structured documentation for the public types in your code base. Whether
-you only have documentation comments in your source files, or you craft a full
-learning experience that includes articles and tutorials, you can easily share the documentation in your code base with other
-developers.
+一旦你创建了 Swift 框架或包，DocC 就可以为代码库中的公开类型生成结构化的文档。无论你的源文件中只有文档注释，还是你精心打造了包含文章和教程的完整学习体验，都可以轻松地与其他开发者共享代码库中的文档。
 
-To share your documentation, you create a documentation archive, a
-self-contained bundle that has everything you need, including:
+要共享文档，你需要创建一个文档归档（documentation archive）。它是一个自包含的包，含有所需的一切，包括：
 
-- Compiled documentation from in-source comments, articles, tutorials, and
-  resources
-- A single-page web app that renders the documentation
+- 由源代码注释、文章、教程和资源编译而成的文档
+- 一个用于渲染文档的单页 Web App
 
-Distributing your documentation involves the following steps:
+分发文档包括以下步骤：
 
-1. Export your documentation using the `docc` command-line tool.
-2. Share your documentation by hosting it on a website.
+1. 使用 `docc` 命令行工具导出文档。
+2. 将文档托管在网站上进行共享。
 
-### Generate a Publishable Archive of Your Documentation
+### 生成可发布的文档归档
 
-To create a documentation archive for a Swift package, use the [SwiftPM DocC
-Plugin](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/)
-or use Xcode's _Build Documentation_ command.
+要为 Swift 包创建文档归档，请使用 [SwiftPM DocC 插件](https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/)，或者使用 Xcode 的 *Build Documentation* 命令。
 
-Alternatively, use the `docc` command-line tool directly, for example:
+或者，也可以直接使用 `docc` 命令行工具，例如：
 
 ```shell 
 docc convert MyNewPackage.docc \
@@ -39,22 +31,15 @@ docc convert MyNewPackage.docc \
   --output-dir MyNewPackage.doccarchive
 ```
 
-#### Include Links to your Project's Sources
+#### 包含指向项目源代码的链接
 
-When publishing documentation to an audience that has access to your project's
-sources; for example, with an open source project hosted on GitHub, consider configuring
-DocC to automatically include links to the declarations of your project's symbols.
+当文档的受众可以访问你的项目源代码时（例如托管在 GitHub 上的开源项目），可以考虑配置 DocC，让它自动加入指向项目中符号声明的链接。
 
-For example, in the following screenshot, the "ParsableCommand.swift" link
-below the declaration navigates to the `ParsableCommand` declaration in the
-project's GitHub repository.
+例如，在下面的屏幕截图中，声明下方的“ParsableCommand.swift”链接会跳转到项目 GitHub 仓库中的 `ParsableCommand` 声明。
 
-![A DocC documentation page showing the title and declaration of a symbol
-called ParsableCommand. Under the declaration, there is a link with a Swift
-icon and the file name ParsableCommand.swift](link-to-source.png)
+![一个 DocC 文档页面，显示名为 ParsableCommand 的符号的标题和声明。声明下方有一个带有 Swift 图标和文件名 ParsableCommand.swift 的链接](link-to-source.png)
 
-To configure DocC to generate links to your project's sources, use the source
-service configuration flags like so:
+要配置 DocC 生成指向项目源代码的链接，请像下面这样使用源代码服务配置标志：
 
 **GitHub**
 ```bash
@@ -80,47 +65,29 @@ docc convert […] \
     --checkout-path <absolute path to local checkout>
 ```
 
-> Note: The option `--checkout-path` expects an absolute path to where the package 
-is checked out, not a relative path.
+> Note: `--checkout-path` 选项需要的是包检出位置的绝对路径，而不是相对路径。
 
-These arguments can also be provided to `swift package generate-documentation`
-if you're using the SwiftPM DocC Plugin or via the `OTHER_DOCC_FLAGS` build
-setting when building in Xcode.
+如果你使用的是 SwiftPM DocC 插件，也可以将这些参数提供给 `swift package generate-documentation`；在 Xcode 中构建时，则可以通过 `OTHER_DOCC_FLAGS` 构建设置提供。
 
-### Send a Documentation Archive Directly to Developers
+### 直接将文档归档发送给开发者
 
-Because a documentation archive is a self-contained bundle, you can easily
-share it with other developers. For example, you can send it by email just like
-a regular document, include it with a binary distribution of your framework or
-package, or make it downloadable from a website.
+由于文档归档是一个自包含的包，你可以轻松地与其他开发者共享它。例如，你可以像普通文档一样通过电子邮件发送它，将它随框架或包的二进制发行版一起提供，或者让人们可以从网站上下载它。
 
-To remove an imported documentation archive, place your pointer over the item
-to display the More button, and then choose Remove.
+要移除导入的文档归档，请将指针放在该项目上以显示“更多”按钮，然后选择“移除”。
 
-### Host a Documentation Archive on Your Website
+### 在网站上托管文档归档
 
-When DocC exports a documentation archive, it includes a single-page web app
-in the bundle. This web app renders the documentation content as HTML, letting
-you host the documentation archive on a web server.
+DocC 导出文档归档时，会在包中加入一个单页 Web App。这个 Web App 会将文档内容渲染为 HTML，让你可以将文档归档托管在 Web 服务器上。
 
-For reference documentation and articles, the web app uses a URL path that
-begins with `/documentation`. For tutorials, the URL path begins with
-`/tutorials`. For example, if a project contains a protocol
-with the name `MyNewProtocol`, the URL to view the `MyNewPackage`
-documentation might resemble the following:
+对于参考文档和文章，Web App 使用以 `/documentation` 开头的 URL 路径；对于教程，URL 路径以 `/tutorials` 开头。例如，如果项目包含一个名为 `MyNewProtocol` 的协议，用于查看 `MyNewPackage` 文档的 URL 可能类似于：
 
 ```
 https://www.example.com/documentation/MyNewPackage/MyNewProtocol
 ```
 
-#### Host a Documentation Archive with a File Server
+#### 使用文件服务器托管文档归档
 
-You can host documentation archives you create with DocC from the Swift 5.7 
-toolchain and later using a regular file server. By default, the server hosts 
-the documentation at the root of the website, like the "MyNewPackage" example 
-above. To host the documentation at a specific subpath, pass a custom hosting 
-base path for the `--hosting-base-path` option when you build the documentation
-archive. 
+对于使用 Swift 5.7 及更高版本工具链中的 DocC 创建的文档归档，你可以使用普通的文件服务器来托管。默认情况下，服务器将文档托管在网站的根路径下，就像上面的“MyNewPackage”示例一样。要将文档托管在特定的子路径下，请在构建文档归档时，为 `--hosting-base-path` 选项传入自定义的托管基础路径。
 
 ```shell 
 docc convert MyNewPackage.docc \
@@ -129,9 +96,7 @@ docc convert MyNewPackage.docc \
   --hosting-base-path MyProject/Base/Path 
 ```
 
-DocC adds the provided hosting base path before the path of each documentation
-page. For example, the URL to view for `MyNewProtocol` protocol in the 
-`MyNewPackage` documentation might resemble the following:
+DocC 会在每个文档页面的路径前加上所提供的托管基础路径。例如，用于查看 `MyNewPackage` 文档中 `MyNewProtocol` 协议的 URL 可能类似于：
 
 ```
 https://www.example.com/MyProject/Base/Path/documentation/MyNewPackage/MyNewProtocol
@@ -139,34 +104,23 @@ https://www.example.com/MyProject/Base/Path/documentation/MyNewPackage/MyNewProt
                        your custom base path
 ```
 
-You can also configure the base path path via the `--hosting-base-path` option
-when [building documentation using the SwiftPM DocC Plugin][plugin-docs] or via
-the `DOCC_HOSTING_BASE_PATH` build setting when building documentation in Xcode.
+[使用 SwiftPM DocC 插件构建文档][plugin-docs]时，也可以通过 `--hosting-base-path` 选项配置基础路径；在 Xcode 中构建文档时，则可以通过 `DOCC_HOSTING_BASE_PATH` 构建设置进行配置。
 
 [plugin-docs]: https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-hosting-online/
 
-#### Host a Documentation Archive Using Custom Routing
+#### 使用自定义路由托管文档归档
 
-A file server is the recommended solution to host your documentation. But, if 
-you need more control over how the server hosts your content, you can configure
-the request routing of your web server so it responds to documentation requests 
-with the data and assets within the documentation archive.
+推荐使用文件服务器来托管文档。不过，如果你需要更好地控制服务器托管内容的方式，可以配置 Web 服务器的请求路由，使其用文档归档中的数据和资源来响应文档请求。
 
-> Note: The following sections use Apache as an example. Other web server
-  installations have similar mechanisms. Consult your server's documentation
-  for details about performing similar configurations.
+> Note: 以下几节以 Apache 为例。其他 Web 服务器也有类似的机制。有关进行类似配置的详细信息，请查阅你的服务器的文档。
 
-To host a documentation archive on your website, do the following:
+要在网站上托管文档归档，请执行以下操作：
 
-1. Copy the documentation archive to the directory that your web server uses to
-   serve files. In this example, the documentation archive is
-   `MyNewPackage.doccarchive`.
-2. Add a rule on the server to rewrite incoming URLs that begin with
-   `/documentation` or `/tutorial` to `MyNewPackage.doccarchive/index.html`.
-3. Add another rule for incoming requests to support bundled resources in the
-   documentation archive, such as CSS files and image assets.
+1. 将文档归档复制到 Web 服务器用来提供文件的目录中。在本例中，文档归档为 `MyNewPackage.doccarchive`。
+2. 在服务器上添加一条规则，将以 `/documentation` 或 `/tutorial` 开头的传入 URL 重写为 `MyNewPackage.doccarchive/index.html`。
+3. 为传入请求再添加一条规则，以支持文档归档中打包的资源，比如 CSS 文件和图片资源。
 
-The following example `.htaccess` file defines rules suitable for use with Apache:
+下面的示例 `.htaccess` 文件定义了适用于 Apache 的规则：
 
 ```shell
 # Enable custom routing.
@@ -185,12 +139,8 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule .* MyNewPackage.doccarchive/$0 [L]
 ```
 
-With these rules in place, the web server provides access to the contents of
-the documentation archive. 
+有了这些规则，Web 服务器就能提供对文档归档内容的访问。
 
-After configuring your web server to host a documentation archive, keep it up
-to date by using a continuous integration workflow that builds the
-documentation archive using `docc`, and copies the resulting
-`.doccarchive` to your web server.
+配置好 Web 服务器来托管文档归档之后，可以使用持续集成工作流来使其保持最新：该工作流使用 `docc` 构建文档归档，并将生成的 `.doccarchive` 复制到 Web 服务器上。
 
 <!-- Copyright (c) 2021-2023 Apple Inc and the Swift Project authors. All Rights Reserved. -->

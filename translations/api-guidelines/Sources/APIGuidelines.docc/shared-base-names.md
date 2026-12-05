@@ -1,16 +1,15 @@
-# Methods can share a base name
+# 方法可以共享基本名称
 
-Methods can share a base name when they share the same basic meaning or when they operate in distinct domains.
+当方法具有相同的基本含义，或者作用于不同的领域时，它们可以共享一个基本名称。
 
-## Overview
+## 概述
 
 <!-- Be conscious of grammatical ambiguity. Many words can act as
      either a noun or a verb, e.g. "insert," "record," "contract," and
      "drink." Consider how these dual roles may affect the clarity of
      your API. -->
 
-✅ For example, the following is encouraged, since the methods do essentially
-the same things:
+✅ 例如，下面的做法是值得鼓励的，因为这些方法做的本质上是同样的事情：
 
 ```swift
 extension Shape {
@@ -28,8 +27,7 @@ extension Shape {
 }
 ```
 
-✅ And since geometric types and collections are separate domains,
-this is also fine in the same program:
+✅ 而且由于几何类型和集合属于不同的领域，在同一个程序中这样做也没有问题：
 
 ```swift
 extension Collection where Element : Equatable {
@@ -39,8 +37,7 @@ extension Collection where Element : Equatable {
 }
 ```
 
-⛔ However, these `index` methods have different semantics, and should
-have been named differently:
+⛔ 但是，这些 `index` 方法的语义不同，本应采用不同的命名：
 
 ```swift
 extension Database {
@@ -52,8 +49,7 @@ extension Database {
 }
 ```
 
-⛔ Lastly, avoid "overloading on return type" because it causes
-ambiguities in the presence of type inference.
+⛔ 最后，避免“基于返回类型的重载”，因为在存在类型推断的情况下它会导致歧义。
 
 ```swift
 extension Box {

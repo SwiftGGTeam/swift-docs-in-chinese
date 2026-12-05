@@ -1,17 +1,17 @@
 # ``docc/TutorialReference``
 
-Adds an individual tutorial page link to a chapter on a table of contents page.
+在目录页面上的章节中添加一个指向单个教程页面的链接。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - tutorial: A link to a tutorial page, in the format *`<doc:[TutorialPageFileName]>`*. For example, *`<doc:Creating-Custom-Sloths>`*.  **(required)**
+    - tutorial: 指向教程页面的链接，格式为 *`<doc:[TutorialPageFileName]>`*。例如 *`<doc:Creating-Custom-Sloths>`*。（**必需**）
 
-## Overview
+## 概述
 
-Use the `TutorialReference` directive in a chapter on a table of contents page to link to a specific tutorial page. Include one `TutorialReference` per chapter. For each, use the `tutorial` parameter to reference the page by name, preceded by the doc: prefix.
+在目录页面的章节中使用 `TutorialReference` 指令，链接到特定的教程页面。每个章节包含一个 `TutorialReference`。对于每个引用，使用 `tutorial` 参数按名称引用页面，名称前加上 doc: 前缀。
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -31,9 +31,9 @@ Use the `TutorialReference` directive in a chapter on a table of contents page t
 }
 ````
 
-### Containing Elements
+### 容器元素
 
-The following items can include tutorial page references:
+以下项目可以包含教程页面引用：
 
 * ``Chapter``
 

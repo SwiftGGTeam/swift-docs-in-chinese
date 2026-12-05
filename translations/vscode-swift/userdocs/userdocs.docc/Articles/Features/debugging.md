@@ -1,24 +1,26 @@
-# Debugging
+# 调试
 
-Debug your Swift executables using LLDB.
+使用 LLDB 调试你的 Swift 可执行文件。
 
-When you open a Swift package (a directory containing a `Package.swift` file), the extension automatically generates build tasks and launch configurations for each executable within the package. Additionally, if the package includes tests, the extension creates a configuration specifically designed to run those tests. These configurations all leverage the CodeLLDB extension as the debugger of choice.
+## 概述
 
-> 💡 Tip: Debugging workflows are common to all VS Code extensions. See the [VS Code documentation about testing](https://code.visualstudio.com/docs/debugtest/testing) for a more in-depth overview.
+当你打开一个 Swift 包（包含 `Package.swift` 文件的目录）时，本扩展会自动为包中的每个可执行文件生成构建任务和启动配置。此外，如果包中包含测试，扩展还会创建一个专门用于运行这些测试的配置。这些配置都使用 CodeLLDB 扩展作为调试器。
+
+> 💡 Tip: 调试工作流程是所有 VS Code 扩展通用的。更深入的概述请参阅 [VS Code 关于测试的文档](https://code.visualstudio.com/docs/debugtest/testing)。
 >
-> Debugging works best when using a version of the Swift toolchain 6.0 or higher.
+> 使用 6.0 或更高版本的 Swift 工具链时，调试效果最好。
 
-Use the **Run > Start Debugging** menu item to run an executable and start debugging. If you have multiple launch configurations you can choose which launch configuration to use in the debugger view.
+使用 **Run > Start Debugging** 菜单项来运行可执行文件并开始调试。如果你有多个启动配置，可以在调试器视图中选择要使用哪个启动配置。
 
-## Launch Configurations
+## 启动配置
 
-The Swift extension will automatically generate launch configurations for all of your executable products. You can customize these configurations via the `.vscode/launch.json` file in your workspace to add environment variables, arguments, etc.
+Swift 扩展会自动为你所有的可执行产品生成启动配置。你可以通过工作区中的 `.vscode/launch.json` 文件来自定义这些配置，添加环境变量、参数等。
 
-Each generated launch configuration will have the `"type"` set to `"swift"`. The properties for the swift launch configuration match the ones [provided by `lldb-dap`](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.lldb-dap). You can use code completion in VS Code to help with adding properties to your launch configuration.
+每个生成的启动配置的 `"type"` 都设置为 `"swift"`。swift 启动配置的属性与 [`lldb-dap` 提供的属性](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.lldb-dap)一致。你可以使用 VS Code 中的代码补全来帮助你向启动配置添加属性。
 
-### Launching an Executable
+### 启动可执行文件
 
-The most basic launch configuration uses the `"launch"` request and provides a program that will be debugged. For example:
+最基本的启动配置使用 `"launch"` 请求，并提供一个要调试的程序。例如：
 
 ```javascript
 {
@@ -29,7 +31,7 @@ The most basic launch configuration uses the `"launch"` request and provides a p
 }
 ```
 
-The `program` property supports a `${binPath}` variable that resolves to the relative path from the build directory to the binary output directory. This is useful because the binary output location can vary depending on the Swift build system in use (e.g. `.build/debug` vs `.build/out/Products/Debug`):
+`program` 属性支持 `${binPath}` 变量，它会解析为从构建目录到二进制输出目录的相对路径。这很有用，因为二进制文件的输出位置会因所使用的 Swift 构建系统而异（例如 `.build/debug` 与 `.build/out/Products/Debug`）：
 
 ```javascript
 {
@@ -41,7 +43,7 @@ The `program` property supports a `${binPath}` variable that resolves to the rel
 }
 ```
 
-For SwiftPM based projects, you may specify a `target` and `configuration` instead of a `program` to make your debug configurations shareable between different developers on different platforms:
+对于基于 SwiftPM 的项目，你可以指定 `target` 和 `configuration` 来代替 `program`，这样你的调试配置就可以在不同平台上的不同开发者之间共享：
 
 ```javascript
 {
@@ -53,29 +55,29 @@ For SwiftPM based projects, you may specify a `target` and `configuration` inste
 }
 ```
 
-There are many more options that you can specify which will alter the behavior of the debugger:
+你还可以指定许多其他选项来改变调试器的行为：
 
-| Parameter                     | Type        | Description         |
+| 参数                          | 类型        | 描述                |
 |-------------------------------|-------------|---------------------|
-| program                       | string      | Path to the executable to launch.
-| target                        | string      | Name of the target to launch. Only available in SwiftPM projects.
-| configuration                 | string      | Configuration used to build the target (debug or release). Only available in SwiftPM projects.
-| args                          | [string]    | An array of command line argument strings to be passed to the program being launched.
-| cwd                           | string      | The program working directory.
-| env                           | dictionary  | Environment variables to set when launching the program. The format of each environment variable string is "VAR=VALUE" for environment variables with values or just "VAR" for environment variables with no values.
-| stopOnEntry                   | boolean     | Whether to stop program immediately after launching.
-| runInTerminal                 | boolean     | Launch the program inside an integrated terminal in the IDE. Useful for debugging interactive command line programs.
-| initCommands                  | [string]    | Initialization commands executed upon debugger startup.
-| preRunCommands                | [string]    | Commands executed just before the program is launched.
-| postRunCommands               | [string]    | Commands executed just as soon as the program is successfully launched when it's in a stopped state prior to any automatic continuation.
-| launchCommands                | [string]    | Custom commands that are executed instead of launching a process. A target will be created with the launch arguments prior to executing these commands. The commands may optionally create a new target and must perform a launch. A valid process must exist after these commands complete or the \"launch\" will fail. Launch the process with \"process launch -s\" to make the process to at the entry point since lldb-dap will auto resume if necessary.
-| stopCommands                  | [string]    | Commands executed each time the program stops.
-| exitCommands                  | [string]    | Commands executed when the program exits.
-| terminateCommands             | [string]    | Commands executed when the debugging session ends.
+| program                       | string      | 要启动的可执行文件的路径。
+| target                        | string      | 要启动的 target 的名称。仅在 SwiftPM 项目中可用。
+| configuration                 | string      | 构建该 target 时使用的配置（debug 或 release）。仅在 SwiftPM 项目中可用。
+| args                          | [string]    | 由命令行参数字符串组成的数组，会传递给被启动的程序。
+| cwd                           | string      | 程序的工作目录。
+| env                           | dictionary  | 启动程序时要设置的环境变量。对于有值的环境变量，每个环境变量字符串的格式为 "VAR=VALUE"；对于没有值的环境变量，格式仅为 "VAR"。
+| stopOnEntry                   | boolean     | 是否在启动后立即停止程序。
+| runInTerminal                 | boolean     | 在 IDE 的集成终端中启动程序。适用于调试交互式命令行程序。
+| initCommands                  | [string]    | 调试器启动时执行的初始化命令。
+| preRunCommands                | [string]    | 在程序启动前一刻执行的命令。
+| postRunCommands               | [string]    | 程序成功启动后、处于停止状态且尚未自动继续运行之前，立即执行的命令。
+| launchCommands                | [string]    | 代替启动进程而执行的自定义命令。在执行这些命令之前，会使用启动参数创建一个 target。这些命令可以选择创建一个新的 target，并且必须执行启动操作。这些命令完成后必须存在一个有效的进程，否则 \"launch\" 会失败。请使用 \"process launch -s\" 启动进程，使进程停在入口点，因为 lldb-dap 会在必要时自动恢复运行。
+| stopCommands                  | [string]    | 每次程序停止时执行的命令。
+| exitCommands                  | [string]    | 程序退出时执行的命令。
+| terminateCommands             | [string]    | 调试会话结束时执行的命令。
 
-### Attaching to a Process
+### 附加到进程
 
-You can attach to an existing process by using the `"attach"` request and providing one or both of a `"program"` or `"pid"` to attach to:
+你可以使用 `"attach"` 请求，并提供 `"program"` 或 `"pid"` 中的一个或两个，来附加到一个已有的进程：
 
 ```javascript
 {
@@ -87,11 +89,11 @@ You can attach to an existing process by using the `"attach"` request and provid
 }
 ```
 
-The options for attach requests are mostly the same as the launch request with the addition of the following:
+attach 请求的选项与 launch 请求大体相同，另外还有以下选项：
 
-| Parameter          | Type        | Description         |
+| 参数               | 类型        | 描述                |
 |--------------------|-------------|---------------------|
-| program            | string      | Path to the executable to attach to. This value is optional but can help to resolve breakpoints prior the attaching to the program.
-| pid                | number      | The process id of the process you wish to attach to. If `pid` is omitted, the debugger will attempt to attach to the program by finding a process whose file name matches the file name from `program`. Setting this value to `${command:pickMyProcess}` will allow interactive process selection in the IDE.
-| waitFor            | boolean     | Wait for the process to launch.
-| attachCommands     | [string]    | LLDB commands that will be executed after `preRunCommands` which take place of the code that normally does the attach. The commands can create a new target and attach or launch it however desired. This allows custom launch and attach configurations. Core files can use `target create --core /path/to/core` to attach to core files.
+| program            | string      | 要附加到的可执行文件的路径。此值是可选的，但有助于在附加到程序之前解析断点。
+| pid                | number      | 你想要附加到的进程的进程 ID。如果省略 `pid`，调试器会尝试查找文件名与 `program` 中的文件名相匹配的进程，并附加到该程序。把此值设置为 `${command:pickMyProcess}` 可以在 IDE 中交互式地选择进程。
+| waitFor            | boolean     | 等待进程启动。
+| attachCommands     | [string]    | 在 `preRunCommands` 之后执行的 LLDB 命令，它们取代了通常执行附加操作的代码。这些命令可以创建一个新的 target，并以任意所需的方式附加或启动它。这使得自定义启动和附加配置成为可能。对于 core 文件，可以使用 `target create --core /path/to/core` 来附加。

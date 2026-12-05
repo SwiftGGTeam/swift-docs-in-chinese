@@ -1,9 +1,9 @@
-# Inconsistent import access level (InconsistentImportAccess)
+# 导入访问级别不一致（InconsistentImportAccess）
 
-## Overview
+## 概述
 
-The same module is imported more than once in a single file with different access levels, and the lower-access import will be ignored.
+同一个模块在同一个文件中以不同的访问级别被导入了多次，其中访问级别较低的导入会被忽略。
 
-When a module is imported multiple times in the same file, Swift uses the highest access level among all the imports. A redundant lower-access import has no effect and should be removed or consolidated.
+当一个模块在同一个文件中被导入多次时，Swift 会使用所有导入中最高的访问级别。多余的低访问级别导入没有任何效果，应当将其移除或合并。
 
-To resolve this warning, remove the redundant lower-access import or adjust it to match the intended access level.
+要消除这条警告，请移除多余的低访问级别导入，或者将它调整为你想要的访问级别。

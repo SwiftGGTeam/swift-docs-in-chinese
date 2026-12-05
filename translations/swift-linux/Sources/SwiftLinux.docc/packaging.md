@@ -1,60 +1,44 @@
-# Packaging Swift services with containers
+# 使用容器打包 Swift 服务
 
-Build a container that includes your Swift service with its resources and dependencies.
+构建一个容器，其中包含你的 Swift 服务及其资源和依赖。
 
-## Overview
+## 概述
 
-Running your service in the cloud requires configuration, dependencies, and resources.
-Containers provide a standard way to package your service along with everything it needs.
-You build a container image using tools such as [Docker](https://www.docker.com) or [Container](https://github.com/apple/container),
-then deploy that image to a virtual machine or cloud hosting infrastructure
-such as a Kubernetes cluster.
+在云端运行你的服务需要配置、依赖和资源。容器提供了一种标准方式，把你的服务连同它所需的一切打包在一起。你可以使用 [Docker](https://www.docker.com) 或 [Container](https://github.com/apple/container) 等工具构建容器镜像，然后把该镜像部署到虚拟机或云托管基础设施（例如 Kubernetes 集群）上。
 
-A container image packages everything your service needs to run into a single, portable artifact.
-The image's filesystem contains:
+容器镜像会把服务运行所需的一切打包成一个可移植的单一产物。镜像的文件系统包含：
 
-- The compiled executable for your service
-- Linux system libraries and runtime dependencies
-- Resources your service requires, such as configuration files or static assets
+- 你的服务编译后的可执行文件
+- Linux 系统库和运行时依赖
+- 服务所需的资源，例如配置文件或静态资产
 
-The image also declares runtime metadata that controls how a container starts:
+镜像还声明了控制容器如何启动的运行时元数据：
 
-- A default command to run
-- Ports to expose for incoming network connections
-- Default values for environment variables that configure your service
+- 要运行的默认命令
+- 为传入的网络连接暴露的端口
+- 用于配置服务的环境变量的默认值
 
-A container image is built from layers of filesystem changes, stacked on top of each other.
-Each layer is read-only and shared across images that use it, which makes images efficient to store and transfer.
-When you run an image, the container runtime adds a writable layer on top and starts your service as a container:
-a running instance of the image in its own isolated environment.
+容器镜像由一层层文件系统变更堆叠而成。每一层都是只读的，并在使用它的各个镜像之间共享，这使得镜像的存储和传输都很高效。当你运行一个镜像时，容器运行时会在顶部添加一个可写层，并以容器的形式启动你的服务：容器就是镜像在其自身隔离环境中的一个运行实例。
 
-At runtime, your deployment environment can mount additional filesystems
-into a container, such as configuration maps or secrets, to provide values that vary between environments.
+在运行时，你的部署环境可以把额外的文件系统（例如配置映射或密钥）挂载到容器中，以提供因环境而异的值。
 
-### Swift container images
+### Swift 容器镜像
 
-The Swift project publishes container images on [Docker Hub](https://hub.docker.com/_/swift) that you can use to build and run your services.
-These images come in two forms:
+Swift 项目在 [Docker Hub](https://hub.docker.com/_/swift) 上发布了容器镜像，你可以用它们来构建和运行服务。这些镜像有两种形式：
 
-- **Full SDK images** include the Swift compiler, standard library, and development tools.
-  For example, `swift:6.2-noble` provides Swift 6.2 on Ubuntu 24.04.
+- **完整 SDK 镜像**包含 Swift 编译器、标准库和开发工具。例如，`swift:6.2-noble` 提供了基于 Ubuntu 24.04 的 Swift 6.2。
 
-- **Slim runtime images** include only the Swift runtime libraries on a minimal Linux distribution.
-  Use these as the final stage in a multi-stage build to keep your deployed image small.
-  For example, `swift:6.2-noble-slim` provides a minimal Ubuntu 24.04 image with the Swift runtime.
+- **精简运行时镜像**只在一个最小化的 Linux 发行版上包含 Swift 运行时库。在多阶段构建中把它们用作最后一个阶段，可以让部署的镜像保持较小。例如，`swift:6.2-noble-slim` 提供了一个带有 Swift 运行时的最小化 Ubuntu 24.04 镜像。
 
-You can also use a plain Linux distribution image, such as `ubuntu:noble`, as your base image when you statically link the Swift standard library.
+当你静态链接 Swift 标准库时，也可以使用普通的 Linux 发行版镜像（例如 `ubuntu:noble`）作为基础镜像。
 
-> Tip: Pin your images to a specific Swift version, such as `swift:6.2-noble`, rather than using the `latest` tag.
-> Pinning the image makes your builds more reproducible and prevents unexpected changes when a new Swift release is published.
+> Tip: 把镜像固定到特定的 Swift 版本（例如 `swift:6.2-noble`），而不是使用 `latest` 标签。固定镜像版本可以让构建更加可复现，并避免在新的 Swift 版本发布时出现意外变化。
 
-Your organization may provide vetted base images that reflect its security policies and operational best practices.
-If it does, build on those base images.
+你的组织可能会提供经过审核的基础镜像，它们体现了组织的安全策略和运维最佳实践。如果有的话，请在这些基础镜像之上进行构建。
 
-### Build a container image
+### 构建容器镜像
 
-A single-stage build compiles and packages your service in one image.
-Create a file named `Dockerfile` at the root of your project:
+单阶段构建会在一个镜像中编译并打包你的服务。在项目根目录下创建一个名为 `Dockerfile` 的文件：
 
 ```Dockerfile
 FROM swift:6.2-noble
@@ -68,35 +52,23 @@ EXPOSE 8080
 CMD [".build/release/<executable-name>"]
 ```
 
-The `EXPOSE` directive declares which port your service listens on.
-It doesn't publish the port — you do that at runtime with `-p` — but it documents the intended network interface, and some orchestrators and tools use it.
+`EXPOSE` 指令声明了你的服务监听的端口。它并不会发布该端口——发布端口需要在运行时通过 `-p` 完成——但它记录了预期的网络接口，并且一些编排器和工具会用到它。
 
-Build the image.
-The `-t` flag tags the image with a name and version:
+构建镜像。`-t` 参数用名称和版本为镜像打上标签：
 
 ```bash
 container build -t <my-app>:latest .
 ```
 
-Tags identify images locally and determine where images go when you push them to a registry.
-The convention is `<name>:<version>` — for example, `my-app:1.0` or `my-app:latest`.
-Choose a name that matches your service and a version that reflects the build.
-If you don't include `:` and a version string, the tools default to `:latest`.
+标签在本地用于标识镜像，并决定了镜像推送到注册中心时的去向。惯例是 `<name>:<version>`——例如 `my-app:1.0` 或 `my-app:latest`。选择一个与你的服务相符的名称，以及一个能反映本次构建的版本。如果你没有加上 `:` 和版本字符串，工具会默认使用 `:latest`。
 
-> Note: The examples in this guide use the `container` command from [Apple's container tool](https://github.com/apple/container).
-> The `docker` command accepts the same arguments and works the same way.
+> Note: 本指南中的示例使用的是 [Apple 的 container 工具](https://github.com/apple/container)提供的 `container` 命令。`docker` 命令接受相同的参数，用法也相同。
 
-This approach works for a quick local build,
-but the image includes the full Swift compiler and development tools,
-which add hundreds of megabytes that your service never uses at runtime
-and expand the attack surface of the deployed container.
+这种方式适用于快速的本地构建，但镜像中包含了完整的 Swift 编译器和开发工具，它们会增加数百兆字节的体积，而你的服务在运行时根本用不到，同时还会扩大所部署容器的攻击面。
 
-### Slim the image with a multi-stage build
+### 使用多阶段构建精简镜像
 
-A [multi-stage build](https://docs.docker.com/build/building/multi-stage/) separates compilation from packaging.
-The first stage compiles your service using the full SDK image.
-The second stage copies only the compiled executable into a minimal runtime image,
-producing a final image that is a fraction of the size.
+[多阶段构建](https://docs.docker.com/build/building/multi-stage/)把编译与打包分离开来。第一阶段使用完整 SDK 镜像编译你的服务。第二阶段只把编译好的可执行文件复制到一个最小化的运行时镜像中，生成的最终镜像只有原来大小的一小部分。
 
 ```Dockerfile
 # Stage 1: Build
@@ -115,68 +87,44 @@ EXPOSE 8080
 CMD ["/<executable-name>"]
 ```
 
-The `--static-swift-stdlib` flag links the Swift standard library into your executable,
-so the final image doesn't need the Swift runtime installed.
-If your service uses `FoundationNetworking` or `FoundationXML`, use `swift:6.2-noble-slim` instead of `ubuntu:noble` for a smaller runtime image.
-This image includes system libraries that those frameworks require: `libcurl` and `libxml2`.
+`--static-swift-stdlib` 参数会把 Swift 标准库链接到你的可执行文件中，因此最终镜像不需要安装 Swift 运行时。如果你的服务使用了 `FoundationNetworking` 或 `FoundationXML`，请使用 `swift:6.2-noble-slim` 代替 `ubuntu:noble`，以获得较小的运行时镜像。这个镜像包含了这些框架所需的系统库：`libcurl` 和 `libxml2`。
 
-Build and run the image the same way:
+用同样的方式构建并运行镜像：
 
 ```bash
 container build -t <my-app>:latest .
 ```
 
-> Tip: Create a `.dockerignore` file at the root of your project to exclude directories
-> like `.build/` and `.git/` from the build context.
-> Without it, `COPY . /workspace` sends everything to the build daemon,
-> which slows builds and can bloat image layers.
+> Tip: 在项目根目录下创建一个 `.dockerignore` 文件，把 `.build/` 和 `.git/` 等目录排除在构建上下文之外。如果没有这个文件，`COPY . /workspace` 会把所有内容都发送给构建守护进程，这会拖慢构建速度，还可能使镜像层变得臃肿。
 
-### Include the backtracer in the runtime image
+### 在运行时镜像中包含回溯器
 
-When a Swift service crashes, the runtime invokes a helper binary, `swift-backtrace`,
-to capture a stack trace and write it to stderr.
-Slim runtime images don't include this helper,
-so crashes terminate silently without a trace.
-The toolchain ships a statically linked backtracer in the builder image
-that you can copy into the runtime stage as is:
+当 Swift 服务崩溃时，运行时会调用一个辅助程序二进制文件 `swift-backtrace` 来捕获栈跟踪，并将其写入 stderr。精简运行时镜像不包含这个辅助程序，因此崩溃会悄无声息地终止，不留下任何跟踪信息。工具链在构建器镜像中提供了一个静态链接的回溯器，你可以把它原样复制到运行时阶段：
 
 ```Dockerfile
 COPY --from=builder /usr/libexec/swift/linux/swift-backtrace-static \
      /usr/bin/swift-backtrace
 ```
 
-The runtime looks for a binary named `swift-backtrace`, so the COPY renames the static helper as it copies it into `/usr/bin`.
+运行时会查找名为 `swift-backtrace` 的二进制文件，因此 COPY 在把这个静态辅助程序复制到 `/usr/bin` 时会对它进行重命名。
 
-For containers without a TTY, set `SWIFT_BACKTRACE` so the backtracer
-runs non-interactively and writes machine-readable output:
+对于没有 TTY 的容器，请设置 `SWIFT_BACKTRACE`，让回溯器以非交互方式运行，并写出机器可读的输出：
 
 ```Dockerfile
 ENV SWIFT_BACKTRACE=enable=yes,interactive=no
 ```
 
-Current Swift toolchains preserve frame pointers in release builds on Linux server architectures,
-so typical builds don't need extra flags.
-The fast unwinder relies on frame pointers; without them, the runtime falls back to DWARF-based unwinding,
-which is slower but still produces complete traces when `.eh_frame` information is present.
+当前的 Swift 工具链在 Linux 服务器架构上的发布构建中会保留帧指针，因此一般的构建不需要额外的参数。快速栈展开器依赖帧指针；没有帧指针时，运行时会退而使用基于 DWARF 的栈展开，这种方式更慢，但只要存在 `.eh_frame` 信息，仍然可以生成完整的跟踪信息。
 
-For the full set of `SWIFT_BACKTRACE` options, see the [Swift backtracing reference](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing).
-To debug your service using a captured trace, see <doc:debugging-a-service-using-a-backtrace>.
+关于 `SWIFT_BACKTRACE` 的全部选项，请参阅 [Swift 回溯参考](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst#how-do-i-configure-backtracing)。要使用捕获的跟踪信息调试服务，请参阅 <doc:debugging-a-service-using-a-backtrace>。
 
-### Cache build artifacts to speed up rebuilds
+### 缓存构建产物以加快重新构建
 
-The Dockerfiles above copy all source files into the image and build from scratch every time.
-For a small project, this is fine, but as your service grows,
-rebuilding all dependencies on every change slows down the development cycle.
+上面的 Dockerfile 每次都会把所有源文件复制到镜像中并从头开始构建。对于小项目来说这没有问题，但随着服务的增长，每次改动都重新构建所有依赖会拖慢开发周期。
 
-[Docker BuildKit cache mounts](https://docs.docker.com/build/cache/)
-persist directories across builds.
-Swift Package Manager's resolved packages and compiled artifacts survive between invocations.
-Bind mounts pass in only the files each step needs
-without copying them into the image layer,
-which keeps the cache effective even when source files change.
+[Docker BuildKit 缓存挂载](https://docs.docker.com/build/cache/)可以在多次构建之间持久保留目录。Swift 包管理器解析好的包和编译好的产物可以在多次调用之间保留下来。绑定挂载只传入每个步骤所需的文件，而不会把它们复制到镜像层中，这样即使源文件发生变化，缓存也能保持有效。
 
-The following Dockerfile resolves dependencies and builds in separate steps,
-each with a cache mount for the build directory:
+下面的 Dockerfile 在不同的步骤中分别解析依赖和进行构建，每个步骤都为构建目录使用缓存挂载：
 
 ```Dockerfile
 # Stage 1: Build
@@ -207,118 +155,92 @@ EXPOSE 8080
 CMD ["/<executable-name>"]
 ```
 
-Cache mounts (`--mount=type=cache`) keep the `/tmp/.build` directory across builds.
-Swift Package Manager reuses previously resolved packages and compiled modules.
-Bind mounts (`--mount=type=bind`) pass specific files into each `RUN` step
-without adding them to the image layer.
-Changes to your source files don't invalidate the cache.
+缓存挂载（`--mount=type=cache`）会在多次构建之间保留 `/tmp/.build` 目录。Swift 包管理器会复用先前解析好的包和编译好的模块。绑定挂载（`--mount=type=bind`）把特定文件传入每个 `RUN` 步骤，而不会将它们添加到镜像层中。对源文件的修改不会使缓存失效。
 
-Because cache mounts aren't part of the final image layer,
-the build step explicitly copies the compiled binary to a known path
-before the second stage picks it up.
+由于缓存挂载不属于最终的镜像层，构建步骤会在第二阶段取用编译好的二进制文件之前，显式地把它复制到一个已知路径。
 
-> Note: If your project includes a `Snippets/` directory or other non-source directories
-> referenced by `Package.swift`, add additional bind mounts for those directories
-> in the build step.
+> Note: 如果你的项目包含 `Snippets/` 目录或 `Package.swift` 引用的其他非源代码目录，请在构建步骤中为这些目录添加额外的绑定挂载。
 
-### Build for a different platform
+### 为不同的平台构建
 
-If your development machine and deployment target use different CPU architectures —
-for example, building on Apple silicon (arm64) and deploying to x86_64 cloud infrastructure —
-you need to specify the target platform when building the image.
+如果你的开发机和部署目标使用不同的 CPU 架构——例如在 Apple 芯片（arm64）上构建，而部署到 x86_64 云基础设施——那么在构建镜像时需要指定目标平台。
 
-With `docker`, use the `--platform` flag:
+使用 `docker` 时，请使用 `--platform` 参数：
 
 ```bash
 docker build --platform linux/amd64 -t <my-app>:latest .
 ```
 
-To build for multiple architectures in a single command,
-use `docker buildx`, which produces a multi-architecture image manifest:
+要在一条命令中为多个架构构建，请使用 `docker buildx`，它会生成一个多架构镜像清单：
 
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t <my-app>:latest .
 ```
 
-See [Docker's multi-platform build documentation](https://docs.docker.com/build/building/multi-platform/)
-for setup details, including creating a builder that supports cross-platform emulation.
+关于设置细节，包括如何创建支持跨平台模拟的构建器，请参阅 [Docker 的多平台构建文档](https://docs.docker.com/build/building/multi-platform/)。
 
-Apple's `container` tool builds for the host architecture by default.
-To target a different architecture, use the `--arch` flag:
+Apple 的 `container` 工具默认为宿主机架构构建。要以不同的架构为目标，请使用 `--arch` 参数：
 
 ```bash
 container build --arch amd64 -t <my-app>:latest .
 ```
 
-> Note: Cross-platform builds use emulation, which is significantly slower than native builds.
-> When possible, build on infrastructure that matches your deployment architecture,
-> such as an x86_64 CI runner for x86_64 deployments.
+> Note: 跨平台构建使用模拟，这比原生构建慢得多。如果可能，请在与部署架构相匹配的基础设施上构建，例如为 x86_64 部署使用 x86_64 的 CI 运行器。
 
-### Push to a registry
+### 推送到注册中心
 
-A container registry stores and distributes images so that other systems can pull and run them.
-To push an image, tag it with the registry's hostname and repository path,
-then push the tagged image.
+容器注册中心负责存储和分发镜像，以便其他系统可以拉取并运行它们。要推送镜像，先用注册中心的主机名和仓库路径为其打上标签，然后推送打好标签的镜像。
 
-Using [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) as an example:
+以 [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) 为例：
 
 ```bash
 container tag <my-app>:latest ghcr.io/<github-username>/<my-app>:latest
 container push ghcr.io/<github-username>/<my-app>:latest
 ```
 
-Pushing requires authentication with the registry.
-See [Docker's registry authentication documentation](https://docs.docker.com/reference/cli/docker/login/)
-for how to log in from the command line.
+推送需要在注册中心进行身份验证。关于如何从命令行登录，请参阅 [Docker 的注册中心身份验证文档](https://docs.docker.com/reference/cli/docker/login/)。
 
-> Tip: If you're using `container` instead of `docker`, authenticate with `container registry login`.
+> Tip: 如果你使用的是 `container` 而不是 `docker`，请使用 `container registry login` 进行身份验证。
 
-You can also apply the full registry tag directly during the build:
+你也可以在构建时直接应用完整的注册中心标签：
 
 ```bash
 container build -t ghcr.io/<github-username>/<my-app>:1.0 .
 container push ghcr.io/<github-username>/<my-app>:1.0
 ```
 
-> Note: Your organization or cloud hosting provider may operate its own container registry.
-> Check with your team for the correct registry hostname and authentication method.
+> Note: 你的组织或云托管服务商可能运营着自己的容器注册中心。请向你的团队确认正确的注册中心主机名和身份验证方式。
 
-### Run locally to verify and debug
+### 在本地运行以进行验证和调试
 
-Run a container from your image to verify it starts correctly:
+从你的镜像运行一个容器，验证它能否正确启动：
 
 ```bash
 container run <my-app>:latest
 ```
 
-To expose a port from the container to your host machine, use the `-p` flag.
-The first number is the host port, the second is the container port:
+要把容器中的端口暴露给宿主机，请使用 `-p` 参数。第一个数字是宿主机端口，第二个是容器端口：
 
 ```bash
 container run -p 8080:8080 <my-app>:latest
 ```
 
-Pass environment variables with `-e` to configure your service without rebuilding:
+使用 `-e` 传入环境变量，无需重新构建即可配置你的服务：
 
 ```bash
 container run -p 8080:8080 -e LOG_LEVEL=debug <my-app>:latest
 ```
 
-Mount a local directory into the container with `-v` to provide configuration files
-or inspect output your service writes to disk:
+使用 `-v` 把本地目录挂载到容器中，以提供配置文件，或者检查服务写入磁盘的输出：
 
 ```bash
 container run -v "$PWD/config:/config" <my-app>:latest
 ```
 
-For interactive debugging, combine `--rm` and `-it`.
-The `--rm` flag removes the container when it exits, so stopped containers don't accumulate.
-The `-it` flags attach an interactive terminal.
-You can interrupt the process with Control-C, or override the default command to explore the container's filesystem:
+进行交互式调试时，可以把 `--rm` 和 `-it` 结合使用。`--rm` 参数会在容器退出时将其删除，这样已停止的容器就不会越积越多。`-it` 参数会附加一个交互式终端。你可以用 Control-C 中断进程，也可以覆盖默认命令来探索容器的文件系统：
 
 ```bash
 container run --rm -it <my-app>:latest /bin/sh
 ```
 
-This drops you into a shell inside the container.
-You can inspect the filesystem, check that files are in the expected locations, and verify the runtime environment.
+这会让你进入容器内的一个 shell。你可以检查文件系统，确认文件位于预期的位置，并验证运行时环境。

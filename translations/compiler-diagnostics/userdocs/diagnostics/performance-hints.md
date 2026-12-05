@@ -1,42 +1,28 @@
-# Performance Hints (PerformanceHints)
+# 性能提示（PerformanceHints）
 
-## Overview
+## 概述
 
-The `PerformanceHints` diagnostic group provides opt-in guidance for identifying
-language constructs and code patterns that carry non-obvious runtime performance
-costs. The diagnostics are intended to help developers writing
-performance-critical code make informed decisions about the abstractions they
-use and to surface hidden costs that may not be apparent from the source code
-alone to a non-expert Swift programmer.
+`PerformanceHints` 诊断组提供可选启用的指导，用于识别那些带有不明显运行时性能开销的语言结构和代码模式。这些诊断旨在帮助编写性能关键代码的开发者，对所使用的抽象做出明智的决定，并揭示那些对于非专家 Swift 程序员而言、仅凭源代码可能看不出来的隐藏开销。
 
-This diagnostic group is **off by default**. It can be enabled as warnings with
-`-Wwarning PerformanceHints`, or escalated to errors with `-Werror
-PerformanceHints`.
+该诊断组**默认关闭**。可以使用 `-Wwarning PerformanceHints` 将其作为警告启用，或使用 `-Werror PerformanceHints` 将其升级为错误。
 
-## Sub-groups
+## 子组
 
-The `PerformanceHints` group contains the following sub-groups, each of which
-can also be enabled or controlled independently:
+`PerformanceHints` 组包含以下子组，每个子组也都可以单独启用或控制：
 
-- <doc:existential-type>: Warns on use of existential types (`any Protocol`),
-  which incur heap allocation, reference counting, exclusivity enforcement, and
-  dynamic dispatch overhead.
+- <doc:existential-type>：对存在类型（`any Protocol`）的使用发出警告，这类类型会带来堆分配、引用计数、独占性检查以及动态派发的开销。
 
-- <doc:return-type-implicit-copy>: Warns when functions or closures return
-  `Array` or `Dictionary` values, which leads to implicit heap-allocated copies
-  of the collections.
+- <doc:return-type-implicit-copy>：当函数或闭包返回 `Array` 或 `Dictionary` 值时发出警告，因为这会导致集合发生隐式的堆分配复制。
 
-- <doc:untyped-throws>: Warns on untyped `throws` declarations, where the use of
-  `any Error` incurs a heap allocation on each `throw`.
+- <doc:untyped-throws>：对无类型的 `throws` 声明发出警告，因为使用 `any Error` 会在每次 `throw` 时产生一次堆分配。
 
-For example, to enable only the `UntypedThrows` checks as warnings:
+例如，只将 `UntypedThrows` 检查作为警告启用：
 
 ```
 -Wwarning UntypedThrows
 ```
 
-Or to enable all performance hints as errors but keep `UntypedThrows` as a
-warning:
+或者，将所有性能提示作为错误启用，但保持 `UntypedThrows` 为警告：
 
 ```
 -Werror PerformanceHints -Wwarning UntypedThrows

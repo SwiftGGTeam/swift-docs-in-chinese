@@ -1,12 +1,12 @@
-# Omit first label for value-preserving type conversions
+# 值保留的类型转换省略第一个标签
 
-In initializers that perform value preserving type conversions, omit the first argument label.
+在执行值保留类型转换的构造器中，省略第一个实参标签。
 
-## Overview
+## 概述
 
-For example: `Int64(someUInt32)`.
+例如：`Int64(someUInt32)`。
 
-The first argument should always be the source of the conversion.
+第一个实参应该始终是转换的源。
 
 ```
 extension String {
@@ -20,8 +20,7 @@ text += " and in hexadecimal, it's"
 text += **String(veryLargeNumber, radix: 16)**
 ```
 
-In "narrowing" type conversions, though, a label that describes
-the narrowing is recommended.
+不过，在“缩窄”类型转换中，建议使用描述缩窄方式的标签。
 
 ```swift
 extension UInt32 {
@@ -35,16 +34,6 @@ extension UInt32 {
 }
 ```
 
-> A value preserving type conversion is a
-> [monomorphism](https://en.wikipedia.org/wiki/Monomorphism), i.e.
-> every difference in the
-> value of the source results in a difference in the value of the
-> result.
-> For example, conversion from `Int8` to `Int64` is value
-> preserving because every distinct `Int8` value is converted to a
-> distinct `Int64` value.  Conversion in the other direction, however,
-> cannot be value preserving: `Int64` has more possible values than
-> can be represented in an `Int8`.
+> 值保留的类型转换是一种[单态射](https://en.wikipedia.org/wiki/Monomorphism)，即源值的每一处不同都会导致结果值的不同。例如，从 `Int8` 到 `Int64` 的转换是值保留的，因为每个不同的 `Int8` 值都会被转换为不同的 `Int64` 值。然而，反方向的转换不可能是值保留的：`Int64` 可能的值比 `Int8` 所能表示的要多。
 >
-> Note: the ability to retrieve the original value has no bearing
-> on whether a conversion is value preserving.
+> 注意：能否取回原始值，与转换是否值保留无关。

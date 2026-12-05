@@ -1,7 +1,7 @@
-# Protocols describing capability use suffixes
+# 描述能力的协议使用后缀
 
-Protocols that describe a *capability* should be named using the suffixes `able`, `ible`, or `ing`.
+描述*能力*的协议应使用 `able`、`ible` 或 `ing` 后缀来命名。
 
-## Overview
+## 概述
 
-For example: `Equatable`, `ProgressReporting`.
+例如：`Equatable`、`ProgressReporting`。

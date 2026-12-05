@@ -1,15 +1,14 @@
-# Features: jextract
+# 功能：jextract
 
-Detailed feature documentation for calling Swift from Java using jextract.
+使用 jextract 从 Java 调用 Swift 的详细功能文档。
 
-## Overview
+## 概述
 
-The following sections describe each feature supported by jextract,
-with Swift definitions alongside the generated Java API for both JNI and FFM modes.
+下面各节逐一介绍 jextract 支持的每项功能，并将 Swift 定义与 JNI 和 FFM 两种模式下生成的 Java API 并列展示。
 
-For guidance on choosing between JNI and FFM mode, see <doc:FeaturesOverview>.
+关于如何在 JNI 模式和 FFM 模式之间进行选择，请参阅 <doc:FeaturesOverview>。
 
-### Initializers
+### 构造器
 
 @TabNavigator {
    @Tab("Swift") {
@@ -23,11 +22,11 @@ For guidance on choosing between JNI and FFM mode, see <doc:FeaturesOverview>.
    }
 }
 
-Classes and structs can both have initializers imported.
+类和结构体的构造器都可以被导入。
 
-### Class members
+### 类成员
 
-Swift `class` methods and computed properties are imported as `static` methods on the generated Java wrapper type.
+Swift 的 `class` 方法和计算属性会被导入为生成的 Java 包装类型上的 `static` 方法。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -41,9 +40,9 @@ Swift `class` methods and computed properties are imported as `static` methods o
    }
 }
 
-### Optional initializers / Throwing initializers
+### 可失败构造器 / 可抛出构造器
 
-Optional and throwing initializers are supported in JNI mode.
+JNI 模式支持可失败构造器和可抛出构造器。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -57,17 +56,13 @@ Optional and throwing initializers are supported in JNI mode.
    }
 }
 
-### Deinitializers
+### 析构器
 
-Classes and structs are automatically cleaned up when the enclosing arena
-is closed (`SwiftArena` in JNI mode, `AllocatingSwiftArena` in FFM mode).
-No explicit deinitialization calls are needed on the Java side.
+当外围的 arena（JNI 模式下为 `SwiftArena`，FFM 模式下为 `AllocatingSwiftArena`）关闭时，类和结构体会被自动清理。Java 一侧不需要显式的析构调用。
 
-### Enums
+### 枚举
 
-Swift enums with associated values are extracted into a corresponding Java `class`.
-Each case becomes a static factory method, and associated values are accessed via
-`getAsX` methods that return `Optional` records.
+带有关联值的 Swift 枚举会被提取为一个对应的 Java `class`。每个成员都会变成一个静态工厂方法，关联值则通过返回 `Optional` record 的 `getAsX` 方法来访问。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -81,27 +76,21 @@ Each case becomes a static factory method, and associated values are accessed vi
    }
 }
 
-#### Switching and pattern matching
+#### switch 与模式匹配
 
-Use `getDiscriminator()` for simple switching without accessing associated values:
+如果只需简单地进行 switch 而不访问关联值，请使用 `getDiscriminator()`：
 
 @Snippet(path: "Snippets/EnumsJavaJNI", slice: "enumDiscriminatorUsageJava")
 
-For Java 21+, `getCase(arena)` returns a `Vehicle.Case` value that works with
-[pattern matching for switch](https://openjdk.org/jeps/441), which lets you
-bind the associated values of each case directly:
+在 Java 21 及以上版本中，`getCase(arena)` 会返回一个 `Vehicle.Case` 值，它可以与 [switch 的模式匹配](https://openjdk.org/jeps/441)配合使用，让你直接绑定每个成员的关联值：
 
 @Snippet(path: "Snippets/EnumsJavaJNI", slice: "enumSwitchUsageJava")
 
-Each case type, such as `Vehicle.CarCase`, is a `record`, so on Java 21+ you can also
-destructure it positionally (`case Vehicle.CarCase(var name, var trailer)`), and
-on Java 16+ reach the same values with
-[pattern matching for instanceof](https://openjdk.org/jeps/394).
+每个成员类型（例如 `Vehicle.CarCase`）都是一个 `record`，因此在 Java 21 及以上版本中，你还可以按位置对它进行解构（`case Vehicle.CarCase(var name, var trailer)`）；在 Java 16 及以上版本中，可以通过 [instanceof 的模式匹配](https://openjdk.org/jeps/394)获取相同的值。
 
-### RawRepresentable enums
+### RawRepresentable 枚举
 
-jextract supports extracting enums that conform to `RawRepresentable`,
-giving access to an optional initializer and the `rawValue` property.
+jextract 支持提取遵循 `RawRepresentable` 的枚举，从而可以使用可失败构造器和 `rawValue` 属性。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -115,14 +104,13 @@ giving access to an optional initializer and the `rawValue` property.
    }
 }
 
-### Global functions
+### 全局函数
 
-Global Swift functions are imported as static methods on the generated library class.
+Swift 全局函数会被导入为生成的库类上的静态方法。
 
-### Member functions
+### 成员函数
 
-Class and struct member functions are imported as instance methods on the
-generated Java wrapper type.
+类和结构体的成员函数会被导入为生成的 Java 包装类型上的实例方法。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -136,11 +124,9 @@ generated Java wrapper type.
    }
 }
 
-### Throwing functions
+### 抛出函数
 
-Throwing Swift functions are imported as Java methods that throw exceptions.
-In FFM mode the exception type is `SwiftJavaErrorException`.
-In JNI mode the thrown exception depends on the Swift error, as described below.
+可抛出的 Swift 函数会被导入为抛出异常的 Java 方法。在 FFM 模式下，异常类型为 `SwiftJavaErrorException`。在 JNI 模式下，抛出的异常取决于 Swift 错误，具体如下所述。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -154,20 +140,13 @@ In JNI mode the thrown exception depends on the Swift error, as described below.
    }
 }
 
-#### Errors in JNI mode
+#### JNI 模式下的错误
 
-In JNI mode, extracted Swift types that conform to `Error` or `LocalizedError` are generated as Java classes
-extending `org.swift.swiftkit.core.SwiftError`, which is a `java.lang.Exception`.
-`getMessage()` returns the Swift `String(describing:)` of the error.
+在 JNI 模式下，被提取的、遵循 `Error` 或 `LocalizedError` 的 Swift 类型，会被生成为继承自 `org.swift.swiftkit.core.SwiftError` 的 Java 类，而 `SwiftError` 是一个 `java.lang.Exception`。`getMessage()` 会返回该错误的 Swift `String(describing:)` 结果。
 
-When a Swift function throws such an error, Java receives that exact class.
-Errors whose type was not extracted (for example a non-public error type) are thrown as
-`org.swift.swiftkit.core.SwiftErrorException`, which is also a `SwiftError`.
+当 Swift 函数抛出这样的错误时，Java 收到的正是这个类。类型未被提取的错误（例如非公开的错误类型）会作为 `org.swift.swiftkit.core.SwiftErrorException` 抛出，它同样是一个 `SwiftError`。
 
-Swift typed throws (`throws(MyError)`) become a checked `throws MyError` in Java,
-while untyped `throws` stays `throws Exception`.
-Async throwing functions return a `CompletableFuture` that completes exceptionally with the
-same exception, available as the cause of the `ExecutionException` thrown by `get()`.
+Swift 的类型化抛出（`throws(MyError)`）在 Java 中会变成受检的 `throws MyError`，而未指定类型的 `throws` 仍为 `throws Exception`。可抛出的异步函数会返回一个 `CompletableFuture`，它会因同一个异常而以异常方式完成，该异常可以作为 `get()` 抛出的 `ExecutionException` 的 cause 获取。
 
 ```java
 try {
@@ -180,17 +159,13 @@ try {
 }
 ```
 
-### Stored properties
+### 存储属性
 
-Stored `var` and `let` properties are imported as getter/setter methods.
-Properties with `willSet` and `didSet` observers work transparently.
+存储的 `var` 和 `let` 属性会被导入为 getter/setter 方法。带有 `willSet` 和 `didSet` 观察器的属性也能透明地工作。
 
-### private(set) properties
+### private(set) 属性
 
-In JNI mode, properties declared `public private(set) var` are imported with
-only a getter on the Java side; the setter is omitted so the property's
-write-access restriction is preserved across the language boundary. FFM mode
-does not yet apply this restriction.
+在 JNI 模式下，声明为 `public private(set) var` 的属性在 Java 一侧导入时只有 getter；setter 会被省略，这样属性的写访问限制就能跨越语言边界得到保留。FFM 模式目前还不会应用这一限制。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -204,11 +179,9 @@ does not yet apply this restriction.
    }
 }
 
-### Computed properties
+### 计算属性
 
-Computed properties are imported the same way as stored properties:
-as getter (and optionally setter) methods. Throwing computed properties are
-supported in JNI mode but not yet in FFM mode.
+计算属性的导入方式与存储属性相同：导入为 getter（以及可选的 setter）方法。可抛出的计算属性在 JNI 模式下受支持，但在 FFM 模式下尚不支持。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -222,14 +195,14 @@ supported in JNI mode but not yet in FFM mode.
    }
 }
 
-### Async functions
+### 异步函数
 
-Asynchronous functions are imported as Future-type returning Java functions.
+异步函数会被导入为返回 Future 类型的 Java 函数。
 
-There are two modes of extracting them, configurable using the `asyncFuncMode` setting in `swift-java.config`, or using the equivalent `--async-func-mode` command line option:
+提取异步函数有两种模式，可以通过 `swift-java.config` 中的 `asyncFuncMode` 设置，或者等效的 `--async-func-mode` 命令行选项进行配置：
 
-- **`completableFuture` (default)**: `async` functions return `java.util.concurrent.CompletableFuture`
-- **`legacyFuture`**: for platforms (e.g. Android 23 and below) where `CompletableFuture` is not available, `async` functions return `java.util.concurrent.Future`
+- **`completableFuture`（默认）**：`async` 函数返回 `java.util.concurrent.CompletableFuture`
+- **`legacyFuture`**：用于无法使用 `CompletableFuture` 的平台（例如 Android 23 及以下版本），`async` 函数返回 `java.util.concurrent.Future`
 
 @TabNavigator {
    @Tab("Swift") {
@@ -243,10 +216,9 @@ There are two modes of extracting them, configurable using the `asyncFuncMode` s
    }
 }
 
-#### Asynchronous functions and Kotlin async/await
+#### 异步函数与 Kotlin async/await
 
-Because Kotlin offers extension `suspending fun` methods on Future types, it is possible to `.await()`
-on such Swift extracted `async` function in Kotlin, like so:
+由于 Kotlin 为 Future 类型提供了 `suspending fun` 扩展方法，因此可以在 Kotlin 中对这类从 Swift 提取出来的 `async` 函数调用 `.await()`，如下所示：
 
 ```kotlin
 import com.example.swift.MySwiftLibrary
@@ -259,18 +231,15 @@ suspend fun useAsyncSum() {
 }
 ```
 
-This relies on the Kotlin `kotlinx-coroutines-jdk8` library which adds the `await()` extension function on `java.util.concurrent.CompletableFuture`.
+这依赖于 Kotlin 的 `kotlinx-coroutines-jdk8` 库，它为 `java.util.concurrent.CompletableFuture` 添加了 `await()` 扩展函数。
 
-### Collections
+### 集合
 
-Arrays are copied across the boundary. Dictionaries and sets are handed to Java as
-a wrapper over the live Swift value.
+数组在跨越边界时会被复制。字典和集合则以包装着实时 Swift 值的包装类型交给 Java。
 
-#### Arrays
+#### 数组
 
-Arrays of primitives (`[UInt8]`, `[Int32]`, `[Double]`, `[String]`) are
-supported in both JNI and FFM modes and map to the corresponding Java array
-types (`byte[]`, `int[]`, `double[]`, `String[]`).
+基本类型的数组（`[UInt8]`、`[Int32]`、`[Double]`、`[String]`）在 JNI 和 FFM 两种模式下都受支持，并映射到对应的 Java 数组类型（`byte[]`、`int[]`、`double[]`、`String[]`）。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -284,8 +253,7 @@ types (`byte[]`, `int[]`, `double[]`, `String[]`).
    }
 }
 
-Arrays of user-defined jextract-imported types (`[MySwiftClass]`) and nested
-arrays (`[[UInt8]]`, `[[String]]`) are supported in JNI mode.
+由 jextract 导入的用户自定义类型的数组（`[MySwiftClass]`）以及嵌套数组（`[[UInt8]]`、`[[String]]`）在 JNI 模式下受支持。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -301,16 +269,11 @@ arrays (`[[UInt8]]`, `[[String]]`) are supported in JNI mode.
 
 #### InlineArray
 
-Fixed-size inline arrays (Swift's `InlineArray<N, T>`, sugar `[N of T]`) are
-recognized when parsing Swift sources, but are not yet extracted in either mode.
-Declarations using them are skipped.
+固定大小的内联数组（Swift 的 `InlineArray<N, T>`，语法糖为 `[N of T]`）在解析 Swift 源代码时可以被识别，但在两种模式下都尚未被提取。使用它们的声明会被跳过。
 
-#### Dictionaries
+#### 字典
 
-Swift dictionaries (`[Key: Value]`) are imported using the `SwiftDictionaryMap<Key, Value>`
-Java wrapper type. Creating the wrapper does not copy the dictionary; it implements
-`java.util.Map` by making a JNI downcall into the Swift value for each operation.
-Use `SwiftDictionaryMap::toJavaMap` to copy into a `java.util.Map` on the Java heap.
+Swift 字典（`[Key: Value]`）会使用 `SwiftDictionaryMap<Key, Value>` Java 包装类型导入。创建包装类型时不会复制字典；它通过在每次操作时向 Swift 值发起一次 JNI 下行调用（downcall）来实现 `java.util.Map`。使用 `SwiftDictionaryMap::toJavaMap` 可以将其复制到 Java 堆上的一个 `java.util.Map` 中。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -324,11 +287,9 @@ Use `SwiftDictionaryMap::toJavaMap` to copy into a `java.util.Map` on the Java h
    }
 }
 
-#### Sets
+#### 集合（Set）
 
-Swift sets (`Set<Element>`) are imported using the `SwiftSet<Element>` Java wrapper.
-Like dictionaries, creating the wrapper does not copy, and each operation is a JNI
-downcall. Use `SwiftSet::toJavaSet` to copy into a `java.util.Set` on the Java heap.
+Swift 集合（`Set<Element>`）会使用 `SwiftSet<Element>` Java 包装类型导入。与字典一样，创建包装类型时不会复制，每次操作都是一次 JNI 下行调用。使用 `SwiftSet::toJavaSet` 可以将其复制到 Java 堆上的一个 `java.util.Set` 中。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -342,17 +303,15 @@ downcall. Use `SwiftSet::toJavaSet` to copy into a `java.util.Set` on the Java h
    }
 }
 
-### Bytes and buffers
+### 字节与缓冲区
 
-There are several ways to pass raw bytes, differing in whether the bytes are
-copied or viewed in place.
+传递原始字节有几种方式，区别在于字节是被复制，还是被原地访问。
 
-#### Byte arrays
+#### 字节数组
 
-`[UInt8]` maps to Java's `byte[]` in both modes by copying.
+在两种模式下，`[UInt8]` 都通过复制映射到 Java 的 `byte[]`。
 
-Note that Java's `byte` is signed, so a Swift `UInt8` of `200` reads as `-56` on the Java side;
-see <doc:FeaturesJextract#Primitive-and-unsigned-types>.
+注意，Java 的 `byte` 是有符号的，因此值为 `200` 的 Swift `UInt8` 在 Java 一侧读出来是 `-56`；请参阅 <doc:FeaturesJextract#基本类型与无符号类型>。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -366,22 +325,17 @@ see <doc:FeaturesJextract#Primitive-and-unsigned-types>.
    }
 }
 
-Nested byte arrays (`[[UInt8]]`) are also supported in JNI mode.
+JNI 模式还支持嵌套的字节数组（`[[UInt8]]`）。
 
-#### Raw byte buffers
+#### 原始字节缓冲区
 
-A Swift function taking `UnsafeRawBufferPointer` is callable from both modes,
-with the buffer surfacing differently on the Java side.
+接受 `UnsafeRawBufferPointer` 的 Swift 函数在两种模式下都可以调用，只是缓冲区在 Java 一侧的呈现方式不同。
 
-In JNI mode it is a plain `byte[]`. jextract obtains the array's elements for the
-duration of the call (via JNI's `GetByteArrayElements`) and hands Swift a buffer
-over them; whether that memory is the array itself or a copy is up to the JVM.
+在 JNI 模式下，它是一个普通的 `byte[]`。jextract 会在调用期间（通过 JNI 的 `GetByteArrayElements`）获取数组的元素，并将覆盖这些元素的缓冲区交给 Swift；这块内存是数组本身还是一份副本，由 JVM 决定。
 
-In FFM mode it is a `MemorySegment`, which Swift reads in place without any copy.
-In both modes the buffer is only valid for the duration of the call, so the Swift
-side must not store it.
+在 FFM 模式下，它是一个 `MemorySegment`，Swift 会原地读取它，不进行任何复制。在两种模式下，缓冲区都只在调用期间有效，因此 Swift 一侧不得存储它。
 
-`UnsafeMutableRawBufferPointer` is supported the same way:
+`UnsafeMutableRawBufferPointer` 也以同样的方式受支持：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -395,7 +349,7 @@ side must not store it.
    }
 }
 
-It is also possible to write closures which accept a buffer from the Swift side, like this:
+还可以编写接受来自 Swift 一侧的缓冲区的闭包，如下所示：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -408,8 +362,7 @@ It is also possible to write closures which accept a buffer from the Swift side,
 
 #### Java ByteBuffer
 
-In FFM mode the generated `Data` wrapper converts to and from
-`java.nio.ByteBuffer`. Bringing bytes in:
+在 FFM 模式下，生成的 `Data` 包装类型可以与 `java.nio.ByteBuffer` 相互转换。将字节传入：
 
 @TabNavigator {
    @Tab("Java (FFM)") {
@@ -417,7 +370,7 @@ In FFM mode the generated `Data` wrapper converts to and from
    }
 }
 
-and getting them back out:
+以及将字节取出：
 
 @TabNavigator {
    @Tab("Java (FFM)") {
@@ -425,26 +378,19 @@ and getting them back out:
    }
 }
 
-In JNI mode, `Data.toByteArray()` is the way to copy bytes out. For the `Data`
-type itself see <doc:FeaturesJextract#Data>.
+在 JNI 模式下，复制出字节的方式是 `Data.toByteArray()`。关于 `Data` 类型本身，请参阅 <doc:FeaturesJextract#Data>。
 
-#### Java MemorySegment (FFM only)
+#### Java MemorySegment（仅限 FFM）
 
-`Data.toMemorySegment(arena)` copies the bytes into memory allocated in the given
-arena and returns it as a `java.lang.foreign.MemorySegment`. This is one copy, and
-the JVM then reads that native memory without a second copy onto the Java heap.
-To read the bytes without copying at all, use `withUnsafeBytes` (see below).
+`Data.toMemorySegment(arena)` 会将字节复制到在给定 arena 中分配的内存里，并将其作为 `java.lang.foreign.MemorySegment` 返回。这是一次复制，之后 JVM 会直接读取这块原生内存，而不会再复制一次到 Java 堆上。如果想完全不复制地读取字节，请使用 `withUnsafeBytes`（见下文）。
 
-> Important: `MemorySegment` is part of the Foreign Function & Memory API
-> ([JEP 454](https://openjdk.org/jeps/454)), final since JDK 22. It is available
-> in FFM mode only; there is no `MemorySegment` equivalent in JNI mode.
+> Important: `MemorySegment` 是 Foreign Function & Memory API（[JEP 454](https://openjdk.org/jeps/454)）的一部分，自 JDK 22 起成为正式特性。它仅在 FFM 模式下可用；JNI 模式中没有与 `MemorySegment` 等价的东西。
 
 @Snippet(path: "Snippets/DataJavaFFM", slice: "memorySegmentUsageJava")
 
-### Generic types
+### 泛型类型
 
-Support for generic types is work-in-progress and limited.
-Members containing type parameters (such as `T`) are not exported.
+对泛型类型的支持仍在开发中，且较为有限。包含类型参数（例如 `T`）的成员不会被导出。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -458,12 +404,9 @@ Members containing type parameters (such as `T`) are not exported.
    }
 }
 
-### Generic type specialization
+### 泛型类型特化
 
-Conditional/constrained extensions on types (e.g. `extension Box where Element == Fish`)
-cannot be safely exposed on the generic Java wrapper. Instead, jextract detects typealiases
-like `typealias FishBox = Box<Fish>` and performs _specialization_ - exposing a dedicated
-`FishBox` Java class with all matching extensions applied.
+类型上的条件扩展或约束扩展（例如 `extension Box where Element == Fish`）无法安全地暴露在泛型 Java 包装类型上。为此，jextract 会检测 `typealias FishBox = Box<Fish>` 这样的类型别名并进行*特化*——暴露一个专门的 `FishBox` Java 类，并应用所有匹配的扩展。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -477,15 +420,11 @@ like `typealias FishBox = Box<Fish>` and performs _specialization_ - exposing a 
    }
 }
 
-`FishBox` carries the constrained extension's `describeFish()` in addition to
-`Box`'s own members, and unlike the generic `Box` it has no Java type parameter.
+`FishBox` 除了拥有 `Box` 自身的成员外，还带有约束扩展中的 `describeFish()`；并且与泛型的 `Box` 不同，它没有 Java 类型参数。
 
-#### Specializing via swift-java.config
+#### 通过 swift-java.config 进行特化
 
-The `typealias` above works when you control the Swift source being wrapped. If
-you don't, for example you are running jextract against a dependency you can't
-edit, the same specialization can be requested from `swift-java.config` using the
-`specialize` key, without touching the Swift source at all:
+当你能控制被包装的 Swift 源代码时，上面的 `typealias` 就能奏效。如果你无法控制（例如，你正在对一个无法编辑的依赖运行 jextract），可以在 `swift-java.config` 中使用 `specialize` 键请求同样的特化，而完全不需要改动 Swift 源代码：
 
 ```json
 {
@@ -498,13 +437,11 @@ edit, the same specialization can be requested from `swift-java.config` using th
 }
 ```
 
-This produces the same `FishBox` Java class, with the same constrained
-extension members applied, as the `typealias FishBox = Box<Fish>` approach.
-See <doc:SwiftJavaConfigFile#specialize> for the full field reference.
+这会生成与 `typealias FishBox = Box<Fish>` 方式相同的 `FishBox` Java 类，并应用相同的约束扩展成员。完整的字段参考请参阅 <doc:SwiftJavaConfigFile#specialize>。
 
-### Tuples
+### 元组
 
-Tuples are imported as `Tuple2`, `Tuple3`, etc. types with positional `$0`, `$1` accessors.
+元组会被导入为 `Tuple2`、`Tuple3` 等类型，带有按位置访问的 `$0`、`$1` 访问器。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -518,9 +455,7 @@ Tuples are imported as `Tuple2`, `Tuple3`, etc. types with positional `$0`, `$1`
    }
 }
 
-In JNI mode tuple elements may also be `String` or wrapper types, and labeled
-tuples get named accessors in addition to the positional ones. FFM mode
-currently supports tuples of primitive elements only.
+在 JNI 模式下，元组元素还可以是 `String` 或包装类型，并且带标签的元组除了按位置访问的访问器之外，还会获得具名访问器。FFM 模式目前仅支持由基本类型元素组成的元组。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -534,12 +469,11 @@ currently supports tuples of primitive elements only.
    }
 }
 
-### Protocols
+### 协议
 
-Swift `protocol` types are imported as Java `interface`s. Concrete types wrapping
-a Swift instance can be passed to protocol-typed parameters.
+Swift 的 `protocol` 类型会被导入为 Java 的 `interface`。包装了 Swift 实例的具体类型可以传给协议类型的参数。
 
-> Note: `any DataProtocol` is handled as `Foundation.Data` in FFM mode; see below.
+> Note: 在 FFM 模式下，`any DataProtocol` 会被当作 `Foundation.Data` 处理；见下文。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -553,7 +487,7 @@ a Swift instance can be passed to protocol-typed parameters.
    }
 }
 
-Protocol parameters using `any`, `some`, or generics are all imported as Java generics:
+使用 `any`、`some` 或泛型的协议参数都会被导入为 Java 泛型：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -567,31 +501,23 @@ Protocol parameters using `any`, `some`, or generics are all imported as Java ge
    }
 }
 
-### Existential and opaque parameters
+### 存在类型参数与不透明类型参数
 
-In JNI mode, existential (`any SomeProtocol`, `any (A & B)`) and opaque
-(`some Builder`) parameters are all imported as Java generics with appropriate
-bounds. Not yet supported in FFM mode.
+在 JNI 模式下，存在类型参数（`any SomeProtocol`、`any (A & B)`）和不透明类型参数（`some Builder`）都会被导入为带有适当边界的 Java 泛型。FFM 模式尚不支持。
 
-For example:
+例如：
 ```swift
 func f<S: A & B>(x: S, y: any C, z: some D)
 ```
-becomes:
+会变成：
 ```java
 <S extends A & B, T1 extends C, T2 extends D> void f(S x, T1 y, T2 z)
 ```
-Only Swift-backed instances may be passed; this enables passing concrete jextract-generated
-types that conform to a given Swift protocol.
+只能传入由 Swift 支撑的实例；这样就可以传入由 jextract 生成的、遵循给定 Swift 协议的具体类型。
 
-### Returning protocol types
+### 返回协议类型
 
-Functions that return an existential (`any SomeProtocol`) or opaque (`some SomeProtocol`)
-value of a single protocol are supported. The returned value is wrapped in a generated
-*existential box*: a Java class named `<Protocol>Box` that implements the protocol's
-Java `interface`. The box carries the concrete value together with its type metadata,
-and dispatches each protocol requirement through a dedicated native thunk that reconstructs
-the existential from that value.
+支持返回单个协议的存在类型值（`any SomeProtocol`）或不透明类型值（`some SomeProtocol`）的函数。返回的值会被包装在一个生成的*存在类型盒子*（existential box）中：这是一个名为 `<Protocol>Box`、实现了该协议对应 Java `interface` 的 Java 类。盒子同时携带具体值及其类型元数据，并通过专门的原生 thunk 派发每个协议要求，该 thunk 会根据这个值重新构造出存在类型。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -605,30 +531,21 @@ the existential from that value.
    }
 }
 
-Using the returned value works like using any other imported interface: its
-requirements are callable through the box, it can be passed back into functions that
-accept the protocol (including generic and opaque parameters), and refined protocols
-expose both their own and their inherited requirements.
+使用返回值的方式与使用其他任何导入的接口相同：可以通过盒子调用它的要求，可以把它传回接受该协议的函数（包括泛型参数和不透明类型参数），并且细化的协议既会暴露它自己的要求，也会暴露它继承的要求。
 
-> Note: Static requirements (`static func`, `init`) and returning a *composite* existential
-> (`any (A & B)`) are not currently supported.
+> Note: 目前不支持静态要求（`static func`、`init`），也不支持返回*组合*存在类型（`any (A & B)`）。
 
-### Foundation types
+### Foundation 类型
 
-A handful of Foundation value types are recognized by name and bridged to a
-matching Java representation, rather than being treated as opaque Swift values.
+少数 Foundation 值类型会按名称被识别，并桥接到相应的 Java 表示，而不是被当作不透明的 Swift 值处理。
 
 #### Data
 
-Swift methods accepting or returning `Foundation.Data` are extracted using the
-Java `Data` wrapper type.
+接受或返回 `Foundation.Data` 的 Swift 方法会使用 Java `Data` 包装类型进行提取。
 
-In **FFM mode**, the generated wrapper offers zero-copy access via `withUnsafeBytes`,
-as well as `toByteArray`, `toByteBuffer`, and `toMemorySegment(arena)` for copying
-to JVM-managed memory.
+在 **FFM 模式**下，生成的包装类型通过 `withUnsafeBytes` 提供零复制访问，还提供 `toByteArray`、`toByteBuffer` 和 `toMemorySegment(arena)`，用于复制到由 JVM 管理的内存中。
 
-In **JNI mode**, use `Data.toByteArray()` to copy the underlying native data into
-a Java byte array. A true zero-copy `withUnsafeBytes` is not available in JNI mode.
+在 **JNI 模式**下，使用 `Data.toByteArray()` 将底层的原生数据复制到 Java 字节数组中。JNI 模式下无法使用真正零复制的 `withUnsafeBytes`。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -642,17 +559,13 @@ a Java byte array. A true zero-copy `withUnsafeBytes` is not available in JNI mo
    }
 }
 
-In FFM mode the returned bytes can also be read without copying them into the
-JVM at all:
+在 FFM 模式下，还可以完全不把返回的字节复制到 JVM 中就读取它们：
 
 @Snippet(path: "Snippets/DataJavaFFM", slice: "withUnsafeBytesUsageJava")
 
 #### Date
 
-In JNI mode, `Foundation.Date` is imported as a generated `Date` wrapper class.
-It converts to and from `java.time.Instant` via `toInstant()` and
-`Date.fromInstant(instant, arena)`, and exposes `getTimeIntervalSince1970()`.
-Not yet supported in FFM mode.
+在 JNI 模式下，`Foundation.Date` 会被导入为一个生成的 `Date` 包装类。它通过 `toInstant()` 和 `Date.fromInstant(instant, arena)` 与 `java.time.Instant` 相互转换，并暴露 `getTimeIntervalSince1970()`。FFM 模式尚不支持。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -668,8 +581,7 @@ Not yet supported in FFM mode.
 
 #### UUID
 
-In JNI mode, `Foundation.UUID` maps directly to `java.util.UUID`, so UUIDs can be
-passed in either direction without a wrapper type. Not yet supported in FFM mode.
+在 JNI 模式下，`Foundation.UUID` 直接映射到 `java.util.UUID`，因此 UUID 可以在两个方向上传递而无需包装类型。FFM 模式尚不支持。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -685,11 +597,7 @@ passed in either direction without a wrapper type. Not yet supported in FFM mode
 
 #### URL
 
-Both `Foundation.URL` and `FoundationEssentials.URL` are recognized and imported.
-On the Java side they surface as a generated `URL` wrapper class backed by the
-Swift value, so URLs can flow across the boundary without manual string
-conversion. Because Swift's `URL(string:)` is failable, constructing one from
-Java returns an `Optional<URL>`.
+`Foundation.URL` 和 `FoundationEssentials.URL` 都能被识别并导入。在 Java 一侧，它们表现为一个由 Swift 值支撑的生成 `URL` 包装类，因此 URL 可以跨越边界传递，无需手动进行字符串转换。由于 Swift 的 `URL(string:)` 是可失败的，从 Java 构造 URL 时会返回一个 `Optional<URL>`。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -703,10 +611,9 @@ Java returns an `Optional<URL>`.
    }
 }
 
-### Optional parameters and return types
+### 可选类型的参数和返回类型
 
-Optional primitives use Java's `OptionalLong`, `OptionalInt`, etc.
-Optional objects use `java.util.Optional<T>`. Optional parameters work in both modes:
+可选的基本类型使用 Java 的 `OptionalLong`、`OptionalInt` 等。可选的对象使用 `java.util.Optional<T>`。可选类型的参数在两种模式下都能使用：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -720,7 +627,7 @@ Optional objects use `java.util.Optional<T>`. Optional parameters work in both m
    }
 }
 
-Optional *return* types are supported in JNI mode only:
+可选类型的*返回*类型仅在 JNI 模式下受支持：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -734,37 +641,28 @@ Optional *return* types are supported in JNI mode only:
    }
 }
 
-### Primitive and unsigned types
+### 基本类型与无符号类型
 
-Java does not support unsigned numbers (other than the 16-bit wide `char`), so
-Swift's unsigned integer types are mapped as their bit-width equivalents. This is
-potentially dangerous - for example `200` stored in a `UInt8` would be interpreted
-as a `byte` of value `-56` in Java.
+Java 不支持无符号数（16 位宽的 `char` 除外），因此 Swift 的无符号整数类型会被映射为位宽相同的对应类型。这存在潜在的危险——例如，存储在 `UInt8` 中的 `200` 在 Java 中会被解释为值为 `-56` 的 `byte`。
 
-| Swift type | Java type      |
+| Swift 类型 | Java 类型      |
 |------------|----------------|
 | `Int8`     | `byte`         |
-| `UInt8`    | `byte` (lossy) |
+| `UInt8`    | `byte`（有损） |
 | `Int16`    | `short`        |
 | `UInt16`   | `char`         |
 | `Int32`    | `int`          |
-| `UInt32`   | `int` (lossy)  |
+| `UInt32`   | `int`（有损）  |
 | `Int64`    | `long`         |
-| `UInt64`   | `long` (lossy) |
+| `UInt64`   | `long`（有损） |
 | `Float`    | `float`        |
 | `Double`   | `double`       |
 
-#### The @Unsigned annotation
+#### @Unsigned 注解
 
-Because the Java type alone cannot express that a value was unsigned in Swift,
-jextract marks every such value with the `@Unsigned` annotation from
-`org.swift.swiftkit.core.annotations`. The annotation does not enforce anything
-at runtime; it records that a negative Java value should be read as a large
-positive one, and gives static analysis tools something to check against. It is
-retained at runtime, so it is also visible through reflection.
+由于仅凭 Java 类型无法表达某个值在 Swift 中是无符号的，jextract 会用 `org.swift.swiftkit.core.annotations` 中的 `@Unsigned` 注解标记每个这样的值。该注解在运行时不强制执行任何约束；它只记录一个负的 Java 值应当被解读为一个很大的正值，并为静态分析工具提供检查依据。它在运行时会被保留，因此也可以通过反射看到。
 
-The annotation is placed on parameters directly, and on the method itself when
-it is the *return* type that is unsigned:
+该注解会直接放在参数上；当无符号的是*返回*类型时，则放在方法本身上：
 
 ```swift
 // Swift
@@ -773,7 +671,7 @@ public func returnUnsignedLong() -> UInt64
 public func unsignedLong(first: UInt64, second: UInt32) -> UInt32
 ```
 
-generates:
+会生成：
 
 ```java
 // Java (generated)
@@ -786,8 +684,7 @@ public static long returnUnsignedLong() { ... }
 public static int unsignedLong(@Unsigned long first, @Unsigned int second) { ... }
 ```
 
-Collections of unsigned elements are annotated as a whole, rather than per
-element:
+由无符号元素组成的集合会作为一个整体被标注，而不是按元素逐一标注：
 
 ```swift
 // Swift
@@ -803,23 +700,15 @@ public static void acceptArray(@Unsigned byte[] array) { ... }
 public static byte[] returnArray() { ... }
 ```
 
-The same applies to `Set` and `Dictionary`, where an unsigned key *or* value is
-enough for the annotation to appear, and it is applied recursively so that
-`[[UInt8]]` is annotated too.
+`Set` 和 `Dictionary` 也是如此：只要键*或*值是无符号的，就会出现该注解；并且它会递归地应用，因此 `[[UInt8]]` 也会被标注。
 
-> Note: `UInt16` is annotated as well, even though `char` is itself an unsigned
-> 16-bit type and the conversion is lossless. The annotation records the Swift
-> type faithfully in every case.
+> Note: `UInt16` 同样会被标注，尽管 `char` 本身就是一个无符号的 16 位类型，转换也是无损的。在任何情况下，该注解都会如实记录 Swift 类型。
 
-Swift's word-sized `Int` and `UInt` are imported as `long`, which is wide enough
-for a 64-bit Swift `Int`. Where the Swift side may be 32-bit the generated Java
-range-checks arguments and return values, throwing
-`SwiftIntegerOverflowException` for values that would not fit.
+Swift 中字长大小的 `Int` 和 `UInt` 会被导入为 `long`，它足够容纳 64 位的 Swift `Int`。在 Swift 一侧可能是 32 位的情况下，生成的 Java 代码会对参数和返回值进行范围检查，对于无法容纳的值抛出 `SwiftIntegerOverflowException`。
 
-### Strings
+### 字符串
 
-Strings are passed by copying data across the language boundary. A Swift `String`
-becomes a Java `String`, both as a parameter and as a return type, in both modes.
+字符串通过跨语言边界复制数据的方式传递。在两种模式下，无论作为参数还是返回类型，Swift `String` 都会变成 Java `String`。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -833,10 +722,9 @@ becomes a Java `String`, both as a parameter and as a return type, in both modes
    }
 }
 
-### Subscripts
+### 下标
 
-Swift subscripts are imported as `getSubscript`/`setSubscript` methods.
-Subscripts taking parameters keep them on the generated Java methods.
+Swift 下标会被导入为 `getSubscript`/`setSubscript` 方法。带参数的下标会在生成的 Java 方法上保留这些参数。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -850,9 +738,9 @@ Subscripts taking parameters keep them on the generated Java methods.
    }
 }
 
-### Operators
+### 运算符
 
-Swift operators are imported as static Java methods named after the operator components; For example `+` becomes `plus`, and `++` becomes `plusPlus`. Some methods have special names, and as such `==` becomes `isEqual`. Prefix and Postfix operators are supported as well.
+Swift 运算符会被导入为以运算符组成部分命名的 Java 静态方法；例如，`+` 变为 `plus`，`++` 变为 `plusPlus`。有些方法有特殊的名称，例如 `==` 变为 `isEqual`。前缀运算符和后缀运算符同样受支持。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -866,7 +754,7 @@ Swift operators are imported as static Java methods named after the operator com
    }
 }
 
-#### Prefix and postfix operators
+#### 前缀运算符和后缀运算符
 
 @TabNavigator {
    @Tab("Swift") {
@@ -880,27 +768,19 @@ Swift operators are imported as static Java methods named after the operator com
    }
 }
 
-If a type declares both a prefix and a postfix form of the same operator, like `prefix func ...` and `postfix func ...`,
-the Java methods get a `Prefix` or `Postfix` suffix: `dotDotDotPrefix` and `dotDotDotPostfix`.
+如果一个类型同时声明了同一运算符的前缀形式和后缀形式，例如 `prefix func ...` 和 `postfix func ...`，那么对应的 Java 方法会带上 `Prefix` 或 `Postfix` 后缀：`dotDotDotPrefix` 和 `dotDotDotPostfix`。
 
-### Closures
+### 闭包
 
-Swift closure parameters become Java functional interfaces that can be
-implemented with a lambda expression.
+Swift 闭包参数会变成可以用 lambda 表达式实现的 Java 函数式接口。
 
-In JNI mode, an interface jextract generates declares `apply` and a default
-`invoke` method that calls it. Kotlin treats a method named `invoke` as the
-invoke operator, so Kotlin code can call a closure value as `handler(x)`.
-Closures that a `java.util.function` interface covers, such as
-`(Int64) -> Int64` with `LongUnaryOperator`, use that interface instead.
+在 JNI 模式下，jextract 生成的接口会声明 `apply`，以及一个调用它的默认 `invoke` 方法。Kotlin 会把名为 `invoke` 的方法视为 invoke 运算符，因此 Kotlin 代码可以用 `handler(x)` 的方式调用闭包值。对于 `java.util.function` 中已有接口可以覆盖的闭包（例如 `(Int64) -> Int64` 对应 `LongUnaryOperator`），则改用该接口。
 
-#### Non-escaping closures
+#### 非逃逸闭包
 
-Non-escaping closures with `Void` return or primitive arguments/results are supported
-in both modes.
+返回 `Void` 或参数/结果为基本类型的非逃逸闭包在两种模式下都受支持。
 
-> Note: In FFM mode, closures that return a value (such as `() -> Bool`) work, but
-> `Void`-returning upcalls are not yet implemented.
+> Note: 在 FFM 模式下，返回值的闭包（例如 `() -> Bool`）可以正常工作，但返回 `Void` 的上行调用（upcall）尚未实现。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -914,10 +794,9 @@ in both modes.
    }
 }
 
-#### Escaping closures
+#### 逃逸闭包
 
-`@escaping` closures with `Void` return or primitive arguments/results are supported.
-The closure is stored on the Swift side and can be triggered multiple times.
+支持返回 `Void` 或参数/结果为基本类型的 `@escaping` 闭包。闭包会被存储在 Swift 一侧，并且可以被多次触发。
 
 @TabNavigator {
    @Tab("Swift") {
@@ -931,29 +810,20 @@ The closure is stored on the Swift side and can be triggered multiple times.
    }
 }
 
-### Type extensions
+### 类型扩展
 
-Swift type extensions (e.g. `extension String { ... }`) are supported in both modes.
-Extended methods appear on the generated Java wrapper type.
+Swift 类型扩展（例如 `extension String { ... }`）在两种模式下都受支持。扩展的方法会出现在生成的 Java 包装类型上。
 
-### Nested types
+### 嵌套类型
 
-Nested types (e.g. `struct Hello { struct World {} }`) are supported in JNI mode.
-Not yet supported in FFM mode.
+嵌套类型（例如 `struct Hello { struct World {} }`）在 JNI 模式下受支持。FFM 模式尚不支持。
 
-### ARC and lifetime safety
+### ARC 与生命周期安全
 
-Class instances are reference-counted using Swift's Automatic Reference Counting
-(ARC). The Java arena
-(`SwiftArena` in JNI, `AllocatingSwiftArena` in FFM) manages lifetimes - when
-the arena is closed, all instances allocated within it are released.
+类实例使用 Swift 的自动引用计数（ARC）进行引用计数。Java arena（JNI 中为 `SwiftArena`，FFM 中为 `AllocatingSwiftArena`）负责管理生命周期——当 arena 关闭时，在其中分配的所有实例都会被释放。
 
-### Sendable and thread safety
+### Sendable 与线程安全
 
-Swift types conforming to `Sendable` are surfaced on the Java side with the
-`@ThreadSafe` annotation on the generated wrapper class, communicating to Java
-callers that the wrapped Swift value is safe to share across threads. This
-translation is applied by both JNI and FFM modes.
+遵循 `Sendable` 的 Swift 类型在 Java 一侧呈现时，生成的包装类上会带有 `@ThreadSafe` 注解，以告知 Java 调用方被包装的 Swift 值可以安全地跨线程共享。JNI 和 FFM 两种模式都会进行这种转换。
 
-> Note: `@Sendable` as a closure-parameter attribute is not yet supported; the
-> environment captured inside the closure would need special handling.
+> Note: 目前尚不支持将 `@Sendable` 用作闭包参数的特性；闭包内部捕获的环境需要特殊处理。

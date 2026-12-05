@@ -1,10 +1,7 @@
-# Document computed property complexity
+# 为计算属性的复杂度编写文档
 
-Document the complexity of any computed property that is not O(1).
+为任何复杂度不是 O(1) 的计算属性编写复杂度文档。
 
-## Overview
+## 概述
 
-People often assume that property access involves no
-significant computation, because they have stored properties as a
-mental model. Be sure to alert them when that assumption may be
-violated.
+人们通常认为属性访问不涉及大量计算，因为他们心中的模型是存储属性。当这一假设可能不成立时，一定要提醒他们。

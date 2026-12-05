@@ -1,26 +1,24 @@
-# Prior articles
+# 早期文章
 
-Swift on Server guides that haven't yet moved into this documentation collection.
+尚未迁移到本文档集合中的服务器端 Swift 指南。
 
-## Overview
+## 概述
 
-These pages still live on swift.org's own site rather than in this combined
-documentation. Each link below goes to the existing page until its content
-migrates into this catalog.
+这些页面仍然位于 swift.org 自己的网站上，而不在这份合并后的文档中。在其内容迁移到本文档目录之前，下面的每个链接都指向现有页面。
 
-- [Swift on Server Guides](https://www.swift.org/documentation/server/guides/index.html) — Index of guides for building, testing, deploying, and debugging server applications.
-- [Testing](https://www.swift.org/documentation/server/guides/testing.html)
-- [Optimizing Allocations](https://www.swift.org/documentation/server/guides/allocations.html)
-- [Linux perf](https://www.swift.org/documentation/server/guides/linux-perf.html)
-- [LLVM TSAN / ASAN](https://www.swift.org/documentation/server/guides/llvm-sanitizers.html) — Debugging multithreading issues and memory checks.
-- [Debugging Memory Leaks and Usage](https://www.swift.org/documentation/server/guides/memory-leaks-and-usage.html)
-- [Going Passwordless with Passkeys](https://www.swift.org/documentation/server/guides/passkeys.html)
-- [Debugging Performance Issues](https://www.swift.org/documentation/server/guides/performance.html)
-- [Log Levels](https://www.swift.org/documentation/server/guides/libraries/log-levels.html)
-- [Deploying to AWS on Amazon Linux 2](https://www.swift.org/documentation/server/guides/deploying/aws.html)
-- [Deploying to AWS Lambda using the Serverless Application Model (SAM)](https://www.swift.org/documentation/server/guides/deploying/aws-sam-lambda.html)
-- [Deploying to AWS with Fargate, Vapor, and MongoDB Atlas](https://www.swift.org/documentation/server/guides/deploying/aws-copilot-fargate-vapor-mongo.html)
-- [Deploying to DigitalOcean](https://www.swift.org/documentation/server/guides/deploying/digital-ocean.html)
-- [Deploying to Google Cloud Platform (GCP)](https://www.swift.org/documentation/server/guides/deploying/gcp.html)
-- [Deploying to Heroku](https://www.swift.org/documentation/server/guides/deploying/heroku.html)
-- [Deploying on Ubuntu](https://www.swift.org/documentation/server/guides/deploying/ubuntu.html)
+- [服务器端 Swift 指南](https://swift.swiftgg.team/documentation/server/guides/index.html)——用于构建、测试、部署和调试服务器应用程序的指南索引。
+- [测试](https://swift.swiftgg.team/documentation/server/guides/testing.html)
+- [优化内存分配](https://swift.swiftgg.team/documentation/server/guides/allocations.html)
+- [Linux perf](https://swift.swiftgg.team/documentation/server/guides/linux-perf.html)
+- [LLVM TSAN / ASAN](https://swift.swiftgg.team/documentation/server/guides/llvm-sanitizers.html)——调试多线程问题和进行内存检查。
+- [调试内存泄漏与内存使用](https://swift.swiftgg.team/documentation/server/guides/memory-leaks-and-usage.html)
+- [使用通行密钥实现无密码登录](https://swift.swiftgg.team/documentation/server/guides/passkeys.html)
+- [调试性能问题](https://swift.swiftgg.team/documentation/server/guides/performance.html)
+- [日志级别](https://swift.swiftgg.team/documentation/server/guides/libraries/log-levels.html)
+- [在 Amazon Linux 2 上部署到 AWS](https://swift.swiftgg.team/documentation/server/guides/deploying/aws.html)
+- [使用无服务器应用程序模型（SAM）部署到 AWS Lambda](https://swift.swiftgg.team/documentation/server/guides/deploying/aws-sam-lambda.html)
+- [使用 Fargate、Vapor 和 MongoDB Atlas 部署到 AWS](https://swift.swiftgg.team/documentation/server/guides/deploying/aws-copilot-fargate-vapor-mongo.html)
+- [部署到 DigitalOcean](https://swift.swiftgg.team/documentation/server/guides/deploying/digital-ocean.html)
+- [部署到 Google Cloud Platform（GCP）](https://swift.swiftgg.team/documentation/server/guides/deploying/gcp.html)
+- [部署到 Heroku](https://swift.swiftgg.team/documentation/server/guides/deploying/heroku.html)
+- [在 Ubuntu 上部署](https://swift.swiftgg.team/documentation/server/guides/deploying/ubuntu.html)

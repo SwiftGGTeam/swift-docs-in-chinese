@@ -1,16 +1,16 @@
 # ``Metadata``
 
-Use metadata directives to instruct DocC how to build certain documentation files.
+使用元数据指令来指示 DocC 如何构建特定的文档文件。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use the `Metadata` directive with other directives to configure how certain documentation files build. Place the directive after the documentation page's title. 
+将 `Metadata` 指令与其他指令配合使用，可以配置特定文档文件的构建方式。请将该指令放在文档页面的标题之后。
 
-Use it with the ``DocumentationExtension`` directive to replace in-source documentation with the documentation extension file's content. 
+将它与 ``DocumentationExtension`` 指令配合使用，可以用文档扩展文件的内容替换源代码内的文档。
 
 ```
 # ``SlothCreator/Sloth``
@@ -20,9 +20,9 @@ Use it with the ``DocumentationExtension`` directive to replace in-source docume
 }
 ```
 
-Use the `Metadata` directive with the ``TechnologyRoot`` directive to customize which article is the top-level page for a documentation catalog ('.docc' directory) without any framework documentation or other top-level pages.
+对于没有任何框架文档或其他顶层页面的文档目录（“.docc”目录），将 `Metadata` 指令与 ``TechnologyRoot`` 指令配合使用，可以自定义哪篇文章作为顶层页面。
 
-Use the `Metadata` directive with the ``DisplayName`` directive to configure a symbol's documentation page to use a custom display name.
+将 `Metadata` 指令与 ``DisplayName`` 指令配合使用，可以配置符号的文档页面使用自定义的显示名称。
 
 ```
 # ``SlothCreator``
@@ -32,7 +32,7 @@ Use the `Metadata` directive with the ``DisplayName`` directive to configure a s
 }
 ```
 
-Use the `Metadata` directive with the ``TitleHeading`` directive to configure the text of a page's title heading.
+将 `Metadata` 指令与 ``TitleHeading`` 指令配合使用，可以配置页面标题眉的文本。
 
 ```
 # ``SlothCreator``
@@ -42,8 +42,7 @@ Use the `Metadata` directive with the ``TitleHeading`` directive to configure th
 }
 ```
 
-Starting with version 6.0, use the `Metadata` directive with one or more ``Redirected`` directives
-to add additional URLs for a page.
+从 6.0 版本开始，可以将 `Metadata` 指令与一个或多个 ``Redirected`` 指令配合使用，为页面添加额外的 URL。
 ```
 # ``SlothCreator``
 
@@ -53,31 +52,27 @@ to add additional URLs for a page.
 }
 ```
 
-> Note: Starting with version 6.0, @Redirected is supported as a child directive of @Metadata. In
-previous versions, @Redirected must be used as a top level directive.
+> Note: 从 6.0 版本开始，@Redirected 可以作为 @Metadata 的子指令使用。在之前的版本中，@Redirected 必须作为顶层指令使用。
 
-### Usage in documentation comments
+### 在文档注释中使用
 
-You can specify `@Metadata` configuration in documentation comments to specify ``Available`` directives. Other metadata directives are 
-not supported in documentation comments.  
+你可以在文档注释中指定 `@Metadata` 配置，用来指定 ``Available`` 指令。文档注释中不支持其他元数据指令。
 
-> Note: Don't specify an `@Metadata` directive in both the symbol's documentation comment and its documentation extension file.
-If you have one in each, DocC will pick the one in the documentation extension and discard the one in the documentation
-comment.
+> Note: 不要同时在符号的文档注释和它的文档扩展文件中指定 `@Metadata` 指令。如果两处都有，DocC 会选用文档扩展中的那个，并丢弃文档注释中的那个。
 
-> Earlier versions: Before Swift-DocC 6.1, `@Metadata` was not supported in documentation comments.
+> Earlier versions: 在 Swift-DocC 6.1 之前，文档注释中不支持 `@Metadata`。
 
 ## Topics
 
-### Extending or Overriding Source Documentation
+### 扩展或覆盖源代码文档
 
 - ``DocumentationExtension``
 
-### Creating a Top-Level Technology Page
+### 创建顶层技术页面
 
 - ``TechnologyRoot``
 
-### Customizing the Presentation of a Page
+### 自定义页面的呈现方式
 
 - ``DisplayName``
 - ``PageImage``
@@ -86,21 +81,20 @@ comment.
 - ``CallToAction``
 - ``TitleHeading``
 
-### Customizing the Languages of an Article
+### 自定义文章的语言
 
 - ``SupportedLanguage``
 - ``AlternateRepresentation``
 
-### Customizing the Availability Information of a Page
+### 自定义页面的可用性信息
 
 - ``Available``
 - ``DeprecationSummary``
 
-### Specifying an Additional URL of a Page
+### 为页面指定额外的 URL
 
 - ``Redirected``
 
-> Note: Starting with version 6.0, @Redirected is supported as a child directive of @Metadata. In
-previous versions, @Redirected must be used as a top level directive.
+> Note: 从 6.0 版本开始，@Redirected 可以作为 @Metadata 的子指令使用。在之前的版本中，@Redirected 必须作为顶层指令使用。
 
 <!-- Copyright (c) 2021-2024 Apple Inc and the Swift Project authors. All Rights Reserved. -->

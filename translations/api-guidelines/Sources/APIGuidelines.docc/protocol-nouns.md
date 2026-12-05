@@ -1,7 +1,7 @@
-# Protocols describing "what" read as nouns
+# 描述“是什么”的协议读起来像名词
 
-Protocols that describe *what something is* should read as nouns.
+描述*某个事物是什么*的协议，读起来应该像名词。
 
-## Overview
+## 概述
 
-For example: `Collection`.
+例如：`Collection`。

@@ -1,14 +1,16 @@
-# Blinking LEDs on NuttX RTOS with QEMU
+# 在 QEMU 中让 NuttX RTOS 上的 LED 闪烁
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/nuttx-riscv-blink", purpose: download, label: "Open on GitHub")
 }
 
-Run a Swift LED-blink program on Apache NuttX RTOS, emulated on a RISC-V QEMU target.
+在 RISC-V QEMU 目标上模拟运行 Apache NuttX RTOS，并在其上运行一个让 LED 闪烁的 Swift 程序。
 
-This example demonstrates how to build a NuttX application in Swift using CMake to drive the NuttX and NuttX-apps Makefile-based build system. The Swift code implements the `leds_swift` NuttX example app, which spawns a background task that cycles the emulated board's user LEDs. The example targets the `rv-virt` QEMU board, so no physical hardware is required.
+## 概述
 
-The Swift code provides the `leds_swift_main` entry point that NuttX invokes when the `leds_swift` command runs from the NuttX shell (NSH). It starts a background task, `led_daemon`, implemented in C, that cycles the LEDs:
+本示例演示了如何用 Swift 构建一个 NuttX 应用程序，并使用 CMake 来驱动 NuttX 和 NuttX-apps 基于 Makefile 的构建系统。Swift 代码实现了 `leds_swift` 这个 NuttX 示例应用，它会生成一个后台任务，循环点亮模拟开发板上的用户 LED。本示例的目标是 `rv-virt` QEMU 开发板，因此不需要任何实体硬件。
+
+Swift 代码提供了 `leds_swift_main` 入口点，当你在 NuttX shell（NSH）中运行 `leds_swift` 命令时，NuttX 会调用它。它会启动一个用 C 实现的后台任务 `led_daemon`，由该任务循环点亮 LED：
 
 ```swift
 @_cdecl("leds_swift_main")
@@ -32,38 +34,38 @@ public func cMain(
 }
 ```
 
-## Install dependencies
+## 安装依赖
 
-Install the following tools:
+安装以下工具：
 
-- [NuttX](https://github.com/apache/nuttx) and [NuttX-apps](https://github.com/apache/nuttx-apps) — the CMake build fetches these automatically, so cloning them isn't required.
+- [NuttX](https://github.com/apache/nuttx) 和 [NuttX-apps](https://github.com/apache/nuttx-apps)——CMake 构建会自动获取它们，因此无需克隆。
 - [kconfig-frontends](https://bitbucket.org/nuttx/tools)
 - [CMake](https://cmake.org/download/)
 - [QEMU](https://www.qemu.org/)
-- [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain/releases)
+- [RISC-V GNU 工具链](https://github.com/riscv-collab/riscv-gnu-toolchain/releases)
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot. Swift 6.1 or newer is required.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。需要 Swift 6.1 或更高版本。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory and configure the build for the `rv-virt` board with the `leds_swift` example enabled:
+进入示例目录，为 `rv-virt` 开发板配置构建，并启用 `leds_swift` 示例：
 
 ```shell
 $ cd nuttx-riscv-blink
 $ cmake -B build -GNinja -DBOARD_CONFIG=rv-virt:leds_swift
 ```
 
-Build the project:
+构建项目：
 
 ```shell
 $ cmake --build build
 ```
 
-## Run in QEMU
+## 在 QEMU 中运行
 
-Run the resulting `nuttx.elf` binary in QEMU:
+在 QEMU 中运行生成的 `nuttx.elf` 二进制文件：
 
 ```shell
 $ qemu-system-riscv32 \
@@ -74,7 +76,7 @@ $ qemu-system-riscv32 \
     -kernel build/nuttx.elf -nographic
 ```
 
-At the NuttX shell prompt, run the `leds_swift` command:
+在 NuttX shell 提示符下，运行 `leds_swift` 命令：
 
 ```console
 NuttShell (NSH) NuttX-12.7.0
@@ -90,11 +92,11 @@ board_userled: LED 2 set to 0
 board_userled: LED 3 set to 0
 ```
 
-The emulated LEDs cycle in a binary counting pattern. Quit QEMU with `Ctrl-a x`.
+模拟的 LED 会按照二进制计数的模式循环点亮。按 `Ctrl-a x` 退出 QEMU。
 
-## Try additional CMake targets
+## 尝试其他 CMake target
 
-The project's `CMakeLists.txt` provides a few extra targets:
+该项目的 `CMakeLists.txt` 提供了几个额外的 target：
 
 ```shell
 $ cmake -B build -DLIST_ALL_BOARDS=ON | less  # list all supported boards

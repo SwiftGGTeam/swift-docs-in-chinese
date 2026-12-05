@@ -1,42 +1,38 @@
-# Install swiftly automatically
+# 自动安装 swiftly
 
-Automatically install swiftly and Swift toolchains.
+自动安装 swiftly 和 Swift 工具链。
 
-This guide helps you to automate the installation of swiftly and toolchains so that it can run unattended, for example in build or continous integration systems.
-This guide assumes that you have working understanding of your build system.
-The examples are based on a typical Unix environment.
+## 概述
 
-### Download the binary
+本指南帮助你将 swiftly 和工具链的安装过程自动化，使其能够在无人值守的情况下运行，例如在构建系统或持续集成系统中。本指南假定你对自己的构建系统已有一定的了解。示例基于典型的 Unix 环境。
 
-First, download the swiftly binary from swift.org for your operating system (for example, Linux) and processor architecture (for example `arm64` or `x86_64`).
-Here's an example using the popular curl command.
+### 下载二进制文件
+
+首先，从 swift.org 下载适用于你的操作系统（例如 Linux）和处理器架构（例如 `arm64` 或 `x86_64`）的 swiftly 二进制文件。下面是使用常见的 curl 命令的示例。
 
 ```
 curl -L https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz > swiftly.tar.gz
 tar zxf swiftly.tar.gz
 ```
 
-On macOS, download the pkg file and extract it like this from the command-line:
+在 macOS 上，像下面这样在命令行中下载 pkg 文件并解压：
 
 ```
 curl -L https://download.swift.org/swiftly/darwin/swiftly.pkg > swiftly.pkg
 installer -pkg swiftly.pkg -target CurrentUserHomeDirectory
 ```
 
-> Tip: If you are using Linux you will need GPG and the "ca-certificates" package for the root certificate authorities that will establish the trust that swiftly needs to make API requests that it needs. This package is frequently pre-installed on end-user environments, but may not be present in more minimal installations.
+> Tip: 如果你使用的是 Linux，则需要 GPG 和「ca-certificates」包，它们提供根证书颁发机构的证书，用于建立 swiftly 发起所需 API 请求时所需的信任。在终端用户环境中，这个包通常已经预装，但在更精简的安装中可能并不存在。
 
-### Install swiftly
+### 安装 swiftly
 
-Once swiftly is downloaded, run the `init` subcommand to finish the installation.
-The following example command prints verbose outputs, assume yes for all prompts, and skips the automatic installation of the latest swift toolchain:
+下载 swiftly 之后，运行 `init` 子命令完成安装。下面的示例命令会打印详细输出，对所有提示都假定回答「是」，并跳过自动安装最新的 Swift 工具链：
 
 ```
 ./swiftly init --verbose --assume-yes --skip-install    # the swiftly binary is extracted to ~/local/bin/swiftly on macOS
 ```
 
-Swiftly is installed, but the current shell may not yet be updated with the new environment variables, such as `PATH`.
-The `init` command prints instructions on how to update the current shell environment without opening a new shell.
-The following output is an example from Linux, the details might be different for other OSes, username, or shell:
+Swiftly 已经安装完毕，但当前 shell 可能还没有更新为新的环境变量，例如 `PATH`。`init` 命令会打印说明，告诉你如何在不打开新 shell 的情况下更新当前 shell 环境。下面的输出是 Linux 上的示例，对于其他操作系统、用户名或 shell，具体内容可能有所不同：
 
 ```
 To begin using installed swiftly from your current shell, first run the following command:
@@ -44,22 +40,19 @@ To begin using installed swiftly from your current shell, first run the followin
 . "/root/.local/share/swiftly/env.sh"
 ```
 
-> Note: on macOS, run 'hash -r' to recalculate the zsh PATH cache when installing swiftly and toolchains.
+> Note: 在 macOS 上，安装 swiftly 和工具链时，请运行 'hash -r' 来重新计算 zsh 的 PATH 缓存。
 
-You can go ahead and add this command to the list of commands in your build script so that the build can proceed to call swiftly from the path. 
+你可以把这条命令加入构建脚本的命令列表中，这样构建过程就能接着从 PATH 中调用 swiftly。
 
-### Install a toolchain
+### 安装工具链
 
-The usual next step is to install a specific swift toolchain using the `install` command with the `--post-install-file` option:
+通常，下一步是使用带有 `--post-install-file` 选项的 `install` 命令安装特定的 Swift 工具链：
 
 ```
 swiftly install 5.10.1 --post-install-file=post-install.sh
 ```
 
-It's possible that there will be some post-installation steps to prepare the system for using the swift toolchain.
-If additional post-install steps are needed to use the toolchain they are written to the file you specified; `post-install.sh` in the example above.
-You can check if the file exists and run it to perform those final steps.
-If the build runs as the root user you can check it and run it like this in a typical Unix shell:
+系统可能需要执行一些安装后步骤，才能做好使用该 Swift 工具链的准备。如果使用工具链需要额外的安装后步骤，这些步骤会被写入你指定的文件，即上例中的 `post-install.sh`。你可以检查该文件是否存在，并运行它来完成这些最后的步骤。如果构建以 root 用户身份运行，你可以在典型的 Unix shell 中像这样检查并运行它：
 
 ```
 if [ -f post-install.sh ]; then
@@ -67,29 +60,26 @@ if [ -f post-install.sh ]; then
 fi
 ```
 
-> Note: If the system runs your script as a regular user then you will need to take this into account by either pre-installing the toolchain's system dependencies or running the `post-install.sh` script in a secure manner as the administrative user.
+> Note: 如果系统以普通用户身份运行你的脚本，那么你需要考虑到这一点：要么预先安装该工具链的系统依赖，要么以管理员用户身份、以安全的方式运行 `post-install.sh` 脚本。
 
-### Customize the installation
+### 自定义安装
 
-If you want to install swiftly, or the binaries that it manages into different locations these can be customized using environment variables before running `swiftly init`.
+如果你想将 swiftly 或它所管理的二进制文件安装到不同的位置，可以在运行 `swiftly init` 之前通过环境变量进行自定义。
 
-- term `SWIFTLY_HOME_DIR`: The location of the swiftly configuration files, and environment scripts
-- term `SWIFTLY_BIN_DIR`: The location of the swiftly binary and toolchain symbolic links (for example swift, swiftc, and so on)
-- term `TMPDIR`: The temporary directory swiftly uses to hold large files, such as downloads, until it cleans them up.
+- term `SWIFTLY_HOME_DIR`：swiftly 配置文件和环境脚本的位置
+- term `SWIFTLY_BIN_DIR`：swiftly 二进制文件和工具链符号链接（例如 swift、swiftc 等）的位置
+- term `TMPDIR`：swiftly 用来存放大文件（例如下载内容）的临时目录，这些文件会在之后被清理。
 
-Sometimes swiftly can't automatically detect the system platform, or isn't supported by swift.
-You can provide the platform as an option to the `swiftly init` subcommand:
+有时 swiftly 无法自动检测系统平台，或者该平台不受 Swift 支持。你可以将平台作为选项提供给 `swiftly init` 子命令：
 
 ```
 swiftly init --platform=<platform_name>
 ```
 
-There are other customizable options, such as overwrite.
-For more details about the available options, check the help:
+还有其他可自定义的选项，例如覆盖安装（overwrite）。关于可用选项的更多细节，请查看帮助信息：
 
 ```
 swiftly init --help
 ```
 
-In summary, swiftly can be installed and install toolchains unattended on build and CI-style systems.
-This guide has outlined the process to script the process covering some of the different options available to you.
+总之，swiftly 可以在构建系统和 CI 类系统上以无人值守的方式完成自身安装并安装工具链。本指南概述了编写该过程脚本的方法，并涵盖了一些可供你使用的不同选项。

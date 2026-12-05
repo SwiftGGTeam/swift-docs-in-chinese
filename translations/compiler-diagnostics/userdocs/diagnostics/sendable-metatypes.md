@@ -1,8 +1,8 @@
-# Sendable metatypes (SendableMetatypes)
+# Sendable 元类型（SendableMetatypes）
 
-## Overview
+## 概述
 
-Types that are shared in concurrent code generally need to conform to `Sendable`. The same is true in generic code when sharing parameters of a generic parameter `T`. For example, the given code will produce an error under strict concurrency checking
+在并发代码中共享的类型通常需要遵循 `Sendable`。在泛型代码中共享泛型参数 `T` 类型的参数时也是如此。例如，在严格并发检查下，下面的代码会产生错误
 
 ```swift
 func doSomethingElsewhere<T>(_ value: T) {
@@ -12,7 +12,7 @@ func doSomethingElsewhere<T>(_ value: T) {
 }
 ```
 
-because `value` can have a non-Sendable type that is not safe to share. To address this potential data race, the type `T` can be marked as `Sendable`:
+因为 `value` 可能具有一个不能安全共享的非 Sendable 类型。为了解决这一潜在的数据竞争，可以将类型 `T` 标记为 `Sendable`：
 
 ```swift
 func doSomethingElsewhere<T: Sendable>(_ value: T) {
@@ -22,7 +22,7 @@ func doSomethingElsewhere<T: Sendable>(_ value: T) {
 }
 ```
 
-The same issue can occur when passing the type `T` itself, rather than a value of type `T`. The compiler will indicate such problems by noting that the metatype of `T`, spelled `T.Type`, is not `Sendable`:
+当传递的是类型 `T` 本身而不是 `T` 类型的值时，也会出现同样的问题。编译器会通过指出 `T` 的元类型（写作 `T.Type`）不是 `Sendable` 的来提示此类问题：
 
 ```swift
 protocol P {
@@ -36,7 +36,7 @@ func doSomethingStatic<T: P>(_: T.Type) {
 }
 ```
 
-In these cases, the type parameter should be required to conform to the `SendableMetatype` protocol, e.g.,
+在这些情况下，应当要求该类型参数遵循 `SendableMetatype` 协议，例如：
 
 ```swift
 func doSomethingStatic<T: P & SendableMetatype>(_: T.Type) {
@@ -46,7 +46,7 @@ func doSomethingStatic<T: P & SendableMetatype>(_: T.Type) {
 }
 ```
 
-The `SendableMetatype` requirement allows the function to share the type `T` in concurrent code. To maintain data race safety, it prevents callers from using isolated conformances in the call. For example, the following code will be rejected due to a data race:
+`SendableMetatype` 要求允许函数在并发代码中共享类型 `T`。为了保持数据竞争安全，它会阻止调用方在调用中使用隔离遵循。例如，下面的代码会因为数据竞争而被拒绝：
 
 ```swift
 @MainActor
@@ -61,4 +61,4 @@ func test(c: C) {
 
 ```
 
-The conformance of `C` to `P` can only be used on the main actor, so it cannot be provided to `doSomethingStatic`, which calls the conformance from a different concurrent task.
+`C` 对 `P` 的遵循只能在主 actor 上使用，因此不能将其提供给 `doSomethingStatic`，因为后者会在另一个并发任务中调用该遵循。

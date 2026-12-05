@@ -1,14 +1,14 @@
 # ``docc/ContentAndMedia``
 
-Displays a grouping that contains text and an image or a video in a section on a tutorial page.
+在教程页面的小节中显示一个包含文本以及一张图片或一段视频的分组。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use a `ContentAndMedia` directive within a ``Section`` or ``Stack`` directive to display a grouping that contains text and an image or a video. Set the `layout` parameter's value to `"horizontal"`. Then, provide one or more paragraphs of text, followed by an ``Image`` or ``Video`` directive.
+在 ``Section`` 或 ``Stack`` 指令中使用 `ContentAndMedia` 指令，显示一个包含文本以及一张图片或一段视频的分组。将 `layout` 参数的值设为 `"horizontal"`。然后，提供一段或多段文本，后面接一个 ``Image`` 或 ``Video`` 指令。
 
 ```
 @Tutorial(time: 30) {
@@ -28,23 +28,23 @@ Use a `ContentAndMedia` directive within a ``Section`` or ``Stack`` directive to
 }
 ````
 
-### Contained Elements
+### 包含的元素
 
-A content and media element must contain one of the following items:
+内容与媒体元素必须包含以下项目之一：
 
-- term ``Image``: An image to display. **(optional)**
-- term ``Video``: A video to display. **(optional)**
+- term ``Image``: 要显示的图片。（**可选**）
+- term ``Video``: 要显示的视频。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items can include a content and media element:
+以下项目可以包含内容与媒体元素：
 
 - ``Section``
 - ``Stack``
 
 ## Topics
 
-### Displaying Media
+### 显示媒体
 
 - ``Image``
 - ``Video``

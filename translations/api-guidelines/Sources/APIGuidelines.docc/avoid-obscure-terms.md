@@ -1,13 +1,10 @@
-# Avoid obscure terms
+# 避免晦涩的术语
 
-Avoid obscure terms if a more common word conveys meaning just as well.
+如果一个更常见的词能同样好地传达含义，就避免使用晦涩的术语。
 
-## Overview
+## 概述
 
-**Term of Art**
-: *noun* - a word or phrase that has a precise, specialized meaning
-  within a particular field or profession.
+**专业术语（Term of Art）**
+: *名词* - 在特定领域或行业中具有精确、专门含义的词或短语。
 
-Don't say "epidermis" if "skin" will serve your purpose.
-Terms of art are an essential communication tool, but should only be
-used to capture crucial meaning that would otherwise be lost.
+如果“skin”（皮肤）能满足你的需要，就不要说“epidermis”（表皮）。专业术语是重要的沟通工具，但只应该用来表达那些用其他方式就会丢失的关键含义。

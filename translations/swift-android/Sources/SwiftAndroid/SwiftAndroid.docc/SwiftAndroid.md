@@ -1,6 +1,6 @@
 # ``SwiftAndroid``
 
-Build native libraries and apps for Android with Swift, from toolchain setup to integrating with Android tooling.
+使用 Swift 为 Android 构建原生库和应用，内容涵盖从工具链设置到与 Android 工具的集成。
 
 @Metadata {
     @DisplayName("Android")
@@ -9,12 +9,12 @@ Build native libraries and apps for Android with Swift, from toolchain setup to 
 
 ## Topics
 
-### Getting Started
+### 入门
 
 - <doc:GettingStarted>
 - <doc:BuildingForAndroid>
 
-### Guides
+### 指南
 
 - <doc:PortingPackages>
 - <doc:Integration>

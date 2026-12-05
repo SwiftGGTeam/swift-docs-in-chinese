@@ -1,53 +1,45 @@
 # ``SwiftJavaDocumentation``
 
 @Metadata {
-    @DisplayName("Swift Java Documentation")
+    @DisplayName("Swift Java 文档")
     @TitleHeading("Interoperability")
 }
 
-The Swift-Java project enables interoperability between Swift and Java.
+Swift-Java 项目实现了 Swift 与 Java 之间的互操作。
 
-## Overview
+## 概述
 
-This project contains support packages, Java libraries, tools and plugins for calling
-Java from Swift and Swift from Java.
+本项目包含用于在 Swift 中调用 Java、以及在 Java 中调用 Swift 的支持包、Java 库、工具和插件。
 
-Please refer to articles about the specific direction of interoperability you are interested in.
+请参阅与你所关注的互操作方向相关的文章。
 
-### Getting started
+### 入门
 
-**SwiftJava** generates bindings to either language from the other: source generation
-for Java consuming Swift code, and a combination of Swift macros and source generation
-for Swift consuming Java libraries.
+**SwiftJava** 可以从一种语言生成另一种语言的绑定：对于使用 Swift 代码的 Java，它采用源代码生成；对于使用 Java 库的 Swift，它结合使用 Swift 宏和源代码生成。
 
-The generated bindings replace hand-written JNI or FFM glue code, which is repetitive
-and easy to get wrong. Object lifetimes are managed for you: Swift instances handed to
-Java are tied to an arena, and Java objects held from Swift keep a reference that stops
-the collector from reclaiming them.
+生成的绑定取代了手写的 JNI 或 FFM 胶水代码，这类代码既重复又容易出错。对象的生命周期会替你管理：交给 Java 的 Swift 实例与一个 arena 绑定，而 Swift 持有的 Java 对象会保留一个引用，阻止垃圾回收器回收它们。
 
-Reasons to reach for Swift and Java interoperability include:
-- Incremental adoption of Swift in an existing Java codebase
-- Reusing a library that exists in one ecosystem but has no direct equivalent in the other
+选择 Swift 与 Java 互操作的理由包括：
+- 在现有的 Java 代码库中渐进式采用 Swift
+- 复用某个只存在于一个生态系统、而在另一个生态系统中没有直接对应物的库
 
-SwiftJava offers several core libraries:
-- `SwiftJava` (calling Java from Swift) - JNI-based support library and Swift macros
-- `SwiftKit` (calling Swift from Java) - support library for the generated Java code, in either JNI or FFM mode
-- `swift-java` - command line tool for source generation and dependency management
-- Build tool integration - SwiftPM plugins
+SwiftJava 提供了几个核心库：
+- `SwiftJava`（在 Swift 中调用 Java）——基于 JNI 的支持库和 Swift 宏
+- `SwiftKit`（在 Java 中调用 Swift）——为生成的 Java 代码提供支持的库，可使用 JNI 或 FFM 模式
+- `swift-java`——用于源代码生成和依赖管理的命令行工具
+- 构建工具集成——SwiftPM 插件
 
-If you prefer a video introduction, the
-[Explore Swift and Java interoperability](https://www.youtube.com/watch?v=QSHO-GUGidA)
-WWDC 2025 session is a quick overview of the features and approaches offered by SwiftJava.
+如果你更喜欢视频介绍，WWDC 2025 的 [Explore Swift and Java interoperability](https://www.youtube.com/watch?v=QSHO-GUGidA) 讲座快速概览了 SwiftJava 提供的功能和方法。
 
 ## Topics
 
-### Supported Features
+### 支持的功能
 
 - <doc:FeaturesOverview>
 - <doc:FeaturesJextract>
 - <doc:FeaturesJavaKitMacros>
 
-### Source Generation
+### 源代码生成
 
 - <doc:SwiftJavaCommandLineTool>
 - <doc:SwiftJavaJextract>
@@ -56,15 +48,16 @@ WWDC 2025 session is a quick overview of the features and approaches offered by 
 - <doc:SwiftPMPlugin>
 - <doc:SwiftJavaConfigFile>
 
-### Examples
+### 示例
 
 - <doc:ExampleCommandLineProgram>
 
-### Troubleshooting and optimization
+### 故障排除与优化
 
 - <doc:ReducingBinarySize>
 
-### Android Support
+### Android 支持
 
 - <doc:Android>
+
 

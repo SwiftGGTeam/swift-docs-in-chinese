@@ -1,26 +1,28 @@
-# Running and Debugging Tests
+# 运行和调试测试
 
-View test results in the Test Explorer.
+在测试资源管理器中查看测试结果。
 
 
-View, run, and debug tests that your package containers in the VS Code [Test Explorer](https://code.visualstudio.com/docs/debugtest/testing).
+## 概述
 
-![A screenshot of the test explorer pane in Visual Studio Code that shows a selection of 5 tests run and passed.](test-explorer.png)
+在 VS Code 的[测试资源管理器（Test Explorer）](https://code.visualstudio.com/docs/debugtest/testing)中查看、运行和调试你的包所包含的测试。
 
-The Test Explorer will list all your [Swift Testing](https://developer.apple.com/xcode/swift-testing/) and [XCTest](https://developer.apple.com/documentation/xctest) tests. These tests are grouped by package, then test target, and finally, by XCTestCase class. From the Test Explorer, you can initiate a test run, debug a test run, and if you have already opened a file, you can quickly jump to the source code for a test.
+![Visual Studio Code 中测试资源管理器窗格的截图，显示选中的 5 个测试已运行并通过。](test-explorer.png)
 
-## Run Tests with Coverage
+测试资源管理器会列出你所有的 [Swift Testing](https://developer.apple.com/xcode/swift-testing/) 和 [XCTest](https://developer.apple.com/documentation/xctest) 测试。这些测试先按包分组，再按测试 target 分组，最后按 XCTestCase 类分组。在测试资源管理器中，你可以发起一次测试运行，调试一次测试运行；如果你已经打开了某个文件，还可以快速跳转到某个测试的源代码。
 
-Test coverage is a measurement of how much of your code is tested by your tests. It defines how many lines of code were actually run when you ran your tests and how many were not. When a line of code is not run by your tests it will not have been tested and perhaps you need to extend your tests.
+## 带覆盖率运行测试
 
-The Swift extension integrates with VS Code's Code Coverage APIs to record what code has been hit or missed by your tests.
+测试覆盖率衡量的是你的代码有多少被测试所覆盖。它表明在运行测试时，有多少行代码实际被执行了，又有多少行没有被执行。如果某行代码没有被测试执行，那么它就没有经过测试，你也许需要扩展你的测试。
 
-![A snapshot of the Test Explorer with the mouse hovering over the "Run Tests With Coverage" button.](coverage-run.png)
+Swift 扩展与 VS Code 的代码覆盖率 API 集成，记录哪些代码被测试命中、哪些没有被命中。
 
-Once you've performed a code coverage run a coverage report will be displayed in a section of the primary side bar. This report lists all the source files in your project and what percentage of lines were hit by tests. You can click on each file to open that file in the code editor. If you close the report you can always get it back by running the command `Test: Open Coverage`.
+![测试资源管理器的截图，鼠标悬停在“Run Tests With Coverage”按钮上。](coverage-run.png)
 
-![A snapshot of the Test Coverage view showing percentage of code covered for each source file.](coverage-report.png)
+执行一次代码覆盖率运行后，主侧边栏的一个区域中会显示覆盖率报告。该报告列出项目中的所有源文件，以及每个文件中被测试命中的代码行所占的百分比。你可以点击每个文件，在代码编辑器中打开它。如果你关闭了报告，随时可以通过运行 `Test: Open Coverage` 命令重新打开它。
 
-After generating code coverage lines numbers in covered files will be coloured red or green depending on if they ran during the test run. Hovering over the line numbers shows how many times each line was run. Hitting the "Toggle Inline Coverage" link that appears when hovering over the line numbers will keep this information visible.
+![Test Coverage 视图的截图，显示每个源文件的代码覆盖百分比。](coverage-report.png)
 
-![A snapshot of a text editor with Swift code highlighted in green to show that it has been executed in the test.](coverage-render.png)
+生成代码覆盖率后，被覆盖文件中的行号会根据该行在测试运行期间是否被执行而显示为红色或绿色。将鼠标悬停在行号上会显示每一行被执行的次数。点击悬停在行号上时出现的“Toggle Inline Coverage”链接，可以让这些信息保持可见。
+
+![文本编辑器的截图，其中的 Swift 代码以绿色高亮，表示它在测试中已被执行。](coverage-render.png)

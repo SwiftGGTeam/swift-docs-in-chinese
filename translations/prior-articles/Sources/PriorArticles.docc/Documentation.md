@@ -1,30 +1,29 @@
 # ``PriorArticles``
 
-Legacy swift.org articles and guides that haven't yet moved into this
-documentation collection.
+尚未迁移到本文档合集中的 swift.org 旧版文章和指南。
 
 @Metadata {
-    @DisplayName("Prior articles")
+    @DisplayName("早期文章")
     @TitleHeading("References")
 }
 
-These pages still live on swift.org's own site rather than in this combined
-documentation. Each link below goes to the existing page until its content
-migrates into one of the catalogs here.
+## 概述
 
-## Reference and design guidance
+这些页面仍然位于 swift.org 自己的网站上，而不在这套合并后的文档中。在其内容迁移到这里的某个文档目录之前，下面的每个链接都会指向现有的页面。
 
-- [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) — Naming and idioms for a consistent Swift API.
-- [Value and Reference Types](https://www.swift.org/documentation/articles/value-and-reference-types.html) — How value types and reference types differ, and why it matters.
-- [Wrapping a C/C++ Library in Swift](https://www.swift.org/documentation/articles/wrapping-c-cpp-library-in-swift.html) — Exposing an existing C or C++ library to Swift code.
-- [REPL & Debugger](https://www.swift.org/documentation/lldb/) — The LLDB debugger and the REPL it provides for the Swift language.
+## 参考与设计指南
 
-## Getting started guides
+- [API 设计指南](https://swift.swiftgg.team/documentation/api-design-guidelines/)——让 Swift API 保持一致的命名和惯用法。
+- [值类型和引用类型](https://swift.swiftgg.team/documentation/articles/value-and-reference-types.html)——值类型与引用类型有何不同，以及为什么这很重要。
+- [在 Swift 中封装 C/C++ 库](https://swift.swiftgg.team/documentation/articles/wrapping-c-cpp-library-in-swift.html)——将现有的 C 或 C++ 库暴露给 Swift 代码。
+- [REPL 和调试器](https://swift.swiftgg.team/documentation/lldb/)——LLDB 调试器及其为 Swift 语言提供的 REPL。
 
-- [Getting Started with the Static Linux SDK](https://www.swift.org/documentation/articles/static-linux-getting-started.html) — Building Linux binaries with no system dependencies, including the Swift runtime.
-- [Getting Started with the Swift SDK for Android](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html) — Cross-compiling Swift packages for Android.
-- [Getting Started with Swift SDKs for WebAssembly](https://www.swift.org/documentation/articles/wasm-getting-started.html) — Building Swift packages for WebAssembly (Wasm).
-- [Getting Started with Swift on VS Code](https://www.swift.org/documentation/articles/getting-started-with-vscode-swift.html) — Setting up the Swift extension for Visual Studio Code.
-- [Setting up Cursor for Swift Development](https://www.swift.org/documentation/articles/getting-started-with-cursor-swift.html) — Configuring the Cursor editor for Swift.
-- [Configuring Emacs for Swift Development](https://www.swift.org/documentation/articles/zero-to-swift-emacs.html) — Setting up Emacs for Swift development.
-- [Configuring Neovim for Swift Development](https://www.swift.org/documentation/articles/zero-to-swift-nvim.html) — Setting up Neovim for Swift development.
+## 入门指南
+
+- [静态 Linux SDK 入门](https://swift.swiftgg.team/documentation/articles/static-linux-getting-started.html)——构建不依赖任何系统依赖项（包括 Swift 运行时）的 Linux 二进制文件。
+- [Android 版 Swift SDK 入门](https://swift.swiftgg.team/documentation/articles/swift-sdk-for-android-getting-started.html)——为 Android 交叉编译 Swift 包。
+- [WebAssembly 版 Swift SDK 入门](https://swift.swiftgg.team/documentation/articles/wasm-getting-started.html)——为 WebAssembly（Wasm）构建 Swift 包。
+- [在 VS Code 中开始使用 Swift](https://swift.swiftgg.team/documentation/articles/getting-started-with-vscode-swift.html)——设置 Visual Studio Code 的 Swift 扩展。
+- [为 Swift 开发设置 Cursor](https://swift.swiftgg.team/documentation/articles/getting-started-with-cursor-swift.html)——为 Swift 配置 Cursor 编辑器。
+- [为 Swift 开发配置 Emacs](https://swift.swiftgg.team/documentation/articles/zero-to-swift-emacs.html)——为 Swift 开发设置 Emacs。
+- [为 Swift 开发配置 Neovim](https://swift.swiftgg.team/documentation/articles/zero-to-swift-nvim.html)——为 Swift 开发设置 Neovim。

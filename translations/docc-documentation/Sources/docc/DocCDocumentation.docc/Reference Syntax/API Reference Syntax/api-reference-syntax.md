@@ -1,23 +1,23 @@
-# API Documentation
+# API 文档
 
-Teach your APIs through reference documentation you create from code comments and extension files, or create detailed articles and conceptual guides.
+通过根据代码注释和扩展文件创建的参考文档来讲解你的 API，或者撰写详细的文章和概念指南。
 
-## Overview
+## 概述
 
-Use documentation markup, a custom variant of Markdown, to add in-source documentation to your APIs. Then, use DocC to build your documentation and share it with developers.
+使用文档标记（一种 Markdown 的自定义变体）为你的 API 添加源代码内的文档。然后，使用 DocC 构建文档并与开发者共享。
 
-![A screenshot showing the rendered documentation for the SlothCreator framework, including the overview and a partially obscured image.](2_docs)
+![屏幕截图，展示了 SlothCreator 框架渲染后的文档，包括概述和一张被部分遮挡的图片。](2_docs)
 
 ## Topics
 
-### Configuring Documentation Behavior
+### 配置文档行为
 
 - ``Options``
 - ``Metadata``
 - ``TechnologyRoot``
 - ``Redirected``
 
-### Creating Custom Page Layouts
+### 创建自定义页面布局
 
 - ``Row``
 - ``TabNavigator``

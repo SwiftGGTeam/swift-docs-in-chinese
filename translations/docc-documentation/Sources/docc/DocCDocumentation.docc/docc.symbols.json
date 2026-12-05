@@ -5413,7 +5413,7 @@
             "text" : "If the referenced snippet includes annotated slices, you can limit the embedded code example to a certain line range by specifying a `slice` name."
           },
           {
-            "text" : "By default, the embedded code example includes the full snippet. For more information, see <doc:adding-code-snippets-to-your-content#Slice-up-your-snippet-to-break-it-up-in-your-content>."
+            "text" : "By default, the embedded code example includes the full snippet. For more information, see <doc:adding-code-snippets-to-your-content#将代码片段切分后分散到内容中>."
           },
           {
             "text" : "- Parameters:"

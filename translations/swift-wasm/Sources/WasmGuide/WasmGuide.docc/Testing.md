@@ -1,24 +1,20 @@
-# Testing
+# 测试
 
-Swift for WebAssembly supports both `swift-testing` and `XCTest` for writing test suites. Your project needs to have a
-`Package.swift` package manifest with test targets configured.
+Swift for WebAssembly 同时支持使用 `swift-testing` 和 `XCTest` 编写测试套件。你的项目需要有一个配置了测试 target 的 `Package.swift` 包清单。
 
-## Testing in JavaScript environments
+## 在 JavaScript 环境中测试
 
-If you're building a Wasm app that runs in JavaScript environments (browsers or Node.js),
-you can use JavaScriptKit's testing utilities to run your tests directly in those environments.
-For detailed information on how to set up and run tests in JavaScript environments, please refer
-to the [JavaScriptKit Testing documentation](https://swiftpackageindex.com/swiftwasm/javascriptkit/documentation/javascriptkit/testing).
+如果你构建的 Wasm 应用运行在 JavaScript 环境（浏览器或 Node.js）中，你可以使用 JavaScriptKit 的测试工具直接在这些环境中运行测试。关于如何在 JavaScript 环境中设置和运行测试的详细信息，请参阅 [JavaScriptKit 测试文档](https://swiftpackageindex.com/swiftwasm/javascriptkit/documentation/javascriptkit/testing)。
 
-## Standalone testing with WASI
+## 使用 WASI 进行独立测试
 
-If you prefer to run tests in a standalone environment without JavaScript, you can use WasmKit as described below.
+如果你更希望在不依赖 JavaScript 的独立环境中运行测试，可以按下文所述使用 WasmKit。
 
-Make sure your `Package.swift` has test targets configured. For example:
+确保你的 `Package.swift` 配置了测试 target。例如：
 
-Note that `swift test` is supported for WebAssembly targets only in development snapshots of the Swift toolchain. Building tests and running them are two separate steps in Swift 6.2. but after building your tests, you can use a WASI-compatible host such as [WasmKit](https://github.com/swiftwasm/WasmKit) to run the test bundle.
+注意，只有 Swift 工具链的开发快照才支持对 WebAssembly target 使用 `swift test`。在 Swift 6.2 中，构建测试和运行测试是两个独立的步骤。不过在构建好测试之后，你可以使用兼容 WASI 的宿主（例如 [WasmKit](https://github.com/swiftwasm/WasmKit)）来运行测试包。
 
-Ensure that you have a `.testTarget` defined in your `Package.swift`:
+确保你在 `Package.swift` 中定义了 `.testTarget`：
 
 ```swift
 targets: [
@@ -27,12 +23,11 @@ targets: [
 ]
 ```
 
-## Running test suites
+## 运行测试套件
 
-### Swift Development Snapshots
+### Swift 开发快照
 
-In Swift development snapshots, running `swift test --swift-sdk <wasm_swift_sdk_id>` is fully
-supported. When you have `jq` installed, you can run this command to compute Swift SDK ID automatically:
+在 Swift 开发快照中，完全支持运行 `swift test --swift-sdk <wasm_swift_sdk_id>`。如果你安装了 `jq`，可以运行以下命令来自动计算 Swift SDK ID：
 
 ```
 swift test --swift-sdk "$(swiftc -print-target-info | jq -r '.swiftCompilerTag')_wasm"
@@ -40,46 +35,34 @@ swift test --swift-sdk "$(swiftc -print-target-info | jq -r '.swiftCompilerTag')
 
 ### Swift 6.2
 
-In Swift 6.2, `swift test` doesn't know what WebAssembly environment you'd like to use
-to run your tests; building tests and running them are two separate steps. To
-build tests for WebAssembly, use the following command:
+在 Swift 6.2 中，`swift test` 并不知道你想使用哪种 WebAssembly 环境来运行测试；构建测试和运行测试是两个独立的步骤。要为 WebAssembly 构建测试，请使用以下命令：
 
 ```sh
 swift build --swift-sdk wasm32-unknown-wasi --build-tests
 ```
 
-After building tests, you can run them using a [WASI](https://wasi.dev/)-compliant
-WebAssembly runtime such as [WasmKit](https://github.com/swiftwasm/WasmKit).
-Starting with Swift 6.2, WasmKit is included in Swift toolchains for Linux and macOS
-distributed on swift.org. For example, to run tests using
-WasmKit, use the following command (replace `{YOURPACKAGE}` with your package's
-name):
+构建好测试之后，你可以使用符合 [WASI](https://wasi.dev/) 标准的 WebAssembly 运行时（例如 [WasmKit](https://github.com/swiftwasm/WasmKit)）来运行它们。从 Swift 6.2 开始，swift.org 上分发的 Linux 和 macOS 版 Swift 工具链都包含了 WasmKit。例如，要使用 WasmKit 运行测试，请使用以下命令（将 `{YOURPACKAGE}` 替换为你的包名）：
 
 ```sh
 wasmkit run .build/debug/{YOURPACKAGE}PackageTests.wasm --testing-library swift-testing
 ```
 
-Most WebAssembly runtimes forward trailing arguments to the WebAssembly program,
-so you can pass command-line options of the testing library. For example, to list
-all tests and filter them by name, use the following commands:
+大多数 WebAssembly 运行时会把尾随参数转发给 WebAssembly 程序，因此你可以传入测试库的命令行选项。例如，要列出所有测试并按名称筛选，请使用以下命令：
 
 ```sh
 wasmkit run .build/debug/{YOURPACKAGE}PackageTests.wasm list --testing-library swift-testing
 wasmkit run .build/debug/{YOURPACKAGE}PackageTests.wasm --testing-library swift-testing --filter "FoodTruckTests.foodTruckExists"
 ```
 
-### Code coverage
+### 代码覆盖率
 
-You can also generate code coverage reports for your test suite when using development snapshots of the toolchain (not supported in Swift 6.2).
-To do this, you need to build your test suite with the `--enable-code-coverage` flag and the linker options `-Xlinker -lwasi-emulated-getpid`:
+使用工具链的开发快照时，你还可以为测试套件生成代码覆盖率报告（Swift 6.2 不支持）。为此，你需要使用 `--enable-code-coverage` 标志和链接器选项 `-Xlinker -lwasi-emulated-getpid` 来构建测试套件：
 
 ```sh
 $ swift build --build-tests --swift-sdk $SWIFT_SDK_ID --enable-code-coverage -Xlinker -lwasi-emulated-getpid
 ```
 
-After building your test suite, you can run it with `wasmkit` as described above. The raw coverage
-data will be stored in the `default.profraw` file in the current directory. You can use the `llvm-profdata`
-and `llvm-cov` tools to generate a human-readable report:
+构建好测试套件之后，你可以按上文所述用 `wasmkit` 运行它。原始覆盖率数据会存储在当前目录下的 `default.profraw` 文件中。你可以使用 `llvm-profdata` 和 `llvm-cov` 工具生成人类可读的报告：
 
 ```sh
 $ wasmkit run --dir . .build/wasm32-unknown-wasip1/debug/ExamplePackageTests.wasm

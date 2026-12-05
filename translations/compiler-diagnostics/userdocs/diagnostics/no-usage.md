@@ -1,12 +1,12 @@
-# Unused values (NoUsage)
+# 未使用的值（NoUsage）
 
-## Overview
+## 概述
 
-These diagnostics are emitted when a value is computed or defined but never used, which often indicates a programming mistake such as a missing assignment or an unintentionally discarded result.
+当某个值被计算或定义出来却从未被使用时，就会发出这些诊断。这通常意味着存在编程错误，比如漏掉了赋值，或者无意中丢弃了结果。
 
-The `NoUsage` group covers a range of unused-value situations like calling a function and ignoring its return value or declaring a variable or constant that is never read.
+`NoUsage` 组涵盖了一系列值未被使用的情况，比如调用函数却忽略其返回值，或者声明了一个从未被读取的变量或常量。
 
-## Example
+## 示例
 
 ```swift
 func sortedCopy(_ array: [Int]) -> [Int] {
@@ -17,15 +17,15 @@ func sortedCopy(_ array: [Int]) -> [Int] {
 }
 ```
 
-## How to fix
+## 如何修复
 
-- Use the result, or assign it to `_` to explicitly discard it:
+- 使用这个结果，或者把它赋值给 `_` 以显式地丢弃它：
 
   ```swift
   _ = incrementGlobalCounter() // increment the counter without using the new value
   ```
 
-- If ignoring the return value of a function is intentional and common for callers, then annotate the function with `@discardableResult`:
+- 如果忽略某个函数的返回值是有意为之，并且调用者经常这样做，那么就用 `@discardableResult` 标注这个函数：
   ```swift
   private var counter = 0
   
@@ -36,7 +36,7 @@ func sortedCopy(_ array: [Int]) -> [Int] {
   }
   ```
   
-- Replace an unused binding with `_`:
+- 将未使用的绑定替换为 `_`：
 
   ```swift
   enum NetworkError: Error {

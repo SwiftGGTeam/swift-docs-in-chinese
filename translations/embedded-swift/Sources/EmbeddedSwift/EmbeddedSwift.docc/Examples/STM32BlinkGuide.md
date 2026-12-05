@@ -1,17 +1,19 @@
-# Blinking an LED on the STM32F746G-DISCO
+# 让 STM32F746G-DISCO 上的 LED 闪烁
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/stm32-blink", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "STM32BlinkGuide-card", alt: "An STM32F746G-DISCO board with its onboard LED lit.")
 }
 
-Run a baremetal Swift MMIO program that blinks an LED on the STM32F746G-DISCO board, with no vendor SDKs or external toolchains.
+运行一个裸机 Swift MMIO 程序，让 STM32F746G-DISCO 开发板上的 LED 闪烁，无需任何厂商 SDK 或外部工具链。
 
-This example demonstrates how to build a baremetal Embedded Swift kernel image for the STM32F746G-DISCO board, generating register definitions with `svd2swift` and driving the GPIO peripheral directly through Swift MMIO. The entire firmware builds from code in the example directory alone. See <doc:STM32BaremetalGuide> for a from-scratch walkthrough of setting up a similar baremetal STM32 project.
+## 概述
+
+本示例演示了如何为 STM32F746G-DISCO 开发板构建一个裸机嵌入式 Swift 内核镜像：使用 `svd2swift` 生成寄存器定义，并通过 Swift MMIO 直接驱动 GPIO 外设。整个固件仅凭示例目录中的代码即可构建。关于如何从零开始搭建一个类似的裸机 STM32 项目，请参阅 <doc:STM32BaremetalGuide> 中的完整演练。
 
 <img src="https://github.com/swiftlang/swift-embedded-examples/assets/1186214/739e98fd-a438-4a64-a7aa-9dddee25034b">
 
-The `Application` entry point enables the clock to GPIO port I, configures pin I1 as a push-pull output, and toggles it in an infinite loop:
+`Application` 入口点为 GPIO 端口 I 启用时钟，将引脚 I1 配置为推挽输出，并在无限循环中切换其状态：
 
 ```swift
 import STM32F7X6
@@ -41,40 +43,40 @@ struct Application {
 }
 ```
 
-> Note: This is a baremetal example — there's no SDK or operating system involved. See <doc:Baremetal> for general guidance on baremetal Embedded Swift development.
+> Note: 这是一个裸机示例——不涉及任何 SDK 或操作系统。关于裸机嵌入式 Swift 开发的一般性指导，请参阅 <doc:Baremetal>。
 
-## Install dependencies
+## 安装依赖
 
-Install the [`stlink`](https://github.com/stlink-org/stlink) command line tools, for example with `brew install stlink`.
+安装 [`stlink`](https://github.com/stlink-org/stlink) 命令行工具，例如使用 `brew install stlink`。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory and build it:
+进入示例目录并构建：
 
 ```shell
 $ cd stm32-blink
 $ make
 ```
 
-The Makefile drives `swift build` with a custom `armv7em-apple-none-macho` triple and toolset, then extracts a raw binary from the resulting Mach-O executable.
+Makefile 使用自定义的 `armv7em-apple-none-macho` 三元组和工具集来驱动 `swift build`，然后从生成的 Mach-O 可执行文件中提取出原始二进制文件。
 
-## Run on a device
+## 在设备上运行
 
-Connect the STM32F746G-DISCO board to your Mac using the ST-LINK USB port. Flash the firmware:
+通过 ST-LINK USB 端口将 STM32F746G-DISCO 开发板连接到你的 Mac。烧录固件：
 
 ```shell
 $ st-flash --reset write .build/armv7em-apple-none-macho/release/Application.bin 0x08000000
 ```
 
-The green LED next to the RESET button blinks in a regular pattern.
+RESET 按钮旁边的绿色 LED 会以规律的模式闪烁。
 
-## Check the binary size
+## 检查二进制文件大小
 
-The compiled and linked binary is very small, demonstrating how Embedded Swift avoids including unnecessary code or data in the resulting program:
+编译并链接后的二进制文件非常小，这表明嵌入式 Swift 不会在生成的程序中包含不必要的代码或数据：
 
 ```console
 $ size -m .build/armv7em-apple-none-macho/release/Application
@@ -88,7 +90,7 @@ Segment __LINKEDIT: 188
 total 1300
 ```
 
-The binary contains only 142 bytes of code. The vector table required by the CPU dominates the size of the final firmware. The `__LINKEDIT` segment is discarded when forming the final `.bin` file, which comes out to 1168 bytes:
+这个二进制文件只包含 142 字节的代码。最终固件的大小主要由 CPU 所需的向量表决定。在生成最终的 `.bin` 文件时，`__LINKEDIT` 段会被丢弃，最终文件大小为 1168 字节：
 
 ```console
 $ cat .build/armv7em-apple-none-macho/release/Application.bin | wc -c

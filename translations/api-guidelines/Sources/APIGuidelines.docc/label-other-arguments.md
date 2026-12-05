@@ -1,3 +1,3 @@
-# Label all other arguments
+# 为所有其他实参添加标签
 
-Label all other arguments.
+为所有其他实参添加标签。

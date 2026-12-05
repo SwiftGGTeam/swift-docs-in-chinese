@@ -22,7 +22,7 @@ mkdir DeckOfPlayingCards
 cd DeckOfPlayingCards
 swift package init
 ```
-包管理器创建的默认模板是库，你可以通过 `--type` 参数来控制模板类型。包的名称默认为你所创建目录的名称，可以通过 `swift package init` 命令的 `--name` 参数来覆盖。关于该命令选项的完整细节，请参阅 [swift package init 文档](https://docs.swift.org/latest/documentation/packagemanagerdocs/packageinit)。
+包管理器创建的默认模板是库，你可以通过 `--type` 参数来控制模板类型。包的名称默认为你所创建目录的名称，可以通过 `swift package init` 命令的 `--name` 参数来覆盖。关于该命令选项的完整细节，请参阅 [swift package init 文档](https://docs.swiftgg.team/latest/documentation/packagemanagerdocs/packageinit)。
 
 该模板会在目录中生成一个遵循 Swift 包默认约定的文件结构：
 ```bash
@@ -275,7 +275,7 @@ Test Suite 'All tests' passed at 2025-10-09 13:16:44.052.
 
 你可以在本地的其他 Swift 包中使用这个包，也可以通过 git 托管服务商共享这个包。当你想发布自己的包时，请创建一个与语义化版本的主版本、次版本和修订版本相匹配的 git 标签，并将该标签推送到你的 git 托管服务商。例如，要为包标记语义化版本 `0.1`（表示这是最初的次版本发布），请使用标签 `0.1.0`。
 
-关于共享包的更多信息，请参阅[发布 Swift 包](https://docs.swift.org/latest/documentation/packagemanagerdocs/releasingpublishingapackage)。
+关于共享包的更多信息，请参阅[发布 Swift 包](https://docs.swiftgg.team/latest/documentation/packagemanagerdocs/releasingpublishingapackage)。
 
 ### 解析传递依赖
 

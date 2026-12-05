@@ -1,14 +1,14 @@
-# Server Guides
+# 服务器指南
 
-Build, package, and deploy Swift applications for Linux servers and cloud infrastructure.
+为 Linux 服务器和云基础设施构建、打包和部署 Swift 应用程序。
 
-## Tutorials
+## 教程
 
-- [Get Started with Swift Server](https://www.swift.org/getting-started/vapor-web-server/) — Explore Swift on the server by building a Vapor app.
+- [Swift 服务器入门](https://swift.swiftgg.team/getting-started/vapor-web-server/)——通过构建一个 Vapor 应用来探索服务器端 Swift。
 
 ## Topics
 
-### Guides
+### 指南
 
 - <doc:building>
 - <doc:packaging>
@@ -18,4 +18,4 @@ Build, package, and deploy Swift applications for Linux servers and cloud infras
 
 ## See Also
 
-- [Backtracing reference (swiftlang/swift)](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst)
+- [回溯参考（swiftlang/swift）](https://github.com/swiftlang/swift/blob/main/docs/Backtracing.rst)

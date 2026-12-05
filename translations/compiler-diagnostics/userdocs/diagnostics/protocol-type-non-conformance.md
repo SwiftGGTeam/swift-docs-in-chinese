@@ -1,8 +1,8 @@
-# Protocol types cannot conform to protocols (ProtocolTypeNonConformance)
+# 协议类型不能遵循协议（ProtocolTypeNonConformance）
 
-## Overview
+## 概述
 
-In Swift, a protocol that does not have `Self` or associated type requirements can be used as a type. You can use a variable or constant of a protocol type, also called an __existential type__, to hold a value of any conforming type:
+在 Swift 中，没有 `Self` 或关联类型要求的协议可以用作类型。你可以使用协议类型（也称为**存在类型**）的变量或常量，来保存任何遵循该协议的类型的值：
 
 ```swift
 protocol Animal {
@@ -25,7 +25,7 @@ animal = Cat()
 animal.makeNoise() // Prints "Meow".
 ```
 
-Notice that it is possible to invoke the method `makeNoise()` on a value of type `Animal`, just as it is possible to do so on a value of concrete type `Dog` or `Cat`. However, the static property `species` is not available for the existential type:
+注意，你可以在 `Animal` 类型的值上调用方法 `makeNoise()`，就像在具体类型 `Dog` 或 `Cat` 的值上调用一样。然而，静态属性 `species` 对存在类型不可用：
 
 ```swift
 print(Dog.species)    // Prints "Canus familiaris"
@@ -33,7 +33,7 @@ print(Cat.species)    // Prints "Felis catus"
 print(Animal.species) // error: static member 'species' cannot be used...
 ```
 
-Since a type conforms to a protocol only when it satisfies _all_ of that protocol's requirements, the existential type `Animal` does not conform to the protocol `Animal` because it cannot satisfy the protocol's requirement for the static property `species`:
+由于一个类型只有在满足协议的*所有*要求时才遵循该协议，而存在类型 `Animal` 无法满足该协议对静态属性 `species` 的要求，因此它并不遵循协议 `Animal`：
 
 ```swift
 func declareAnimalSpecies<T: Animal>(_ animal: T) {
@@ -50,19 +50,19 @@ declareAnimalSpecies(animal)
 // error: protocol type 'Animal' cannot conform to 'Animal'...
 ```
 
-In general, any initializers, static members, and associated types required by a protocol can be used only via conforming concrete types. Although Swift allows a protocol that requires initializers or static members to be used as a type, that type _does not and cannot_ conform to the protocol itself.
+一般来说，协议所要求的构造器、静态成员和关联类型，都只能通过遵循该协议的具体类型来使用。尽管 Swift 允许将要求构造器或静态成员的协议用作类型，但该类型*不会也不能*遵循协议本身。
 
-Currently, even if a protocol `P` requires no initializers or static members, the existential type `P` does not conform to `P` (with exceptions below). This restriction allows library authors to add such requirements (initializers or static members) to an existing protocol without breaking their users' source code.
+目前，即使协议 `P` 不要求任何构造器或静态成员，存在类型 `P` 也不遵循 `P`（下文所述的例外情况除外）。这一限制使库作者能够向已有协议添加此类要求（构造器或静态成员），而不会破坏其用户的源代码。
 
-## Exceptions
+## 例外情况
 
-When used as a type, the Swift protocol `Error` conforms to itself; `@objc` protocols with no static requirements can also be used as types that conform to themselves.
+用作类型时，Swift 协议 `Error` 遵循其自身；没有静态要求的 `@objc` 协议也可以用作遵循其自身的类型。
 
-## Alternatives
+## 替代方案
 
-Concrete types that _do_ conform to protocols can provide functionality similar to that of existential types. For example, the standard library provides the `AnyHashable` type for `Hashable` values. Manual implementation of such __type erasure__ can require specific knowledge of the semantic requirements for each protocol involved and is beyond the scope of this discussion.
+*确实*遵循协议的具体类型，可以提供与存在类型类似的功能。例如，标准库为 `Hashable` 值提供了 `AnyHashable` 类型。手动实现这种**类型擦除**可能需要了解所涉及的每个协议的语义要求，这超出了本文的讨论范围。
 
-In certain scenarios, you might avoid any need for manual type erasure by reworking generic APIs to use existential types instead:
+在某些场景下，你可以通过改写泛型 API、改用存在类型，从而完全避免手动类型擦除：
 
 ```swift
 func declareAnimalSpeciesDynamically(_ animal: Animal) {
@@ -76,9 +76,9 @@ declareAnimalSpeciesDynamically(animal)
 // "My species is known as Felis catus"
 ```
 
-(Note that there is a distinction between the _static_ type of a value as given by the generic parameter `T` and the _dynamic_ type of a value obtained by invoking `type(of:)`. For example, the static type of `animal` is `Animal`, while its dynamic type is `Cat`. Therefore, the two functions `declareAnimalSpecies(_:)` and `declareAnimalSpeciesDynamically(_:)` are not exact replacements of each other.)
+（注意，由泛型参数 `T` 给出的值的*静态*类型，与通过调用 `type(of:)` 得到的值的*动态*类型是有区别的。例如，`animal` 的静态类型是 `Animal`，而它的动态类型是 `Cat`。因此，`declareAnimalSpecies(_:)` 和 `declareAnimalSpeciesDynamically(_:)` 这两个函数并不能完全相互替代。）
 
-The same technique might be applicable to members of generic types:
+同样的技巧也可能适用于泛型类型的成员：
 
 ```swift
 // Instead of...
@@ -91,10 +91,10 @@ struct Habitat {
 }
 ```
 
-For more on using existential types, see [Protocols as Types][protocols-as-types] in _The Swift Programming Language_.
+关于使用存在类型的更多信息，请参阅《Swift 编程语言》中的[协议作为类型][protocols-as-types]。
 
 ## See Also
 
-- [Protocols as Types][protocols-as-types]
+- [协议作为类型][protocols-as-types]
 
-[protocols-as-types]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols#Protocols-as-Types
+[protocols-as-types]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/protocols/#协议作为类型

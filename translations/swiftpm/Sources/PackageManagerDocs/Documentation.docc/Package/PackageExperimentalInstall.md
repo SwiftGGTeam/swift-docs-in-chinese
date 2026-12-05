@@ -6,6 +6,8 @@
 
 提供安装当前包中可执行产品的功能。
 
+## 概述
+
 ```
 package experimental-install [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

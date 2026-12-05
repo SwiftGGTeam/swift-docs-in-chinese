@@ -6,6 +6,8 @@
 
 报告有关构建缓存的信息。
 
+## 概述
+
 ```
 package build-cache info [--version] [--help]
 ```

@@ -1,9 +1,9 @@
-# Troubleshooting
+# 故障排除
 
-## Self update swiftly from version 1.1.0 fails with macOS
+## 在 macOS 上从 1.1.0 版本自更新 swiftly 失败
 
-When trying `swiftly self-update` with the default installation location on macOS, the download succeeds, the initial installation screen appears unexpectedly, and swiftly remains at version 1.1.0.
+在 macOS 上使用默认安装位置执行 `swiftly self-update` 时，下载成功，但意外出现了初始安装界面，并且 swiftly 仍停留在 1.1.0 版本。
 
-1. Go to the [swift install page](https://swift.org/install)
-1. Copy the install script
-1. Run the script at the terminal to upgrade to the latest
+1. 前往 [Swift 安装页面](https://swift.org/install)
+1. 复制安装脚本
+1. 在终端中运行该脚本，升级到最新版本

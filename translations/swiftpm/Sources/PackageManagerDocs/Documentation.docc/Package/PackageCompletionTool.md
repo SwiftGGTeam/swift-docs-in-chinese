@@ -7,6 +7,8 @@
 
 生成 shell 补全脚本的命令。
 
+## 概述
+
 ```
 package completion-tool [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

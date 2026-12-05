@@ -129,7 +129,7 @@
     * `name`：许可证名称。首选 [SPDX 标识符](https://spdx.org/licenses/)（例如 `Apache-2.0`、`MIT` 等）。如果未知则省略。**可选。**
 * `author`：该包版本的作者。**可选。**
     * `name`：该包版本的作者。
-* `signer`：该包版本的签名者。**可选。**详情请参阅关于包签名的[文档](<doc:PackageSecurity#包签名>)。
+* `signer`：该包版本的签名者。**可选**。详情请参阅关于包签名的[文档](<doc:PackageSecurity#包签名>)。
     * `type`：签名者类型。目前唯一有效的值是 `ADP`（Apple Developer Program）。
     * `commonName`：签名证书主体的通用名称（common name）。
     * `organizationalUnitName`：签名证书主体的组织单位名称（organizational unit name）。

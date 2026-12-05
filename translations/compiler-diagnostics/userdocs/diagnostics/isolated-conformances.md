@@ -1,10 +1,10 @@
-# Isolated conformances (IsolatedConformances)
+# 隔离遵循（IsolatedConformances）
 
-## Overview
+## 概述
 
-Using an isolated conformance from outside the actor can cause data races in your program. Resolve these errors by only using isolated conformances within the actor.
+在 actor 之外使用隔离遵循可能会导致程序中出现数据竞争。要解决这些错误，请只在 actor 内部使用隔离遵循。
 
-A protocol conformance can be isolated to a specific global actor, meaning that the conformance can only be used by code running on that actor. Isolated conformances are expressed by specifying the global actor on the conformance itself:
+协议遵循可以被隔离到某个特定的全局 actor，这意味着该遵循只能被运行在该 actor 上的代码使用。隔离遵循通过在遵循本身上指定全局 actor 来表示：
 
 ```swift
 protocol P {
@@ -19,7 +19,7 @@ class MyType: @MainActor P {
 }
 ```
 
-Swift will produce diagnostics if the conformance is directly accessed in code that isn't guaranteed to execute in the same global actor. For example:
+如果在不能保证于同一全局 actor 上执行的代码中直接访问该遵循，Swift 就会产生诊断。例如：
 
 ```swift
 func acceptP<T: P>(_ value: T) { }
@@ -29,9 +29,9 @@ func acceptP<T: P>(_ value: T) { }
 }
 ```
 
-To address this issue, mark the code as having the same global actor as the conformance it is trying to use. In this case, mark `useIsolatedConformance` as `@MainActor` so that the code is guaranteed to execute on the main actor.
+要解决这个问题，请将这段代码标记为与它试图使用的遵循具有相同的全局 actor。在这个例子中，将 `useIsolatedConformance` 标记为 `@MainActor`，这样就能保证这段代码在主 actor 上执行。
 
-An isolated conformance cannot be used together with a `Sendable` requirement, because doing so would allow the conformance to cross isolation boundaries and be used from outside the global actor. For example:
+隔离遵循不能与 `Sendable` 要求一起使用，因为这样做会让该遵循跨越隔离边界，并在全局 actor 之外被使用。例如：
 
 ```swift
 func acceptSendableP<T: P & Sendable>(_ value: T) { }
@@ -41,4 +41,4 @@ func acceptSendableP<T: P & Sendable>(_ value: T) { }
 }
 ```
 
-These errors can be addressed by either making the conformance itself `nonisolated` or making the generic function not require `Sendable`.
+要解决这些错误，可以将遵循本身标记为 `nonisolated`，或者让泛型函数不再要求 `Sendable`。

@@ -2,6 +2,8 @@
 
 生成软件物料清单（SBOM）。
 
+## 概述
+
 ```
 package generate-sbom [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

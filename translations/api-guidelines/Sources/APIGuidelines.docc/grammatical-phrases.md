@@ -1,10 +1,10 @@
-# Prefer grammatical English phrases
+# 优先使用合乎语法的英语短语
 
-Prefer method and function names that make use sites form grammatical English phrases.
+优先使用能让使用处构成合乎语法的英语短语的方法和函数名称。
 
-## Overview
+## 概述
 
-✅ Each of these reads as a grammatical English phrase at the call site:
+✅ 下面每一个在调用处都读作一个合乎语法的英语短语：
 
 ```swift
 x.insert(y, at: z)          // "x, insert y at z"
@@ -12,7 +12,7 @@ x.subviews(havingColor: y)  // "x's subviews having color y"
 x.capitalizingNouns()       // "x, capitalizing nouns"
 ```
 
-⛔ Each of these drops the words that make the phrase grammatical, so the call no longer reads as English:
+⛔ 下面每一个都丢掉了使短语合乎语法的词，因此调用读起来不再像英语：
 
 ```swift
 x.insert(y, position: z)
@@ -20,8 +20,7 @@ x.subviews(color: y)
 x.nounCapitalize()
 ```
 
-It is acceptable for fluency to degrade after the first argument or
-two when those arguments are not central to the call's meaning:
+当第一个或前两个实参之后的实参对调用的含义并不重要时，流畅性降低是可以接受的：
 
 ```swift
 AudioUnit.instantiate(

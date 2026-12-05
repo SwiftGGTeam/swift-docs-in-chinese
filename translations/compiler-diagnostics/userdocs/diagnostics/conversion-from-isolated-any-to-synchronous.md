@@ -1,8 +1,8 @@
-# Conversion from `@isolated(any)` function type to synchronous function type (ConversionFromIsolatedAnyToSynchronous)
+# 从 `@isolated(any)` 函数类型转换为同步函数类型（ConversionFromIsolatedAnyToSynchronous）
 
-## Overview
+## 概述
 
-A function value with type `@isolated(any)` carries its actor isolation dynamically. Calling such a function from a context that does not share its isolation requires hopping to the function's actor, which can only be done from an asynchronous context. As a result, an `@isolated(any)` function value cannot be converted to a synchronous, non-`@isolated(any)` function type.
+类型为 `@isolated(any)` 的函数值会动态地携带它的 actor 隔离。从一个与其隔离不同的上下文中调用这样的函数，需要跳转到该函数的 actor 上，而这只能在异步上下文中完成。因此，`@isolated(any)` 函数值不能被转换为同步的、非 `@isolated(any)` 的函数类型。
 
 ```swift
 @MainActor func updateUI() { /* ... */ }
@@ -18,8 +18,8 @@ func schedule(_ work: @escaping @isolated(any) @Sendable () -> ()) {
 schedule(updateUI)
 ```
 
-In the example, `updateUI()` would run on a background thread instead of the main actor which could result in a data race.
+在这个例子中，`updateUI()` 会在后台线程上运行，而不是在主 actor 上运行，这可能导致数据竞争。
 
-This conversion is currently diagnosed as a warning that will become an error in a future Swift language mode. To opt in to treating it as an error today, pass `-Werror ConversionFromIsolatedAnyToSynchronous`.
+这种转换目前会被诊断为警告，在未来的 Swift 语言模式中将变为错误。如果想现在就选择将其视为错误，请传入 `-Werror ConversionFromIsolatedAnyToSynchronous`。
 
-To resolve the diagnostic, convert the function value to an `async` function type and use `await` when invoking the function, or remove the `@isolated(any)` attribute from the source type if it is not needed.
+要解决这条诊断，请将函数值转换为 `async` 函数类型并在调用该函数时使用 `await`；或者，如果不需要 `@isolated(any)` 特性，就将它从源类型中移除。

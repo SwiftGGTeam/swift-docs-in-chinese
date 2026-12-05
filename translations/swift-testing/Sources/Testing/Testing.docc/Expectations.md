@@ -1,4 +1,4 @@
-# Expectations and confirmations
+# 预期与确认
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,26 +10,17 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Check for expected values, outcomes, and asynchronous events in tests.
+在测试中检查预期的值、结果以及异步事件。
 
-## Overview
+## 概述
 
-Use ``expect(_:_:sourceLocation:)`` and
-``require(_:_:sourceLocation:)-5l63q`` macros to validate expected
-outcomes. To validate that an error is thrown, or _not_ thrown, the
-testing library provides several overloads of the macros that you can
-use. For more information, see <doc:testing-for-errors-in-swift-code>.
+使用 ``expect(_:_:sourceLocation:)`` 和 ``require(_:_:sourceLocation:)-5l63q`` 宏来验证预期的结果。为了验证某个错误被抛出或*未*被抛出，测试库提供了这些宏的多个重载供你使用。更多信息请参阅 <doc:testing-for-errors-in-swift-code>。
 
-Use a ``Confirmation`` to confirm the occurrence of an
-asynchronous event that you can't check directly using an expectation.
-For more information, see <doc:testing-asynchronous-code>.
+使用 ``Confirmation`` 来确认某个无法直接通过预期进行检查的异步事件的发生。更多信息请参阅 <doc:testing-asynchronous-code>。
 
-### Validate your code's result
+### 验证代码的结果
 
-To validate that your code produces an expected value, use
-``expect(_:_:sourceLocation:)``. This macro captures the
-expression you pass, and provides detailed information when the code doesn't
-satisfy the expectation.
+要验证你的代码是否产生了预期的值，请使用 ``expect(_:_:sourceLocation:)``。这个宏会捕获你传入的表达式，并在代码不满足预期时提供详细的信息。
 
 ```swift
 @Test func calculatingOrderTotal() {
@@ -39,9 +30,7 @@ satisfy the expectation.
 }
 ```
 
-Your test keeps running after ``expect(_:_:sourceLocation:)`` fails. To stop
-the test when the code doesn't satisfy a requirement, use
-``require(_:_:sourceLocation:)-5l63q`` instead:
+``expect(_:_:sourceLocation:)`` 失败后，你的测试会继续运行。如果要在代码不满足某项要求时停止测试，请改用 ``require(_:_:sourceLocation:)-5l63q``：
 
 ```swift
 @Test func returningCustomerRemembersUsualOrder() throws {
@@ -51,18 +40,17 @@ the test when the code doesn't satisfy a requirement, use
 }
 ```
 
-``require(_:_:sourceLocation:)-5l63q`` throws an instance of
-``ExpectationFailedError`` when your code fails to satisfy the requirement.
+当你的代码未能满足要求时，``require(_:_:sourceLocation:)-5l63q`` 会抛出一个 ``ExpectationFailedError`` 实例。
 
 ## Topics
 
-### Checking expectations
+### 检查预期
 
 - ``expect(_:_:sourceLocation:)``
 - ``require(_:_:sourceLocation:)-5l63q``
 - ``require(_:_:sourceLocation:)-6w9oo``
 
-### Checking that errors are thrown
+### 检查是否抛出错误
 
 - <doc:testing-for-errors-in-swift-code>
 - ``expect(throws:_:sourceLocation:performing:)-1hfms``
@@ -72,7 +60,7 @@ the test when the code doesn't satisfy a requirement, use
 - ``require(throws:_:sourceLocation:performing:)-4djuw``
 - ``require(_:sourceLocation:performing:throws:)``
 
-### Checking how processes exit
+### 检查进程如何退出
 
 - <doc:exit-testing>
 - ``expect(processExitsWith:observing:_:sourceLocation:performing:)``
@@ -80,19 +68,19 @@ the test when the code doesn't satisfy a requirement, use
 - ``ExitStatus``
 - ``ExitTest``
 
-### Confirming that asynchronous events occur
+### 确认异步事件的发生
 
 - <doc:testing-asynchronous-code>
 - ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-5mqz2``
 - ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il``
 - ``Confirmation``
 
-### Retrieving information about checked expectations
+### 获取已检查预期的相关信息
 
 - ``Expectation``
 - ``ExpectationFailedError``
 
-### Representing source locations
+### 表示源代码位置
 
 - ``SourceLocation``
 <!-- - ``sourceLocation()`` -->

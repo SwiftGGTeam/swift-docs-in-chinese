@@ -1,58 +1,36 @@
-# Adding Structure to Your Documentation Pages
+# 为文档页面添加结构
 
-Make symbols easier to find by arranging them into groups and collections.
+将符号整理成分组和集合，使其更容易查找。
 
-## Overview
+## 概述
 
-By default, when DocC generates documentation for a project, it creates a 
-top-level page that lists all public symbols, and groups them by their 
-kind. You can then provide additional context to 
-explain how your framework works and how different symbols relate to each 
-other. For a more tailored learning experience, use one or more of the 
-following approaches:
+默认情况下，DocC 为项目生成文档时，会创建一个列出所有公开符号的顶层页面，并按符号的种类对它们进行分组。随后，你可以提供额外的上下文，解释你的框架如何工作以及不同的符号之间有何关联。要打造更有针对性的学习体验，可以采用以下一种或多种方法：
 
-* Customize the main landing page for your documentation catalog to introduce 
-your framework and organize its top-level symbols.
-* Add symbol-specific extension files that organize nested symbols, such as 
-methods and properties.
-* Use collections to group multiple symbols and introduce hierarchy to 
-the navigation of your documentation pages.
+* 自定义文档目录的主着陆页，介绍你的框架并组织它的顶层符号。
+* 添加针对特定符号的扩展文件，用来组织嵌套的符号，比如方法和属性。
+* 使用集合将多个符号分组，并为文档页面的导航引入层级结构。
 
-For more information, see
- <doc:writing-symbol-documentation-in-your-source-files>.
+有关更多信息，请参阅 <doc:writing-symbol-documentation-in-your-source-files>。
 
-### Customize Your Documentation's Landing Page
+### 自定义文档的着陆页
 
-A landing page provides an overview of your framework, introduces important 
-terms, and organizes the resources within your documentation catalog — the
-files that enrich your source documentation comments. The landing page is an
-opportunity for you to ease the reader's learning path, discuss key features of
-your technology, and offer motivation for the reader to return to when they need
-it.
+着陆页提供框架的概述，介绍重要的术语，并组织文档目录中的资源，也就是用来充实源代码文档注释的那些文件。借助着陆页，你可以让读者的学习路径更加顺畅，讨论你的技术的关键特性，并为读者提供一个在需要时可以随时回来查阅的动力。
 
-For projects that don't include a documentation catalog, DocC generates a 
-basic landing page that provides an entry point to your framework's symbol 
-documentation. However, by adding a documentation catalog, you can include a 
-custom landing page that provides a rich and engaging experience for adopters 
-of your framework. 
+对于不包含文档目录的项目，DocC 会生成一个基本的着陆页，作为框架符号文档的入口。不过，通过添加文档目录，你可以加入一个自定义的着陆页，为框架的采用者提供丰富且引人入胜的体验。
 
-![A screenshot showing a customized landing page that includes rendered DocC content and a color graphic.](2_docs)
+![一个自定义着陆页的屏幕截图，其中包含渲染后的 DocC 内容和一幅彩色图片。](2_docs)
 
-If you need to manually add a landing page to your documentation catalog, use your text editor to create a file to match the name of the framework. For example, for the 
-`SlothCreator` framework, the filename is `SlothCreator.md`.
+如果你需要手动向文档目录添加着陆页，请使用文本编辑器创建一个与框架同名的文件。例如，对于 `SlothCreator` 框架，文件名为 `SlothCreator.md`。
 
-The first line of content in a landing page is an H1 heading containing the framework's product module name, which 
-you precede with a single hash (`#`) and encapsulate in a set of double backticks (\`\`).
+着陆页内容的第一行是一个 H1 标题，其中包含框架的产品模块名称，名称前面加一个井号（`#`），并用一对双反引号（\`\`）括起来。
 
 ```markdown
 # ``SlothCreator``
 ```
 
-> Important: The name you use must match the compiled framework's product name.
+> Important: 你使用的名称必须与编译后的框架的产品名称一致。
 
-Follow the page title with a blank line to create a new paragraph. Then add 
-a single sentence or sentence fragment, which DocC uses as the page's abstract 
-or summary.
+在页面标题后面空一行来开始一个新段落。然后添加一个句子或句子片段，DocC 会将其用作页面的摘要。
 
 ```markdown
 # ``SlothCreator``
@@ -60,49 +38,27 @@ or summary.
 Catalog sloths you find in nature and create new adorable virtual sloths.
 ```
 
-After the summary, add another blank line and then one or more paragraphs that 
-introduce your framework to form the Overview section of the landing 
-page. Try to keep the Overview brief — typically less than a screen's worth of 
-content. Avoid detailing every feature in your framework. Instead, 
-provide content that helps the reader understand what problems the framework 
-solves.
+在摘要之后，再空一行，然后添加一个或多个介绍框架的段落，构成着陆页的概述部分。尽量让概述保持简短，通常不超过一屏的内容。避免详细介绍框架中的每一个特性，而是提供能帮助读者理解框架解决了哪些问题的内容。
 
-Write your Overview using _documentation markup_, a lightweight markup language 
-that allows you to include images, lists, and links to 
-symbols and other content. For more information, see 
-<doc:formatting-your-documentation-content>. 
+使用*文档标记*（documentation markup）编写概述。这是一种轻量级标记语言，可以让你加入图片、列表，以及指向符号和其他内容的链接。有关更多信息，请参阅 <doc:formatting-your-documentation-content>。
 
-In addition to presenting rich content, a custom landing page organizes the top-level 
-symbols and other content in your documentation hierarchy.
+除了展示丰富的内容之外，自定义着陆页还会组织文档层级结构中的顶层符号和其他内容。
 
-### Arrange Top-Level Symbols Using Topic Groups
+### 使用主题组排列顶层符号
 
-By default, DocC arranges the symbols in your framework according to their 
-kind. For example, the compiler generates topic groups for classes, structures, 
-protocols, and so forth. You then add information to explain the relationships 
-between those symbols.
+默认情况下，DocC 会根据符号的种类来排列框架中的符号。例如，编译器会为类、结构体、协议等生成主题组。随后，你可以添加信息来解释这些符号之间的关系。
 
-To help readers more easily navigate your framework, arrange symbols into 
-groups with meaningful names. Place important symbols higher on the page, and 
-nest supporting symbols inside other symbols. Use group names that are unique, 
-mutually exclusive, and clear. Experiment with different 
-arrangements to find what works best for you.
+为了帮助读者更轻松地浏览你的框架，请将符号排列到名称有意义的分组中。将重要的符号放在页面中靠上的位置，并将起辅助作用的符号嵌套在其他符号中。使用唯一、互不重叠且清晰的分组名称。尝试不同的排列方式，找出最适合你的方案。
 
-![A screenshot showing the rendered documentation containing two topic groups: Essentials and Creating Sloths.](4_topics_1)
+![渲染后的文档的屏幕截图，其中包含两个主题组：Essentials 和 Creating Sloths。](4_topics_1)
 
-To override the default organization and manually arrange the top-level symbols 
-in your framework, add a _Topics_ section to your framework's landing page. 
-Below any content already in the Markdown file, add a double hash (`##`), a 
-space, and the `Topics` keyword. 
+要覆盖默认的组织方式并手动排列框架中的顶层符号，请在框架的着陆页中添加一个 *Topics* 部分。在 Markdown 文件中已有内容的下方，添加两个井号（`##`）、一个空格和 `Topics` 关键字。
 
 ```markdown
 ## Topics
 ```
 
-After the Topics header, create a named section for each group using a triple 
-hash (`###`), and add one or more top-level symbols to each section. 
-Precede each symbol with a dash (`-`) and encapsulate it in a pair of double 
-backticks (\`\`) .
+在 Topics 标题之后，使用三个井号（`###`）为每个分组创建一个具名的部分，并在每个部分中添加一个或多个顶层符号。在每个符号前面加一个短横线（`-`），并用一对双反引号（\`\`）将其括起来。
 
 ```markdown
 ## Topics
@@ -121,69 +77,38 @@ backticks (\`\`) .
 ```
 
 > Tip: 
-> If you feel that a top-level topic group contains too many links, 
-> it could be an indication that that you can further organize the links into subtopics.
-> For more information, see the <doc:#Incorporate-Hierarchy-in-Your-Navigation> section below.
+> 如果你觉得某个顶层主题组包含的链接太多，这可能表明你可以将这些链接进一步组织成子主题。有关更多信息，请参阅下面的 <doc:#在导航中融入层级结构> 部分。
 
-DocC uses the double backtick format to create symbol links, and to add the 
-symbol's type information and summary. For more information, see 
-<doc:formatting-your-documentation-content>.
+DocC 使用双反引号格式来创建符号链接，并添加符号的类型信息和摘要。有关更多信息，请参阅 <doc:formatting-your-documentation-content>。
 
-When you rebuild your documentation, the documentation viewer reflects these 
-organizational changes in the navigation pane and on the 
-landing page, as the image above shows.
+重新构建文档后，文档查看器会在导航面板和着陆页上反映这些组织结构上的变化，如上图所示。
 
-### Arrange Nested Symbols in Extension Files
+### 在扩展文件中排列嵌套符号
 
-Not all symbols appear on the top-level landing page. For example, 
-classes and structures define methods and properties, and in some cases, nested 
-classes or structures introduce additional levels of hierarchy.
+并非所有符号都会出现在顶层着陆页上。例如，类和结构体会定义方法和属性，在某些情况下，嵌套的类或结构体还会引入更多的层级。
 
-As with the top-level landing page, DocC generates default topic groups for 
-nested symbols according to their type. Use extension files to override this 
-default organization and provide a more appropriate structure for your symbols.
+与顶层着陆页一样，DocC 会根据嵌套符号的类型为它们生成默认的主题组。使用扩展文件可以覆盖这种默认的组织方式，为你的符号提供更合适的结构。
 
-![A screenshot showing the rendered documentation containing three topic groups: Creating a Sloth, Activities, and Schedule.](4_topics_2)
+![渲染后的文档的屏幕截图，其中包含三个主题组：Creating a Sloth、Activities 和 Schedule。](4_topics_2)
 
-To add an extension file for a specific symbol, use a text editor to create an
-`.md` file within the documentation catalog. DocC ignores file names of
-documentation extensions; you can choose any file name you would like as long
-as it uses an `.md` extension. (DocC determines the URL path of source
-documentation from the symbol's name, type and parent type among other things.)
-Then open the file and add a level 1 header on the first line. Finally, set the
-level 1 header's title to be a link to the corresponding symbol.
+要为特定符号添加扩展文件，请使用文本编辑器在文档目录中创建一个 `.md` 文件。DocC 会忽略文档扩展文件的文件名；只要使用 `.md` 扩展名，你可以随意选择文件名。（DocC 会根据符号的名称、类型和父类型等信息来确定源代码文档的 URL 路径。）然后打开该文件，在第一行添加一个一级标题。最后，将一级标题的标题文本设为指向对应符号的链接。
 
-Here's an example of a level 1 header set to be a symbol link:
+下面是一个设为符号链接的一级标题示例：
 
 ```markdown
 # ``SlothCreator/Sloth``
 ```
 
-> Note: If you're working in Xcode, you can select the documentation catalog in
-> the project navigator and run the "File -> New -> File From Template..." menu
-> command. Then click "Extension File" under the Documentation section. In the
-> new markdown file, replace the "Symbol" placeholder with a link to the
-> corresponding symbol, and rename the file accordingly.
+> Note: 如果你在 Xcode 中工作，可以在项目导航器中选择文档目录，然后执行“File -> New -> File From Template...”菜单命令。接着在 Documentation 部分下点按“Extension File”。在新的 Markdown 文件中，将“Symbol”占位符替换为指向对应符号的链接，并相应地重命名该文件。
 
 > Important:
-> If DocC can't resolve the symbol link in the level 1 header of the extension
-> file, it will raise a warning about the link and skip the rest of the content
-> of that extension file.
+> 如果 DocC 无法解析扩展文件一级标题中的符号链接，它会针对该链接发出警告，并跳过该扩展文件的其余内容。
 >
-> DocC resolves symbol links in extension file headers relative to the module.
-> To create an extension file for a nested type or member symbol, start the
-> symbol link with the name of the top-level symbol that contains the nested
-> type or member symbol.  You can optionally prefix the symbol link with the
-> name of the module, but DocC does not require this prefix.
+> DocC 会相对于模块来解析扩展文件标题中的符号链接。要为嵌套类型或成员符号创建扩展文件，请让符号链接以包含该嵌套类型或成员符号的顶层符号名称开头。你也可以选择在符号链接前加上模块名称作为前缀，但 DocC 并不要求这个前缀。
 
-The Extension File template includes a `Topics` section with a single named 
-group, ready for you to fill out. Alternatively, if your documentation catalog 
-already contains an extension file for a specific symbol, add a `Topics` 
-section to it by following the steps in the previous section.
+Extension File 模板包含一个 `Topics` 部分，其中有一个具名分组，供你填写。或者，如果你的文档目录中已经包含某个特定符号的扩展文件，可以按照上一节中的步骤，向其中添加一个 `Topics` 部分。
 
-As with the landing page, create named sections for each topic group 
-using a triple hash (`###`), and add the necessary symbols to each section 
-using the double backtick (\`\`) syntax.
+与着陆页一样，使用三个井号（`###`）为每个主题组创建具名的部分，并使用双反引号（\`\`）语法向每个部分添加所需的符号。
 
 ```markdown
 # ``SlothCreator/Sloth``
@@ -205,36 +130,23 @@ using the double backtick (\`\`) syntax.
 - ``schedule``
 ```
 
-> Tip: Use a symbol's full path to include it from elsewhere in the 
-documentation hierarchy.
+> Tip: 使用符号的完整路径，可以从文档层级结构中的其他位置引入该符号。
 
-After you arrange nested symbols in an extension file, use DocC to compile your changes and review them in your browser.
+在扩展文件中排列好嵌套符号后，使用 DocC 编译你的更改，并在浏览器中查看。
 
 > Note: 
-> If you organize a member symbol into a topic group outside of the type that defines the member, 
-> DocC will still include the member symbol in the default topic group.
-> This ensures that the reader can always find the member symbol somewhere in the sub-hierarchy of the containing type.  
+> 如果你将某个成员符号组织到定义该成员的类型之外的主题组中，DocC 仍会将该成员符号包含在默认的主题组中。这可以确保读者总能在包含它的类型的子层级结构中的某处找到该成员符号。
 
-### Incorporate Hierarchy in Your Navigation
+### 在导航中融入层级结构
 
-Much like you organize symbols on a landing page or in an extension file, you 
-can create collections of symbols to add hierarchy to your documentation or 
-to group symbols that have relationships other than those you define in your 
-framework's type hierarchy.  For more information, see  
-<doc:adding-supplemental-content-to-a-documentation-catalog>.
+就像在着陆页或扩展文件中组织符号一样，你可以创建符号集合，为文档添加层级结构，或者将那些具有框架类型层级之外的关系的符号分为一组。有关更多信息，请参阅 <doc:adding-supplemental-content-to-a-documentation-catalog>。
 
-Collections are almost identical to articles, except for two things:
+集合与文章几乎完全相同，只有两点不同：
 
-* A collection contains a Topics section, which instructs 
-DocC to treat what would otherwise be an article as a collection.
-* A collection rarely has enough descriptive content to warrant sections. 
-Include a summary and an Overview section. If the Overview becomes long, 
-consider turning it into an article and linking to it from one of the 
-collection's topic groups.
+* 集合包含一个 Topics 部分，它会指示 DocC 将原本会被视为文章的内容视为集合。
+* 集合很少有足够多的描述性内容来划分小节。请包含一段摘要和一个概述部分。如果概述变得很长，可以考虑将其改为一篇文章，并从集合的某个主题组中链接到它。
 
-To link to a collection, use the less-than symbol (`<`), the `doc` keyword, a 
-colon (`:`), the name of the collection, and the greater-than symbol 
-(`>`). Don’t include the collection's file extension in the name. 
+要链接到集合，请依次使用小于号（`<`）、`doc` 关键字、冒号（`:`）、集合的名称和大于号（`>`）。名称中不要包含集合的文件扩展名。
 
 ```markdown
 ### Creating Sloths
@@ -242,12 +154,8 @@ colon (`:`), the name of the collection, and the greater-than symbol
 - <doc:SlothGenerators>
 ```
 
-DocC uses the collection's filename for its URL, and its page title as the link 
-text.
+DocC 使用集合的文件名作为其 URL，并使用其页面标题作为链接文本。
 
-Collections are an important tool for bringing order to your documentation, but 
-they can also confuse a reader if you create too many levels of hierarchy. 
-Avoid using a collection when a topic group at a higher level can achieve the 
-same result.
+集合是让文档井然有序的重要工具，但如果你创建了太多层级，也可能让读者感到困惑。如果在更高层级使用主题组就能达到同样的效果，请避免使用集合。
 
 <!-- Copyright (c) 2021-2024 Apple Inc and the Swift Project authors. All Rights Reserved. -->

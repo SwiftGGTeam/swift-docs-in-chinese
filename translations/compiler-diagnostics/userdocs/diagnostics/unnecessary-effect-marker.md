@@ -1,16 +1,16 @@
-# Unnecessary effect markers (UnnecessaryEffectMarker)
+# 不必要的效果标记（UnnecessaryEffectMarker）
 
-## Overview
+## 概述
 
-These warnings are emitted when an effect marker — `try`, `await`, or `unsafe` — appears on an expression that contains no operation requiring it. The marker may have been added preemptively, the operation it was needed for may have been removed, or the resolved expression may not contain the operation that was expected to carry the effect.
+当效果标记（`try`、`await` 或 `unsafe`）出现在一个不包含任何需要它的操作的表达式上时，就会发出这些警告。该标记可能是预先添加的，可能它原本所需要的操作已被移除，也可能解析后的表达式中并不包含预期会带有该效果的操作。
 
-The `UnnecessaryEffectMarker` group covers:
-- `try` on an expression that calls no throwing functions
-- `await` on an expression that performs no `async` operations
-- `unsafe` on an expression that contains no unsafe operations
-- `unsafe` on a `for`-`in` loop whose `Sequence` has a safe conformance
+`UnnecessaryEffectMarker` 组涵盖：
+- 在不调用任何抛出函数的表达式上使用 `try`
+- 在不执行任何 `async` 操作的表达式上使用 `await`
+- 在不包含任何不安全操作的表达式上使用 `unsafe`
+- 在其 `Sequence` 具有安全遵循的 `for`-`in` 循环上使用 `unsafe`
 
-## Example
+## 示例
 
 ```swift
 func greet(_ name: String) {
@@ -24,9 +24,9 @@ func caller() async throws {
 }
 ```
 
-## How to fix
+## 如何修复
 
-Remove the marker:
+移除该标记：
 
 ```swift
 func caller() async throws {

@@ -1,14 +1,14 @@
-# Language mode and tools version (ErrorInFutureSwiftVersion)
+# 语言模式与工具版本（ErrorInFutureSwiftVersion）
 
-## Overview
+## 概述
 
-Swift language mode and Swift compiler tools version are distinct concepts. One compiler version can support multiple language modes.
+Swift 语言模式和 Swift 编译器工具版本是两个不同的概念。一个编译器版本可以支持多种语言模式。
 
-There are two related kinds of "Swift version" that are distinct:
+有两种相关但不同的“Swift 版本”：
 
-* Swift tools version: the version number of the compiler itself. For example, the Swift 5.6 compiler was introduced in March 2022.
-* Swift language mode version: the language mode version with which we are providing source compatibility. For example, the Swift 5 language mode is the most current language mode version supported by Swift tools version 5.10.
+* Swift 工具版本：编译器本身的版本号。例如，Swift 5.6 编译器是在 2022 年 3 月推出的。
+* Swift 语言模式版本：我们据以提供源代码兼容性的语言模式版本。例如，Swift 5 语言模式是 Swift 工具版本 5.10 所支持的最新语言模式版本。
 
-The Swift tools support multiple Swift language modes. All Swift tools versions between 5.0 and 5.10 support three Swift language modes: 4, 4.2, and 5. The Swift 6.0 compiler supports four Swift language modes: 4, 4.2, 5, and 6. Swift language modes are opt-in; when you use a tools version that supports a new language mode, your code will not build with the new language mode until you set that language mode in your build settings with `-language-mode X`.
+Swift 工具支持多种 Swift 语言模式。5.0 到 5.10 之间的所有 Swift 工具版本都支持三种 Swift 语言模式：4、4.2 和 5。Swift 6.0 编译器支持四种 Swift 语言模式：4、4.2、5 和 6。Swift 语言模式需要主动选择启用：当你使用支持某个新语言模式的工具版本时，在你通过 `-language-mode X` 在构建设置中设置该语言模式之前，你的代码不会以新的语言模式构建。
 
-A warning suffixed with `this is an error in the Swift 6 language mode` means that once you migrate to that language mode in your code, the warning will be promoted to an error. These warnings primarily come from enabling upcoming features that are enabled by default in that language mode version, but errors may also be staged in as warnings until the next language mode to maintain source compatibility when fixing compiler bugs.
+如果一条警告以 `this is an error in the Swift 6 language mode` 结尾，就意味着一旦你的代码迁移到该语言模式，这条警告就会升级为错误。这些警告主要来自启用了那些在该语言模式版本中默认启用的即将推出的特性；不过，在修复编译器 bug 时，为了保持源代码兼容性，某些错误也可能会先以警告的形式分阶段引入，直到下一个语言模式。

@@ -1,14 +1,14 @@
 # ``docc/Stack``
 
-Displays set of horizontally arranged groupings that contain text and media in a section on a tutorial page.
+在教程页面的小节中显示一组水平排列的分组，每个分组包含文本和媒体。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use the Stack directive to horizontally arrange between one and three groupings of text and media (images or videos) in a section on a tutorial page.
+使用 Stack 指令，在教程页面的小节中水平排列一到三个由文本和媒体（图片或视频）组成的分组。
 
 ```
 @Tutorial(time: 30) {
@@ -42,33 +42,33 @@ Use the Stack directive to horizontally arrange between one and three groupings 
 }
 ````
 
-Example of a 1-column stack:
+单列 stack 示例：
 
-![A screenshot showing an example of a 1-column stack.](tutorial-stack-1col)
+![单列 stack 示例的屏幕截图。](tutorial-stack-1col)
 
-Example of a 2-column stack:
+两列 stack 示例：
 
-![A screenshot showing an example of a 2-column stack.](tutorial-stack-2col)
+![两列 stack 示例的屏幕截图。](tutorial-stack-2col)
 
-Example of a 3-column stack:
+三列 stack 示例：
 
-![A screenshot showing an example of a 3-column stack.](tutorial-stack-3col)
+![三列 stack 示例的屏幕截图。](tutorial-stack-3col)
 
-### Contained Elements
+### 包含的元素
 
-A stack contains the following items:
+stack 包含以下项目：
 
-- term ``ContentAndMedia``: A grouping containing text and an image or a video. At least one is required `ContentAndMedia` element is required. **(optional)**
+- term ``ContentAndMedia``: 包含文本以及一张图片或一段视频的分组。至少需要一个 `ContentAndMedia` 元素。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items can include a stack:
+以下项目可以包含 stack：
 
 - ``Section``
 
 ## Topics
 
-### Optional Directives
+### 可选指令
 
 - ``ContentAndMedia``
 

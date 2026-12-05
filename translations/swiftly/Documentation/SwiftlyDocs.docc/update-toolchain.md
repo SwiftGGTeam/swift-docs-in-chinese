@@ -1,48 +1,45 @@
-# Update Swift toolchains
+# 更新 Swift 工具链
 
-Update installed toolchains.
+更新已安装的工具链。
 
-Update replaces a given toolchain with a later version of that toolchain.
-For a stable release, this means updating to a later patch, minor, or major version. 
-For snapshots, swiftly helps you stay up-to-date by updating to the most recently available snapshot.
-Swiftly only updates toolchains that it installed.
+## 概述
 
-If no version is provided, update updates the currently selected toolchain to its latest patch release if a release toolchain, or the latest available snapshot if a snapshot.
-The newly installed version is then activated to use.
+更新会用某个工具链的更新版本替换该工具链。对于稳定发布版本，这意味着更新到更高的修订版本、次版本或主版本。对于快照，swiftly 会将其更新到最新可用的快照，帮助你保持最新状态。Swiftly 只会更新由它安装的工具链。
+
+如果没有提供版本，update 会更新当前选中的工具链：如果它是发布版本工具链，则更新到最新的修订发布版本；如果它是快照，则更新到最新可用的快照。随后，新安装的版本会被激活以供使用。
 
 ```
 swiftly update
 ```
 
-To update the latest installed release version to the latest available release version, use `latest` as the version. 
-Note that this may update the toolchain to the next minor or even major version.
+要将已安装的最新发布版本更新到最新可用的发布版本，请使用 `latest` 作为版本。请注意，这可能会将工具链更新到下一个次版本，甚至下一个主版本。
 
 ```
 swiftly update latest
 ```
 
-If only a major version is specified, the latest installed toolchain with that major version will be updated to the latest available release of that major version:
+如果只指定了主版本，则该主版本下最新安装的工具链会被更新到该主版本最新可用的发布版本：
 
 ```
 swiftly update 5
 ```
 
-If the major and minor version are specified, the latest installed toolchain associated with that major/minor version will be updated to the latest available patch release for that major/minor version.
+如果同时指定了主版本和次版本，则与该主版本/次版本对应的最新安装的工具链会被更新到该主版本/次版本最新可用的修订发布版本。
 
 ```
 swiftly update 5.3
 ```
 
-Similarly, to update the latest snapshot associated with a specific version, append `-snapshot` to the version. For example, the following command updates to the latest 5.3 snapshot version:
+类似地，要更新与特定版本关联的最新快照，请在版本后追加 `-snapshot`。例如，以下命令会更新到最新的 5.3 快照版本：
 
 ```
 swiftly update 5.3-snapshot
 ```
 
-You can also update the latest installed main snapshot to the latest available one by providing `main-snapshot`:
+你也可以通过提供 `main-snapshot`，将已安装的最新 main 快照更新到最新可用的 main 快照：
 
 ```
 swiftly update main-snapshot
 ```
 
-Here you have seen how to use swiftly to update your toolchains to the latest, latest of a particular major/minor release, and even snapshots.
+至此，你已经了解了如何使用 swiftly 将工具链更新到最新版本、某个特定主版本/次版本的最新版本，乃至最新快照。

@@ -1,11 +1,13 @@
-# Installing Pre-Release Builds
+# 安装预发布版本
 
-Try out the latest updates by switching to the pre-release version.
+切换到预发布版本，试用最新的更新。
 
-The Swift extension provides pre-release builds that you can use to test out unreleased features or get bug fixes before the project publishes an official release. Pre-release build numbers are one minor version ahead of the most recent release.
+## 概述
 
-The "Switch to Pre-Release Version" button in the VS Code extensions view is used to install the latest pre-release builds:
+Swift 扩展提供预发布版本，你可以用它们来测试尚未发布的功能，或在项目发布正式版本之前获得 bug 修复。预发布版本的版本号比最新正式版高一个次版本号。
 
-![A snapshot of VS Code that has Extensions highlighted, showing the Swift extension. In the detail panel of the extension view, a red box highlights the button "Switch to Pre-Release Version".](install-pre-release.png)
+VS Code 扩展视图中的“Switch to Pre-Release Version”按钮用于安装最新的预发布版本：
 
-When you select to use a pre-release version, the button changes to "Switch to Release Version", which lets you go back to the official release.
+![VS Code 的截图，其中“扩展”处于高亮状态，显示了 Swift 扩展。在扩展视图的详情面板中，一个红框突出显示了“Switch to Pre-Release Version”按钮。](install-pre-release.png)
+
+当你选择使用预发布版本后，该按钮会变为“Switch to Release Version”，你可以用它回到正式版本。

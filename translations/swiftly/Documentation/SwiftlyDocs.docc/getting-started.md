@@ -1,19 +1,21 @@
-# Getting started with swiftly
+# swiftly 入门
 
-Start using swiftly and Swift.
+开始使用 swiftly 和 Swift。
 
-To get started with swiftly you can download it from [swift.org](https://swift.org/download), and extract the package.
+## 概述
+
+要开始使用 swiftly，你可以从 [swift.org](https://swift.org/download) 下载它，然后解压安装包。
 
 @TabNavigator {
     @Tab("Linux") {
-        If you are using Linux then you can download the binary:
+        如果你使用的是 Linux，可以下载二进制文件：
 
         ```
         curl -L https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz > swiftly.tar.gz
         tar zxf swiftly.tar.gz
         ```
 
-        Now run swiftly init to finish the installation:
+        然后运行 swiftly init 完成安装：
 
         ```
         ./swiftly init
@@ -21,14 +23,14 @@ To get started with swiftly you can download it from [swift.org](https://swift.o
     }
 
     @Tab("macOS") {
-        On macOS you can either run the pkg installer from the command-line like this or run the package by double-clicking on it (not recommended):
+        在 macOS 上，你可以像下面这样在命令行中运行 pkg 安装程序，也可以双击安装包来运行它（不推荐）：
 
         ```
         curl -L https://download.swift.org/swiftly/darwin/swiftly.pkg > swiftly.pkg
         installer -pkg swiftly.pkg -target CurrentUserHomeDirectory
         ```
 
-        Once the package is installed, run `swiftly init` to finish the installation:
+        安装包安装完成后，运行 `swiftly init` 完成安装：
 
         ```
         ~/.swiftly/bin/swiftly init
@@ -36,9 +38,7 @@ To get started with swiftly you can download it from [swift.org](https://swift.o
     }
 }
 
-Swiftly installs itself and downloads the latest available Swift toolchain.
-Follow the prompts for any additional steps that may be required.
-Once everything is done you can begin using swift.
+Swiftly 会安装自身，并下载最新可用的 Swift 工具链。请按照提示完成可能需要的其他步骤。一切就绪后，你就可以开始使用 Swift 了。
 
 ```
 $ swift --version
@@ -49,7 +49,7 @@ Swift version 6.0.3 (swift-6.0.3-RELEASE)
 $ swift build        # Build with the latest (6.0.3) toolchain
 ```
 
-You can install (and use) another release toolchain:
+你可以安装（并使用）另一个发布版本工具链：
 
 ```
 $ swiftly install --use 5.10
@@ -62,7 +62,7 @@ Swift version 5.10.1 (swift-5.10.1-RELEASE)
 $ swift build    # Build with the 5.10.1 toolchain
 ```
 
-Quickly test your package with the latest nightly snapshot to prepare for the next release:
+使用最新的每日快照快速测试你的包，为下一个版本做好准备：
 
 ```
 $ swiftly install main-snapshot
@@ -70,24 +70,23 @@ $ swiftly run swift test +main-snapshot   # Run "swift test" with the main-snaps
 $ swift build                             # Continue to build with my usual toolchain
 ```
 
-Uninstall this toolchain after you're finished with it:
+用完这个工具链后，将它卸载：
 
 ```
 $ swiftly uninstall main-snapshot
 ```
 
-## Installing toolchains through an HTTP proxy
+## 通过 HTTP 代理安装工具链
 
-Swiftly downloads a list of toolchains from https://www.swift.org/ and retrieves them from CDN via https://download.swift.org.
-If your environment requires a proxy, Swiftly attempts to use the standard environment variables `http_proxy`, `HTTP_PROXY`, `https_proxy` or `HTTPS_PROXY` to determine which proxy server to use instead of making a direct connection.
+Swiftly 从 https://swift.swiftgg.team/ 下载工具链列表，并通过 https://download.swift.org 从 CDN 获取工具链。如果你的环境需要使用代理，Swiftly 会尝试使用标准环境变量 `http_proxy`、`HTTP_PROXY`、`https_proxy` 或 `HTTPS_PROXY` 来确定要使用的代理服务器，而不是直接建立连接。
 
-To download latest nightly snapshot using a proxy:
+使用代理下载最新的每日快照：
 ```
 $ export https_proxy=http://proxy:3128
 $ swiftly install main-snapshot
 ```
 
-## See Also:
+## See Also
 
 - <doc:shell-autocompletion>
 - <doc:install-toolchains>

@@ -1,23 +1,17 @@
-# nonisolated(nonsending) by Default (NonisolatedNonsendingByDefault)
+# 默认 nonisolated(nonsending)（NonisolatedNonsendingByDefault）
 
-Runs nonisolated async functions on the caller's actor by default.
+默认在调用者的 actor 上运行非隔离的异步函数。
 
 
-## Overview
+## 概述
 
-Prior to this feature, nonisolated async functions *never* run on an actor's executor and instead
-switch to global generic executor. The motivation was to prevent unnecessary serialization and
-contention for the actor by switching off of the actor to run the nonisolated async function, but
-this does  have a number of unfortunate consequences:
-1. `nonisolated` is difficult to understand
-2. Async functions that run on the caller's actor are difficult to express
-3. It's easy to write invalid async APIs
-4. It's difficult to write higher-order async APIs
+在这项特性之前，非隔离的异步函数*从不*在 actor 的执行器上运行，而是切换到全局通用执行器上。这样设计的动机是：通过切换离开 actor 来运行非隔离的异步函数，避免对 actor 造成不必要的串行化和争用。但这确实带来了一些不良后果：
+1. `nonisolated` 难以理解
+2. 难以表达在调用者的 actor 上运行的异步函数
+3. 很容易写出无效的异步 API
+4. 难以编写高阶异步 API
 
-Introduced in Swift 6.2, `-enable-upcoming-feature NonisolatedNonsendingByDefault` changes the
-execution semantics of nonisolated async functions to always run on the caller's actor by default. A
-new `@concurrent` attribute can be added in order to specify that a function must *always* switch
-off of an actor to run.
+Swift 6.2 引入的 `-enable-upcoming-feature NonisolatedNonsendingByDefault` 改变了非隔离异步函数的执行语义，使其默认总是在调用者的 actor 上运行。你可以添加新的 `@concurrent` 特性，来指定某个函数必须*总是*切换离开 actor 来运行。
 ```swift
 struct S: Sendable {
   func performSync() {}
@@ -42,9 +36,7 @@ actor MyActor {
 }
 ```
 
-A `nonisolated(nonsending)` modifier can also be used prior to enabling this upcoming feature in
-order to run on the caller's actor. To achieve the same semantics as above, `S` in this case would
-instead be:
+在启用这项即将推出的特性之前，也可以使用 `nonisolated(nonsending)` 修饰符，让函数在调用者的 actor 上运行。要实现与上面相同的语义，这里的 `S` 应改写为：
 ```swift
 struct S: Sendable {
   func performSync() {}
@@ -58,17 +50,16 @@ struct S: Sendable {
 ```
 
 
-## Migration
+## 迁移
 
 ```sh
 -enable-upcoming-feature NonisolatedNonsendingByDefault:migrate
 ```
 
-Enabling migration for `NonisolatedNonsendingByDefault` adds fix-its that aim to keep the current
-async semantics by adding `@concurrent` to all existing nonisolated async functions and closures.
+为 `NonisolatedNonsendingByDefault` 启用迁移后，会添加修复建议，通过为所有现有的非隔离异步函数和闭包添加 `@concurrent`，来尽量保持当前的异步语义。
 
 
 ## See Also
 
-- [SE-0461: Run nonisolated async functions on the caller's actor by default](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0461-async-function-isolation.md)
+- [SE-0461：默认在调用者的 actor 上运行非隔离的异步函数](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0461-async-function-isolation.md)
 

@@ -1,20 +1,20 @@
-# Choose parameter names to serve documentation
+# 选择有助于文档的参数名称
 
-Choose parameter names to serve documentation.
+选择有助于编写文档的参数名称。
 
-## Overview
+## 概述
 
-Even though parameter names do not appear at a function or method's point of use, they play an important explanatory role.
+即使参数名称不会出现在函数或方法的使用处，它们也起着重要的解释作用。
 
-Parameter names appear in a function or method's declaration:
+参数名称出现在函数或方法的声明中：
 
 ```swift
 func move(from **start**: Point, to **end**: Point)
 ```
 
-Choose these names to make documentation easy to read.
+选择这些名称时，要让文档易于阅读。
 
-✅ For example, these names make documentation read naturally:
+✅ 例如，这些名称让文档读起来很自然：
 
 ```swift
 /// Return an `Array` containing the elements of `self`
@@ -25,7 +25,7 @@ func filter(_ **predicate**: (Element) -> Bool) -> [Generator.Element]
 mutating func replaceRange(_ **subRange**: Range<Index>, with **newElements**: [E])
 ```
 
-⛔ These, however, make the documentation awkward and ungrammatical:
+⛔ 而这些名称则让文档读起来别扭且不合语法：
 
 ```swift
 /// Return an `Array` containing the elements of `self`

@@ -1,65 +1,67 @@
-# Running LVGL on the STM32F746G-DISCO
+# 在 STM32F746G-DISCO 上运行 LVGL
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/stm32-lvgl", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "STM32LvglGuide-card", alt: "An LVGL user interface running on the STM32F746G-DISCO's LCD.")
 }
 
-Run a full graphical Swift firmware on the STM32F746G-DISCO board, driving an LVGL user interface on the onboard LCD with touch input.
+在 STM32F746G-DISCO 开发板上运行一个完整的图形化 Swift 固件，在板载 LCD 上驱动支持触摸输入的 LVGL 用户界面。
 
-This example demonstrates a complete baremetal graphical application: it links an ELF binary using `lld` and a custom linker script instead of the Mach-O toolchain the other STM32 examples use, so it builds identically on macOS and Linux hosts. It uses the LLVM Embedded Toolchain for Arm, the LVGL graphics library for UI rendering, and configures the STM32F746G's DRAM, LCD, touch panel, GPIO pins, and interrupts entirely from Swift and C startup code, with no other SDK or library dependencies.
+## 概述
 
-![An LVGL user interface running on the STM32F746G-DISCO's LCD.](STM32LvglGuide-hero.gif)
+本示例演示了一个完整的裸机图形应用程序：它使用 `lld` 和自定义链接器脚本来链接 ELF 二进制文件，而不是像其他 STM32 示例那样使用 Mach-O 工具链，因此它在 macOS 和 Linux 主机上的构建方式完全相同。它使用 LLVM Embedded Toolchain for Arm 和用于界面渲染的 LVGL 图形库，并完全通过 Swift 和 C 启动代码来配置 STM32F746G 的 DRAM、LCD、触摸面板、GPIO 引脚和中断，不依赖任何其他 SDK 或库。
 
-The same "business logic" code that drives the LVGL UI on the board also runs in a host OS "simulator" that renders the UI through SDL, so UI code can be developed and iterated on without hardware.
+![运行在 STM32F746G-DISCO 的 LCD 上的 LVGL 用户界面。](STM32LvglGuide-hero.gif)
 
-> Note: This is a baremetal example — there's no SDK or operating system involved. See <doc:Baremetal> for general guidance on baremetal Embedded Swift development. See <doc:STM32BlinkGuide> for a much simpler baremetal STM32F746G-DISCO example that only toggles a GPIO pin.
+在开发板上驱动 LVGL 界面的同一套“业务逻辑”代码，也可以在主机操作系统上的“模拟器”中运行，该模拟器通过 SDL 渲染界面，因此无需硬件就可以开发和迭代界面代码。
 
-## Install dependencies
+> Note: 这是一个裸机示例——不涉及任何 SDK 或操作系统。关于裸机嵌入式 Swift 开发的一般性指导，请参阅 <doc:Baremetal>。如果需要一个简单得多的、只切换 GPIO 引脚的裸机 STM32F746G-DISCO 示例，请参阅 <doc:STM32BlinkGuide>。
 
-Install the [`stlink`](https://github.com/stlink-org/stlink) command line tools, for example with `brew install stlink`.
+## 安装依赖
 
-## Install Swift
+安装 [`stlink`](https://github.com/stlink-org/stlink) 命令行工具，例如使用 `brew install stlink`。
 
-Install the Swift toolchain version specified in this repository's `.swift-version` file. The recommended way to do this is with [swiftly](https://www.swift.org/swiftly/):
+## 安装 Swift
+
+安装本仓库 `.swift-version` 文件中指定的 Swift 工具链版本。推荐的方式是使用 [swiftly](https://www.swift.org/swiftly/)：
 
 ```shell
 $ cd stm32-lvgl
 $ swiftly install
 ```
 
-Fetch the LVGL and LLVM Embedded Toolchain for Arm dependencies with the provided script:
+使用所提供的脚本获取 LVGL 和 LLVM Embedded Toolchain for Arm 这两个依赖：
 
 ```shell
 $ ./fetch-dependencies.sh
 ```
 
-## Build the project
+## 构建项目
 
-Build the firmware:
+构建固件：
 
 ```shell
 $ make
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect the STM32F746G-DISCO board to your Mac using the ST-LINK USB port. Flash the firmware:
+通过 ST-LINK USB 端口将 STM32F746G-DISCO 开发板连接到你的 Mac。烧录固件：
 
 ```shell
 $ make flash
 ```
 
-The UI animates on the board's LCD display, and the touch screen reacts to input.
+界面会在开发板的 LCD 显示屏上显示动画，并且触摸屏会对输入作出响应。
 
-## Run in the simulator
+## 在模拟器中运行
 
-Build and run the same UI code in a desktop SDL simulator, without hardware:
+无需硬件，在桌面 SDL 模拟器中构建并运行同一套界面代码：
 
 ```shell
 $ make simulator
 ```
 
-## Learn more about the linker script
+## 进一步了解链接器脚本
 
-The ELF linking, linker script, and packaging scheme are described in detail inside the [linker script](https://github.com/swiftlang/swift-embedded-examples/blob/main/stm32-lvgl/Sources/Support/linkerscript.ld).
+ELF 链接、链接器脚本和打包方案的详细说明都写在[链接器脚本](https://github.com/swiftlang/swift-embedded-examples/blob/main/stm32-lvgl/Sources/Support/linkerscript.ld)内部。

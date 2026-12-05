@@ -1,4 +1,4 @@
-# Limiting the running time of tests
+# 限制测试的运行时间
 
 <!--
 This source file is part of the Swift.org open source project
@@ -10,18 +10,13 @@ See https://swift.org/LICENSE.txt for license information
 See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 -->
 
-Set limits on how long a test can run for until it fails.
+为测试设置运行时长的上限，超出后即判定为失败。
 
-## Overview
+## 概述
 
-Some tests may naturally run slowly: they may require significant system
-resources to complete, may rely on downloaded data from a server, or may
-otherwise be dependent on external factors.
+有些测试本身就可能运行得很慢：它们可能需要大量系统资源才能完成，可能依赖从服务器下载的数据，或者可能以其他方式依赖于外部因素。
 
-If a test might stall indefinitely or might consume too many system resources to
-complete effectively, consider setting a time limit for it so that it's marked
-as failing if it runs for an excessive amount of time. Use the
-``Trait/timeLimit(_:)-4kzjp`` trait as an upper bound:
+如果某个测试可能会无限期地停滞，或者可能会消耗过多的系统资源而无法有效完成，可以考虑为它设置一个时间限制，这样当它运行时间过长时就会被标记为失败。使用 ``Trait/timeLimit(_:)-4kzjp`` trait 作为上限：
 
 ```swift
 @Test(.timeLimit(.minutes(60))
@@ -34,35 +29,18 @@ func serve100CustomersInOneHour() async {
 }
 ```
 
-If the above test function takes longer than an
-hour (60 x 60 seconds) to execute, the task in which it's running is
-[cancelled](https://developer.apple.com/documentation/swift/task/cancel())
-and the test fails with an issue of kind
-``Issue/Kind-swift.enum/timeLimitExceeded(timeLimitComponents:)``.
+如果上面的测试函数执行时间超过一小时（60 x 60 秒），它所运行的任务就会被[取消](https://developer.apple.com/documentation/swift/task/cancel())，并且该测试会以类型为 ``Issue/Kind-swift.enum/timeLimitExceeded(timeLimitComponents:)`` 的问题而失败。
 
-- Note: If multiple time limit traits apply to a test, the testing library uses
-  the shortest time limit.
+- Note: 如果有多个时间限制 trait 应用于同一个测试，测试库会使用其中最短的时间限制。
 
-The testing library may adjust the specified time limit for performance reasons
-or to ensure tests have enough time to run. In particular, a granularity of (by
-default) one minute is applied to tests. The testing library can also be
-configured with a maximum time limit per test that overrides any applied time
-limit traits.
+出于性能考虑，或为了确保测试有足够的运行时间，测试库可能会调整指定的时间限制。具体来说，测试会被应用一个（默认）以一分钟为单位的粒度。测试库还可以配置每个测试的最大时间限制，该限制会覆盖所应用的任何时间限制 trait。
 
-### Apply time limits to test suites
+### 为测试套件应用时间限制
 
-When you apply a time limit to a test suite, the testing library recursively
-applies it to all test functions and child test suites within that suite.
-The time limit applies to each test in the test suite and any child test suites,
-or each test case for parameterized tests.
+当你为测试套件应用时间限制时，测试库会将其递归地应用到该套件中的所有测试函数和子测试套件上。该时间限制适用于测试套件及其所有子测试套件中的每个测试，对于参数化测试，则适用于每个测试用例。
 
-For example, if a suite contains five tests and you apply a time limit trait
-with a duration of one minute, then each test in the suite may run for up to
-one minute.
+例如，如果一个套件包含五个测试，而你应用了一个时长为一分钟的时间限制 trait，那么该套件中的每个测试最多都可以运行一分钟。
 
-### Apply time limits to parameterized tests
+### 为参数化测试应用时间限制
 
-When you apply a time limit to a parameterized test function, the testing
-library applies it to each invocation _separately_ so that if only some
-cases cause failures due to timeouts, then the testing library doesn't
-incorrectly mark successful cases as failing.
+当你为参数化测试函数应用时间限制时，测试库会将其*分别*应用到每次调用上，这样如果只有部分用例因超时而失败，测试库就不会错误地将成功的用例标记为失败。

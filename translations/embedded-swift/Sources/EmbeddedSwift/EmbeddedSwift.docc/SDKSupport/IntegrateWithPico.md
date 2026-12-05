@@ -1,21 +1,23 @@
-# Integrating with the Raspberry Pi Pico SDK
+# 与 Raspberry Pi Pico SDK 集成
 
-Set up a project that can seamlessly use C APIs from the Pico SDK.
+搭建一个能无缝使用 Pico SDK 中 C API 的项目。
 
-Development for [Raspberry Pi Pico and Pico W](https://www.raspberrypi.com/products/raspberry-pi-pico/) normally uses the [Pico SDK](https://github.com/raspberrypi/pico-sdk) and the vendor provides several [sample projects in the pico-examples repository](https://github.com/raspberrypi/pico-examples). The SDK and sample project setup is described in:
+## 概述
+
+[Raspberry Pi Pico 和 Pico W](https://www.raspberrypi.com/products/raspberry-pi-pico/) 的开发通常使用 [Pico SDK](https://github.com/raspberrypi/pico-sdk)，厂商还提供了若干[示例项目，位于 pico-examples 仓库中](https://github.com/raspberrypi/pico-examples)。SDK 和示例项目的配置方法见：
 
 - [https://www.raspberrypi.com/documentation/microcontrollers/c_sdk.html#sdk-setup](https://www.raspberrypi.com/documentation/microcontrollers/c_sdk.html#sdk-setup)
 - [https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf)
 
-Before trying to use Swift with the Pico SDK, make sure your environment works and can build the provided C/C++ sample projects.
+在尝试将 Swift 与 Pico SDK 一起使用之前，请确保你的环境工作正常，能够构建所提供的 C/C++ 示例项目。
 
-The following walks through setting up a minimal three-file project from scratch to explain the key concepts. For a complete, more fleshed out example that supports multiple Pico boards, see the [rpi-pico-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink-sdk) project.
+下面将从零开始搭建一个只有三个文件的最小项目，以讲解其中的关键概念。如需一个支持多种 Pico 开发板、更完整充实的示例，请参阅 [rpi-pico-blink-sdk](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink-sdk) 项目。
 
-## CMake setup with a bridging header
+## 使用桥接头文件配置 CMake
 
-The Pico SDK is using CMake as its build system, and so the simplest way to integrate with it is to also use CMake to build a Swift firmware application on top of the SDK and the libraries from it. The following describes an example set up of that on a "blinky" example (code that just blinks the built-in LED).
+Pico SDK 使用 CMake 作为构建系统，因此与之集成最简单的方式，就是同样使用 CMake 在该 SDK 及其库的基础上构建 Swift 固件应用。下面以一个“blinky”示例（只是让板载 LED 闪烁的代码）来说明这种配置。
 
-Let's create a directory with a Swift source file, a bridging header, and a CMake definition file:
+我们来创建一个目录，其中包含一个 Swift 源文件、一个桥接头文件和一个 CMake 定义文件：
 
 ```
 ./SwiftPicoBlinky/Main.swift
@@ -23,7 +25,7 @@ Let's create a directory with a Swift source file, a bridging header, and a CMak
 ./SwiftPicoBlinky/CMakeLists.txt
 ```
 
-In `Main.swift`, let's add basic logic to initialize the GPIO port for the Pico's built-in LED, and then turn it on and off in a loop:
+在 `Main.swift` 中，添加基本的逻辑：为 Pico 板载 LED 初始化 GPIO 端口，然后在循环中将其打开和关闭：
 
 ```swift
 @main
@@ -42,7 +44,7 @@ struct Main {
 }
 ```
 
-Notice that we're using functions and variables defined in C in the Pico SDK. For that to be possible, the Swift compiler needs to have access to the C header files that define these functions and variables. The cleanest option would be to define a modulemap, but for simplicity let's just use a bridging header to make declarations visible in Swift without a module. `BridgingHeader.h` should contain:
+注意，我们使用的是 Pico SDK 中用 C 定义的函数和变量。为此，Swift 编译器需要能够访问定义这些函数和变量的 C 头文件。最简洁的做法是定义一个模块映射，但为了简单起见，我们直接使用桥接头文件，让这些声明无需模块即可在 Swift 中可见。`BridgingHeader.h` 应包含：
 
 ```c
 #pragma once
@@ -50,7 +52,7 @@ Notice that we're using functions and variables defined in C in the Pico SDK. Fo
 #include "pico/stdlib.h"
 ```
 
-Finally, we need to define the application's build rules in CMake that will be using CMake logic from the Pico SDK. The following content of `CMakeLists.txt` leverages CMake 3.29's native Swift language support:
+最后，我们需要在 CMake 中定义应用的构建规则，这些规则会用到 Pico SDK 中的 CMake 逻辑。下面的 `CMakeLists.txt` 内容利用了 CMake 3.29 对 Swift 语言的原生支持：
 
 ```cmake
 cmake_minimum_required(VERSION 3.29)
@@ -83,9 +85,9 @@ target_link_libraries(swift-blinky
 pico_add_extra_outputs(swift-blinky)
 ```
 
-## Configure and build
+## 配置与构建
 
-With these three files, we can now configure and build a Swift firmware for the Pico:
+有了这三个文件，我们现在就可以为 Pico 配置并构建 Swift 固件了：
 
 ```bash
 $ export PICO_BOARD=pico
@@ -101,4 +103,4 @@ $ cmake -S ../ -B . -G Ninja
 $ ninja -v
 ```
 
-This should produce several build artifacts in the `build/` subdirectory, include `swift-blinky.uf2`, which can be directly uploaded to the Pico by copying it into the fake Mass Storage Volume that the device presents when plugged over USB in BOOTSEL mode.
+这会在 `build/` 子目录中生成若干构建产物，其中包括 `swift-blinky.uf2`。在 BOOTSEL 模式下通过 USB 插入设备时，设备会呈现一个模拟的大容量存储卷，把这个文件复制进去，就可以直接上传到 Pico。

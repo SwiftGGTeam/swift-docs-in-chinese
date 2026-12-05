@@ -1,27 +1,22 @@
-# Use anyAppleOS availability (UseAnyAppleOSAvailability)
+# 使用 anyAppleOS 可用性（UseAnyAppleOSAvailability）
 
-An opt-in warning that suggests replacing a group of per-platform
-`@available` specifications with a single `anyAppleOS` specification when the
-platforms share the same introduced version.
+一个可选启用的警告：当多个平台的引入版本相同时，建议将一组按平台分别编写的 `@available` 规范替换为单个 `anyAppleOS` 规范。
 
-## Overview
+## 概述
 
-`anyAppleOS` is a meta-platform that covers all Apple platforms using unified
-versioning starting at 26.0. When a declaration is available on at least
-`macOS`, `iOS`, `tvOS`, and `watchOS` at the same introduced version, a single
-`anyAppleOS` specification expresses the same intent more concisely.
+`anyAppleOS` 是一个元平台，涵盖所有从 26.0 开始使用统一版本号的 Apple 平台。当一个声明至少在 `macOS`、`iOS`、`tvOS` 和 `watchOS` 上以相同的引入版本可用时，单个 `anyAppleOS` 规范就能更简洁地表达同样的意图。
 
-This warning is opt-in and disabled by default. Enable it with:
+该警告需要选择启用，默认处于禁用状态。使用以下方式启用它：
 
 ```
 -Wwarning UseAnyAppleOSAvailability
 ```
 
-or promote it to an error with `-Werror UseAnyAppleOSAvailability`.
+或者使用 `-Werror UseAnyAppleOSAvailability` 将其提升为错误。
 
-## Examples
+## 示例
 
-Short-form grouped availability:
+简写形式的分组可用性：
 
 ```swift
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, *)

@@ -1,24 +1,11 @@
-# Embrace precedent
+# 尊重先例
 
-Embrace precedent.
+尊重先例。
 
-## Overview
+## 概述
 
-Don't optimize terms for the total beginner at the expense of conformance to existing culture.
+不要为了照顾完全的初学者而牺牲与现有文化的一致性。
 
-It is better to name a contiguous data structure `Array` than to
-use a simplified term such as `List`, even though a beginner
-might grasp the meaning of `List` more easily.  Arrays are
-fundamental in modern computing, so every programmer knows—or
-will soon learn—what an array is.  Use a term that most
-programmers are familiar with, and their web searches and
-questions will be rewarded.
+将连续的数据结构命名为 `Array`，比使用 `List` 这样简化的术语更好，即使初学者可能更容易理解 `List` 的含义。数组是现代计算的基础，所以每个程序员都知道（或者很快就会学到）什么是数组。使用大多数程序员熟悉的术语，他们的网络搜索和提问就能得到回报。
 
-Within a particular programming *domain*, such as mathematics, a
-widely precedented term such as `sin(x)` is preferable to an
-explanatory phrase such as
-`verticalPositionOnUnitCircleAtOriginOfEndOfRadiusWithAngle(x)`.
-Note that in this case, precedent outweighs the guideline to
-avoid abbreviations: although the complete word is `sine`,
-"sin(*x*)" has been in common use among programmers for decades,
-and among mathematicians for centuries.
+在特定的编程*领域*（比如数学）中，像 `sin(x)` 这样有广泛先例的术语，比 `verticalPositionOnUnitCircleAtOriginOfEndOfRadiusWithAngle(x)` 这样的解释性短语更可取。注意，在这种情况下，先例比避免缩写的指导原则更重要：虽然完整的单词是 `sine`，但“sin(*x*)”在程序员中已经通用了几十年，在数学家中更是通用了几个世纪。

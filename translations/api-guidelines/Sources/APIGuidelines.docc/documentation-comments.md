@@ -1,14 +1,12 @@
-# Write a documentation comment for every declaration
+# 为每个声明编写文档注释
 
-Insights gained by writing documentation can have a profound impact on your design, so don't put it off.
+编写文档时获得的见解可能会对你的设计产生深远的影响，所以不要推迟这项工作。
 
-## Overview
+## 概述
 
-* Use Swift's [dialect of Markdown](https://docs.swift.org/latest/documentation/docc/formatting-your-documentation-content).
+* 使用 Swift 的 [Markdown 方言](https://docs.swiftgg.team/latest/documentation/docc/formatting-your-documentation-content)。
 
-* Begin with a summary that describes the entity being declared.
-  Often, an API can be completely understood from its declaration and
-  its summary.
+* 以描述所声明实体的摘要开头。通常，仅凭声明和摘要就能完全理解一个 API。
 
   ```swift
   /// **Returns a "view" of `self` containing the same elements in**
@@ -16,15 +14,11 @@ Insights gained by writing documentation can have a profound impact on your desi
   func reversed() -> ReverseCollection<Self>
   ```
 
-  * Focus on the summary; it's the most important part. Many
-    excellent documentation comments consist of nothing more than a
-    great summary.
+  * 重点关注摘要，它是最重要的部分。许多出色的文档注释只包含一个优秀的摘要。
 
-  * Use a single sentence fragment if possible, ending with a
-    period.  Do not use a complete sentence.
+  * 尽可能使用单个句子片段，并以句号结尾。不要使用完整的句子。
 
-  * Describe what a function or method *does* and what it
-    *returns*, omitting null effects and `Void` returns:
+  * 描述函数或方法*做什么*以及*返回什么*，省略无效果的操作和 `Void` 返回值：
 
     ```swift
     /// **Inserts** `newHead` at the beginning of `self`.
@@ -39,24 +33,23 @@ Insights gained by writing documentation can have a profound impact on your desi
     mutating func popFirst() -> Element?
     ```
 
-    Note: in rare cases like `popFirst` above, the summary is formed
-    of multiple sentence fragments separated by semicolons.
+    注意：在像上面 `popFirst` 这样的少数情况下，摘要由多个以分号分隔的句子片段组成。
 
-  * Describe what a subscript *accesses*:
+  * 描述下标*访问*什么：
 
     ```swift
     /// **Accesses** the `index`th element.
     subscript(index: Int) -> Element { get set }
     ```
 
-  * Describe what an initializer *creates*:
+  * 描述构造器*创建*什么：
 
     ```swift
     /// **Creates** an instance containing `n` repetitions of `x`.
     init(count n: Int, repeatedElement x: Element)
     ```
 
-  * For all other declarations, describe what the declared entity *is*.
+  * 对于其他所有声明，描述所声明的实体*是*什么。
 
     ```swift
     /// **A collection that** supports equally efficient insertion/removal
@@ -69,12 +62,9 @@ Insights gained by writing documentation can have a profound impact on your desi
       ...
     ```
 
-* Optionally, continue with one or more paragraphs and bullet
-  items.  Paragraphs are separated by blank lines and use complete
-  sentences.
+* 可以选择在摘要之后继续编写一个或多个段落和列表项。段落之间用空行分隔，并使用完整的句子。
 
-  The following example shows the summary, additional discussion,
-  parameters section, and symbol commands:
+  下面的示例展示了摘要、附加讨论、参数部分和符号命令：
 
   ```swift
   /// Writes the textual representation of each    // ← Summary
@@ -97,19 +87,13 @@ Insights gained by writing documentation can have a profound impact on your desi
     _ items: Any..., separator: String = " ", terminator: String = "\n")
   ```
 
-  * Use recognized
-    [symbol documentation markup](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files)
-    elements to add information beyond the summary, whenever
-    appropriate.
+  * 在合适的时候，使用公认的[符号文档标记](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files)元素来添加摘要之外的信息。
 
-  * Know and use recognized bullet items with
-    [symbol command syntax](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#Describe-the-Parameters-of-a-Method). Popular development
-    tools such as Xcode give special treatment to bullet items that
-    start with the following keywords:
+  * 了解并使用带有[符号命令语法](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#描述方法的参数)的公认列表项。Xcode 等流行的开发工具会对以下列关键字开头的列表项进行特殊处理：
 
-    | [Attention](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Author](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Authors](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Bug](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) |
-    | [Complexity](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Copyright](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Date](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Experiment](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) |
-    | [Important](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Invariant](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Note](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Parameter](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#Describe-the-Parameters-of-a-Method) |
-    | [Parameters](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#Describe-the-Parameters-of-a-Method) | [Postcondition](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Precondition](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Remark](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) |
-    | [Requires](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Returns](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#Describe-the-Return-Value-of-a-Method) | [SeeAlso](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Since](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) |
-    | [Throws](https://docs.swift.org/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#Describe-the-Thrown-Errors-of-a-Method) | [ToDo](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Version](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) | [Warning](https://docs.swift.org/latest/documentation/docc/other-formatting-options#Add-Notes-and-Other-Asides) |
+    | [Attention](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Author](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Authors](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Bug](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) |
+    | [Complexity](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Copyright](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Date](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Experiment](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) |
+    | [Important](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Invariant](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Note](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Parameter](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#描述方法的参数) |
+    | [Parameters](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#描述方法的参数) | [Postcondition](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Precondition](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Remark](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) |
+    | [Requires](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Returns](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#描述方法的返回值) | [SeeAlso](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Since](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) |
+    | [Throws](https://docs.swiftgg.team/latest/documentation/docc/writing-symbol-documentation-in-your-source-files#描述方法抛出的错误) | [ToDo](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Version](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) | [Warning](https://docs.swiftgg.team/latest/documentation/docc/other-formatting-options#添加注释和其他旁注) |

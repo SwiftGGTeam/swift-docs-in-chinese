@@ -1,73 +1,73 @@
-# Tracking implementation status
+# 跟踪实现状态
 
-Compare compiler and language feature support in Embedded Swift to standard Swift.
+比较嵌入式 Swift 与标准 Swift 在编译器和语言特性方面的支持情况。
 
-## Embedded Swift Language Features
+## 嵌入式 Swift 语言特性
 
-| **Language Feature**                    | **Currently Supported In Embedded Swift**                    |
+| **语言特性** | **嵌入式 Swift 目前是否支持** |
 | --------------------------------------- | ------------------------------------------------------------ |
-| *Anything not listed below*             | Yes                                                          |
-| Library Evolution (resilience)          | No, intentionally unsupported long-term                      |
-| Objective-C interoperability            | No, intentionally unsupported long-term                      |
-| Non-WMO builds                          | No, intentionally unsupported long-term (WMO should be used) |
-| Existentials (values of protocol types) | Yes, with some restrictions. See <doc:Existentials>          |
-| Any                                     | Yes                                                          |
-| AnyObject                               | Yes                                                          |
-| Metatypes                               | Yes                                                          |
-| Untyped throwing                        | Yes                                                          |
-| Weak references, unowned references     | No, not yet supported                                        |
-| Non-final generic class methods         | No, intentionally unsupported long-term, see <doc:NonFinalGenericMethods> |
-| Parameter packs (variadic generics)     | No, not yet supported                                        |
+| *下面未列出的任何特性* | 是 |
+| 库演进（弹性，resilience） | 否，长期有意不支持 |
+| Objective-C 互操作 | 否，长期有意不支持 |
+| 非 WMO 构建 | 否，长期有意不支持（应使用 WMO） |
+| 存在类型（协议类型的值） | 是，但有一些限制。请参阅 <doc:Existentials> |
+| Any | 是 |
+| AnyObject | 是 |
+| 元类型 | 是 |
+| 无类型抛出（untyped throwing） | 是 |
+| 弱引用、无主引用 | 否，尚不支持 |
+| 非 final 的泛型类方法 | 否，长期有意不支持，请参阅 <doc:NonFinalGenericMethods> |
+| 参数包（可变参数泛型） | 否，尚不支持 |
 
-## Embedded Standard Library Breakdown
+## 嵌入式标准库功能一览
 
-This status table describes which of the following standard library features can be used in Embedded Swift:
+下表说明了以下哪些标准库功能可以在嵌入式 Swift 中使用：
 
-| **Swift Standard Library Feature**                    | **Currently Supported In Embedded Swift?**                   |
+| **Swift 标准库功能** | **嵌入式 Swift 目前是否支持？** |
 | ----------------------------------------------------- | ------------------------------------------------------------ |
-| Array (dynamic heap-allocated container)              | Yes                                                          |
-| Array slices                                          | Yes                                                          |
-| assert, precondition, fatalError                      | Partial, only StaticStrings can be used as a failure message |
-| Bool, Integer types, Float types                      | Yes                                                          |
-| Codable, Encodable, Decodable                         | No, intentionally unsupported long term                      |
-| Collection + related protocols                        | Yes                                                          |
-| Collection algorithms (sort, reverse)                 | Yes                                                          |
-| CustomStringConvertible, CustomDebugStringConvertible | Yes, except those that require reflection (for example, Array's .description) |
-| Dictionary (dynamic heap-allocated container)         | Yes                                                          |
-| Floating-point conversion to string                   | Yes                                                          |
-| Floating-point parsing                                | Yes                                                          |
-| FixedWidthInteger + related protocols                 | Yes                                                          |
-| Hashable, Equatable, Comparable protocols             | Yes                                                          |
-| InputStream, OutputStream                             | No                                                           |
-| Integer conversion to string                          | Yes                                                          |
-| Integer parsing                                       | Yes                                                          |
-| KeyPaths                                              | Partial (only compile-time constant key paths to stored properties supported, only usable in MemoryLayout and UnsafePointer APIs) |
-| Lazy collections                                      | Yes                                                          |
-| ManagedBuffer                                         | Yes                                                          |
-| Mirror (runtime reflection)                           | No, intentionally unsupported long-term                      |
-| Objective-C bridging                                  | No, intentionally unsupported long-term                      |
-| Optional                                              | Yes                                                          |
-| print / debugPrint                                    | Partial (only String, string interpolation, StaticStrings, integers, pointers and booleans, and custom types that are CustomStringConvertible) |
-| Range, ClosedRange, Stride                            | Yes                                                          |
-| Result                                                | Yes                                                          |
-| Set (dynamic heap-allocated container)                | Yes                                                          |
-| SIMD types                                            | Yes                                                          |
-| StaticString                                          | Yes                                                          |
-| String (dynamic)                                      | Yes                                                          |
-| String interpolations                                 | Partial (only strings, integers, booleans, and custom types that are CustomStringConvertible can be interpolated) |
-| Unicode                                               | Yes                                                          |
-| Unsafe\[Mutable\]\[Raw\]\[Buffer\]Pointer             | Yes                                                          |
-| VarArgs                                               | Yes                                                          |
+| Array（动态堆分配容器） | 是 |
+| 数组切片 | 是 |
+| assert、precondition、fatalError | 部分支持，只能使用 StaticString 作为失败消息 |
+| Bool、整数类型、浮点类型 | 是 |
+| Codable、Encodable、Decodable | 否，长期有意不支持 |
+| Collection 及相关协议 | 是 |
+| 集合算法（sort、reverse） | 是 |
+| CustomStringConvertible、CustomDebugStringConvertible | 是，但需要反射的除外（例如 Array 的 .description） |
+| Dictionary（动态堆分配容器） | 是 |
+| 浮点数转换为字符串 | 是 |
+| 浮点数解析 | 是 |
+| FixedWidthInteger 及相关协议 | 是 |
+| Hashable、Equatable、Comparable 协议 | 是 |
+| InputStream、OutputStream | 否 |
+| 整数转换为字符串 | 是 |
+| 整数解析 | 是 |
+| KeyPath | 部分支持（仅支持指向存储属性的编译期常量键路径，且只能用于 MemoryLayout 和 UnsafePointer API） |
+| 惰性集合 | 是 |
+| ManagedBuffer | 是 |
+| Mirror（运行时反射） | 否，长期有意不支持 |
+| Objective-C 桥接 | 否，长期有意不支持 |
+| Optional | 是 |
+| print / debugPrint | 部分支持（仅支持 String、字符串插值、StaticString、整数、指针和布尔值，以及遵循 CustomStringConvertible 的自定义类型） |
+| Range、ClosedRange、Stride | 是 |
+| Result | 是 |
+| Set（动态堆分配容器） | 是 |
+| SIMD 类型 | 是 |
+| StaticString | 是 |
+| String（动态） | 是 |
+| 字符串插值 | 部分支持（只有字符串、整数、布尔值以及遵循 CustomStringConvertible 的自定义类型可以被插值） |
+| Unicode | 是 |
+| Unsafe\[Mutable\]\[Raw\]\[Buffer\]Pointer | 是 |
+| VarArgs | 是 |
 
-## Non-stdlib Features
+## 非标准库特性
 
-This status table describes which of the following Swift features can be used in Embedded Swift:
+下表说明了以下哪些 Swift 特性可以在嵌入式 Swift 中使用：
 
-| **Swift Feature**      | **Currently Supported In Embedded Swift?**                   |
+| **Swift 特性** | **嵌入式 Swift 目前是否支持？** |
 | ---------------------- | ------------------------------------------------------------ |
-| Synchronization module | Yes
-| Swift Concurrency      | Partial, experimental (basics of actors and tasks work in single-threaded concurrency mode) |
-| C interop              | Yes                                                          |
-| C++ interop            | Partial, interoperability libraries are not built yet        |
-| ObjC interop           | No, intentionally unsupported long-term                      |
-| Library Evolution      | No, intentionally unsupported long-term                      |
+| Synchronization 模块 | 是 |
+| Swift 并发 | 部分支持，实验性（actor 和任务的基本功能可在单线程并发模式下工作） |
+| C 互操作 | 是 |
+| C++ 互操作 | 部分支持，互操作库尚未构建 |
+| ObjC 互操作 | 否，长期有意不支持 |
+| 库演进 | 否，长期有意不支持 |

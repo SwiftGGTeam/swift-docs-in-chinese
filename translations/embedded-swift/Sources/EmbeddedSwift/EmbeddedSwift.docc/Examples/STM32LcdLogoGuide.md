@@ -1,17 +1,19 @@
-# Animating a Swift logo on the STM32F746G-DISCO's LCD
+# 在 STM32F746G-DISCO 的 LCD 上显示 Swift 标志动画
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/stm32-lcd-logo", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "STM32LcdLogoGuide-card", alt: "A Swift logo rendered on the STM32F746G-DISCO's onboard LCD panel.")
 }
 
-Run a baremetal Swift program that drives the STM32F746G-DISCO's onboard LCD panel, animating a bouncing Swift logo on a fading background.
+运行一个裸机 Swift 程序，驱动 STM32F746G-DISCO 的板载 LCD 面板，在渐变的背景上显示一个四处弹跳的 Swift 标志动画。
 
-This example demonstrates how to configure the STM32F7's LTDC (LCD-TFT Display Controller) peripheral directly through Swift MMIO, without depending on an SDK. It sets up a background layer with a color that fades in and out, and a foreground layer containing pixel data for a Swift logo that bounces around the screen.
+## 概述
+
+本示例演示了如何在不依赖 SDK 的情况下，直接通过 Swift MMIO 配置 STM32F7 的 LTDC（LCD-TFT 显示控制器）外设。它设置了一个颜色渐入渐出的背景层，以及一个包含 Swift 标志像素数据的前景层，该标志会在屏幕上四处弹跳。
 
 <img src="https://github.com/swiftlang/swift-embedded-examples/assets/1186214/9e117d81-e808-493e-a20c-7284ea630f37">
 
-The `Application` entry point configures flash wait states and the LTDC clock, then loops forever, moving the logo layer and adjusting the background color:
+`Application` 入口点配置闪存等待周期和 LTDC 时钟，然后无限循环，移动标志图层并调整背景颜色：
 
 ```swift
 import STM32F7X6
@@ -43,38 +45,38 @@ struct Application {
 }
 ```
 
-> Note: This is a baremetal example — there's no SDK or operating system involved. See <doc:Baremetal> for general guidance on baremetal Embedded Swift development. See <doc:STM32BlinkGuide> for a simpler baremetal STM32F746G-DISCO example that only toggles a GPIO pin.
+> Note: 这是一个裸机示例——不涉及任何 SDK 或操作系统。关于裸机嵌入式 Swift 开发的一般性指导，请参阅 <doc:Baremetal>。如果需要一个更简单的、只切换 GPIO 引脚的裸机 STM32F746G-DISCO 示例，请参阅 <doc:STM32BlinkGuide>。
 
-## Install dependencies
+## 安装依赖
 
-Install the [`stlink`](https://github.com/stlink-org/stlink) command line tools, for example with `brew install stlink`.
+安装 [`stlink`](https://github.com/stlink-org/stlink) 命令行工具，例如使用 `brew install stlink`。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` — it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功——它会报告“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Navigate to the example directory and build it:
+进入示例目录并构建：
 
 ```shell
 $ cd stm32-lcd-logo
 $ make
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect the STM32F746G-DISCO board to your Mac using the ST-LINK USB port. Flash the firmware:
+通过 ST-LINK USB 端口将 STM32F746G-DISCO 开发板连接到你的 Mac。烧录固件：
 
 ```shell
 $ st-flash --reset write .build/armv7em-apple-none-macho/release/Application.bin 0x08000000
 ```
 
-The LCD display shows a bouncing, animated Swift logo on a fading background, and the user LED blinks.
+LCD 显示屏会在渐变的背景上显示一个弹跳的 Swift 标志动画，同时用户 LED 会闪烁。
 
-## Check the binary size
+## 检查二进制文件大小
 
-The compiled and linked binary is around 14 KB, split between roughly 3.5 KB of code and 10 KB of pixel data for the logo:
+编译并链接后的二进制文件大约为 14 KB，其中约 3.5 KB 是代码，10 KB 是标志的像素数据：
 
 ```console
 $ size -m .build/armv7em-apple-none-macho/release/Application

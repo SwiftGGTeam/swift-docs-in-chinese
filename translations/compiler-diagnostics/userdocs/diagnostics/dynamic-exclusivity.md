@@ -1,3 +1,3 @@
-# Dynamic exclusivity (DynamicExclusivity)
+# 动态独占性（DynamicExclusivity）
 
-Experimental
+实验性

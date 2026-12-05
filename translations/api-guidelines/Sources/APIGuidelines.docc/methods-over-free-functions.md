@@ -1,24 +1,24 @@
-# Prefer methods and properties to free functions
+# 优先使用方法和属性而不是自由函数
 
-Prefer methods and properties to free functions.
+优先使用方法和属性，而不是自由函数。
 
-## Overview
+## 概述
 
-Free functions are used only in special cases:
+自由函数只在特殊情况下使用：
 
-1. When there's no obvious `self`:
+1. 当没有明显的 `self` 时：
 
    ```
    min(x, y, z)
    ```
 
-2. When the function is an unconstrained generic:
+2. 当函数是不受约束的泛型时：
 
    ```
    print(x)
    ```
 
-3. When function syntax is part of the established domain notation:
+3. 当函数语法是某个领域既定表示法的一部分时：
 
    ```
    sin(x)

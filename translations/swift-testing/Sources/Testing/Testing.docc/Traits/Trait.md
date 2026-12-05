@@ -12,7 +12,7 @@ See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 
 ## Topics
 
-### Enabling and disabling tests
+### 启用和禁用测试
 
 - ``Trait/enabled(if:_:sourceLocation:)``
 - ``Trait/enabled(_:sourceLocation:_:)``
@@ -20,23 +20,23 @@ See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 - ``Trait/disabled(if:_:sourceLocation:)``
 - ``Trait/disabled(_:sourceLocation:_:)``
 
-### Controlling how tests are run
+### 控制测试的运行方式
 
 - ``Trait/timeLimit(_:)-4kzjp``
 - ``Trait/serialized``
  
-### Categorizing tests and adding information
+### 对测试进行分类并添加信息
 
 - ``Trait/tags(_:)``
 - ``Trait/comments``
 
-### Associating bugs
+### 关联 bug
 
 - ``Trait/bug(_:_:)``
 - ``Trait/bug(_:id:_:)-10yf5``
 - ``Trait/bug(_:id:_:)-3vtpl``
 
-### Running code before and after a test or suite
+### 在测试或套件前后运行代码
 
 - ``TestScoping``
 - ``Trait/scopeProvider(for:testCase:)-cjmg``

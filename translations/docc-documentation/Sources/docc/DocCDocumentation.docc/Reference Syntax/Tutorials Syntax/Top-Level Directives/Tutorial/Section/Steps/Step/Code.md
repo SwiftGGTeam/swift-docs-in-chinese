@@ -1,32 +1,32 @@
 # ``docc/Code``
 
-Defines the code for an individual step on a tutorial page.
+定义教程页面上单个步骤的代码。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - name: The file name and extension of the Swift code file that the reader edits in their project when performing the step. This name appears above the code of the step. **(required)**
-    - file: The name and extension of the Swift file in which the code resides within your documentation catalog. The code appears next to the related step on the tutorial page. **(required)**
-    - previousFile: The name and extension of the Swift file in which the previous step's code resides within your documentation catalog. DocC uses this file for comparison against the current step's code, so the reader can see what changed. By default, DocC automatically compares the current step's code against the previous step's code for differences. This parameter only needs a value if you want to override the default comparison and use a different previous file. **(optional)**
-    - reset: A Boolean `true` or `false` value. Set this parameter to `true` to disable comparison against a previous step's code. **(optional)**
+    - name: 读者在执行该步骤时，在自己的项目中编辑的 Swift 代码文件的文件名和扩展名。该名称显示在该步骤的代码上方。（**必需**）
+    - file: 代码在你的文档目录中所在的 Swift 文件的名称和扩展名。代码显示在教程页面上相关步骤的旁边。（**必需**）
+    - previousFile: 上一个步骤的代码在你的文档目录中所在的 Swift 文件的名称和扩展名。DocC 使用该文件与当前步骤的代码进行比较，让读者能够看到哪些内容发生了变化。默认情况下，DocC 会自动将当前步骤的代码与上一个步骤的代码进行比较，找出差异。只有当你想覆盖默认的比较方式、改用另一个上一步文件时，才需要为这个参数提供值。（**可选**）
+    - reset: 布尔值 `true` 或 `false`。将此参数设为 `true` 可以禁用与上一个步骤代码的比较。（**可选**）
 
-## Overview
+## 概述
 
-Use a `Code` directive to display a code listing when the reader reaches a step on a tutorial page.
+使用 `Code` 指令，在读者进行到教程页面上的某个步骤时显示代码清单。
 
-![A screenshot of an interactive coding step on a tutorial page. The step's text appears on the left. The code and a preview of the result appear on the right.](4)
+![教程页面上交互式编码步骤的屏幕截图。步骤的文本显示在左侧，代码和结果预览显示在右侧。](4)
 
-Write the code listing in a `.swift` file in your Swift framework or package project. To help with organization, it's a good practice to create a folder in your code base's tutorial folder that contains all your code listing files. It's also recommended that you devise a naming convention for your code listing files to make them easy to find and reference. For example:
+在你的 Swift 框架或包项目中，将代码清单写在一个 `.swift` 文件中。为了便于组织，好的做法是在代码库的教程文件夹中创建一个文件夹，用来存放所有的代码清单文件。同时建议你为代码清单文件制定一套命名约定，以便查找和引用。例如：
 
-_[TutorialNameOrNumber]-[SectionNumber]-[StepNumber]-[DescriptiveName].swift_
+*[TutorialNameOrNumber]-[SectionNumber]-[StepNumber]-[DescriptiveName].swift*
 
-In the `Code` directive, use the `file` parameter to list the file name and extension of your code listing file. When you build your tutorial, DocC extracts the code and shows it on the tutorial page.
+在 `Code` 指令中，使用 `file` 参数列出代码清单文件的文件名和扩展名。构建教程时，DocC 会提取代码并将其显示在教程页面上。
 
-Use the `name` parameter to indicate the name of the Swift file the reader edits in their own project when performing the step. The name appears above the code.
+使用 `name` 参数指明读者在执行该步骤时，在自己的项目中编辑的 Swift 文件的名称。该名称显示在代码上方。
 
-Add an ``Image`` directive to show a preview of what the reader sees after performing the step.
+添加一个 ``Image`` 指令，用来预览读者在执行该步骤后看到的内容。
 
 ```
 @Tutorial(time: 30) {
@@ -63,25 +63,25 @@ Add an ``Image`` directive to show a preview of what the reader sees after perfo
 }
 ```
 
-### Showing Differences Between Steps
+### 显示步骤之间的差异
 
-DocC automatically compares the code for each step against the code of the previous step, and highlights the differences on the tutorial page so the reader knows what to change in their own code. This automatic comparison doesn't happen on the first step of a section. You can force a comparison or override it for any step's code by using the `previousFile` parameter to denote a specific file for DocC to use for comparison. If you don't want to show any differences, provide the optional `reset` parameter and set it to `true`.
+DocC 会自动将每个步骤的代码与上一个步骤的代码进行比较，并在教程页面上突出显示差异，让读者知道需要在自己的代码中修改什么。小节的第一个步骤不会进行这种自动比较。对于任何步骤的代码，你都可以使用 `previousFile` 参数指定一个供 DocC 比较的文件，从而强制进行比较或覆盖默认比较。如果你不想显示任何差异，可以提供可选的 `reset` 参数并将其设为 `true`。
 
-### Contained Elements
+### 包含的元素
 
-A code directive can contain the following items:
+代码指令可以包含以下项目：
 
-- term ``Image``: An image showing a preview of what the reader sees after performing the step. **(optional)**
+- term ``Image``: 一张图片，用来预览读者在执行该步骤后看到的内容。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items can include a code element:
+以下项目可以包含代码元素：
 
 - ``Step``
 
 ## Topics
 
-### Previewing the Expected Result
+### 预览预期结果
 
 - ``Image``
 

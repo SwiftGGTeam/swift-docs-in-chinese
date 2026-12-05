@@ -1,58 +1,52 @@
 # ``docc/Image``
 
-Displays an image in a tutorial.
+在教程中显示一张图片。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - source: The name of an image in your documentation catalog ('.docc' directory). **(required)**
+    - source: 文档目录（“.docc”目录）中某张图片的名称。（**必需**）
 
-      Omit the appearance (for example `~dark`) and display scale (for example `@2x`) components. 
-      The file extension component (for example `.png`) is optional and can be omitted.
-      For more information about the components of an image filename, see <doc:adding-images>.
+      省略外观（例如 `~dark`）和显示比例（例如 `@2x`）部分。文件扩展名部分（例如 `.png`）是可选的，可以省略。有关图片文件名各组成部分的更多信息，请参阅 <doc:adding-images>。
 
-      If the image name contains either whitespace characters, commas (`,`), or colons (`:`) you need to surround it with quotation marks (`"`).  
-    - alt: Alternative text that describes the image to screen readers. **(required)**
+      如果图片名称包含空白字符、逗号（`,`）或冒号（`:`），你需要用引号（`"`）将其括起来。
+    - alt: 供屏幕阅读器使用、用于描述图片的替代文本。（**必需**）
 
-## Overview
+## 概述
 
-The `Image` directive displays an image in your tutorial. Provide the name of an image and alternative text that describes the image in sufficient detail so screen readers can read that text aloud for people who are blind or have low-vision.
+`Image` 指令在教程中显示一张图片。请提供图片的名称，以及足够详细地描述该图片的替代文本，以便屏幕阅读器为失明或视力低下的人朗读这段文本。
 
 ```
 @Image(source: overview-hero, alt: "An illustration of a sleeping sloth, hanging from a tree branch.”)
 ````
 
-Images can exist anywhere in your documentation catalog ('.docc' directory). but it's good practice to use subdirectories to organize the content and assets in your documentation.
-Regardless of organization within your catalog, each image needs to have a unique name. 
+图片可以放在文档目录（“.docc”目录）中的任何位置，但好的做法是使用子目录来组织文档中的内容和资源。无论在目录中如何组织，每张图片都需要有唯一的名称。
 
-The supported image file extensions are `png`, `jpg`, `jpeg`, `svg` and `gif`.
+支持的图片文件扩展名为 `png`、`jpg`、`jpeg`、`svg` 和 `gif`。
 
-- Tip: To differentiate tutorial images from reference documentation images, you may wish to prefix image file names with "tutorial".
+- Tip: 为了区分教程图片和参考文档图片，你可能希望给图片文件名加上“tutorial”前缀。
 
-### Provide Image Variants
+### 提供图片变体
 
-To ensure that images render well on both standard and high-resolution displays, and in light and dark appearance modes, 
-you can provide appearance and display scale-aware versions of each image by including specific components in the image filename.
+为了确保图片在标准显示屏和高分辨率显示屏上、在浅色和深色外观模式下都能良好渲染，你可以在图片文件名中加入特定的组成部分，为每张图片提供适配外观和显示比例的版本。
 
-![An image of a filename that's split into four labeled sections to highlight the individual components. From left to right, the components are the image name, the appearance mode, the display scale, and the file extension.](docc-image-filename)
+![一个图片文件名被拆分为四个带标注的部分，以突出显示各个组成部分。从左到右依次为图片名称、外观模式、显示比例和文件扩展名。](docc-image-filename)
 
-For example, the following are all valid DocC image filenames:
+例如，以下都是有效的 DocC 图片文件名：
 
-- term `sloth.png`: An image that's independent of all appearance modes and display scales.
-- term `sloth~dark.png`: An image that's specific to dark mode, but is display-scale independent.
-- term `sloth~dark@2x.png`: An image that's specific to dark mode and the 2× display scale.
+- term `sloth.png`: 与所有外观模式和显示比例都无关的图片。
+- term `sloth~dark.png`: 专用于深色模式、但与显示比例无关的图片。
+- term `sloth~dark@2x.png`: 专用于深色模式和 2× 显示比例的图片。
 
-Omit the appearance and display scale components when specifying an image name for the `source` parameter. 
-For example, if you write `@Image(source: overview-hero, alt: " ... ")` and the reader views that tutorial page **on a display that has dark appearance mode** enabled, the system displays *overview-hero~dark@2x.png*. 
+为 `source` 参数指定图片名称时，请省略外观和显示比例部分。例如，如果你写的是 `@Image(source: overview-hero, alt: " ... ")`，而读者在**启用了深色外观模式的显示屏上**查看该教程页面，系统就会显示 *overview-hero~dark@2x.png*。
 
-At minimum, strive to provide high resolution variants **in light and dark appearance modes.** 
-If you don't provide a variant that matches the readers context, the system displays the closest matching image variant.
+至少应尽量提供**浅色和深色外观模式下**的高分辨率变体。如果你没有提供与读者环境相匹配的变体，系统会显示最接近的图片变体。
 
-### Containing Elements
+### 容器元素
 
-The following tutorial elements can include images.
+以下教程元素可以包含图片。
 
 * ``Chapter``
 * ``Choice``

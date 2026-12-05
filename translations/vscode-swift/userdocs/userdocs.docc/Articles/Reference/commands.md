@@ -1,63 +1,65 @@
-# Commands
+# 命令
 
-Useful VS Code commands added by the Swift extension.
+Swift 扩展添加的实用 VS Code 命令。
 
 
-The Swift extension adds the following commands, each prefixed with `"Swift: "` in the command palette.
+## 概述
 
-#### Configuration
+Swift 扩展添加了以下命令，它们在命令面板中都带有 `"Swift: "` 前缀。
 
-- **`Create New Project...`** - Create a new Swift project using a template. This opens a dialog to guide you through creating a new project structure.
-- **`Create New Swift File...`** - Create a new `.swift` file in the current workspace.
-- **`Select Toolchain...`** - Select the locally installed Swift toolchain (including Xcode toolchains on macOS) that you want to use Swift tools from.
-- **`Install Swiftly Toolchain...`** - Install a Swift toolchain using Swiftly. Shows a list of available stable Swift releases that can be downloaded and installed. Requires Swiftly to be installed first.
-- **`Install Swiftly Snapshot Toolchain...`** - Install a Swift snapshot toolchain using Swiftly. Shows a list of available development snapshots that can be downloaded and installed. Requires Swiftly to be installed first.
-- **`Generate SourceKit-LSP Configuration`** - Generate the `.sourcekit-lsp/config.json` file for the selected project(s). The generated configuration file will be pre-populated with the JSON schema for the version of the Swift toolchain that is being used. Use the `swift.sourcekit-lsp.configurationBranch` setting to pin the SourceKit-LSP branch that the schema comes from.
+#### 配置
 
-The following command is only available on macOS:
+- **`Create New Project...`**——使用模板创建一个新的 Swift 项目。这会打开一个对话框，引导你创建新的项目结构。
+- **`Create New Swift File...`**——在当前工作区中创建一个新的 `.swift` 文件。
+- **`Select Toolchain...`**——选择你想使用其中 Swift 工具的本地已安装 Swift 工具链（在 macOS 上包括 Xcode 工具链）。
+- **`Install Swiftly Toolchain...`**——使用 Swiftly 安装 Swift 工具链。显示可下载安装的 Swift 稳定版本列表。需要先安装 Swiftly。
+- **`Install Swiftly Snapshot Toolchain...`**——使用 Swiftly 安装 Swift 快照工具链。显示可下载安装的开发快照列表。需要先安装 Swiftly。
+- **`Generate SourceKit-LSP Configuration`**——为所选项目生成 `.sourcekit-lsp/config.json` 文件。生成的配置文件会预先填入与当前所用 Swift 工具链版本对应的 JSON schema。使用 `swift.sourcekit-lsp.configurationBranch` 设置可以固定该 schema 所来自的 SourceKit-LSP 分支。
 
-- **`Select Target Platform...`** - An experimental command available in Swift 6.1 that offers code completion for iOS, tvOS, watchOS, and visionOS projects.
+以下命令仅在 macOS 上可用：
 
-#### Building and Debugging
+- **`Select Target Platform...`**——Swift 6.1 中提供的一个实验性命令，为 iOS、tvOS、watchOS 和 visionOS 项目提供代码补全。
 
-- **`Run Build`** - Run `swift build` for the package associated with the open file.
-- **`Debug Build`** - Run `swift build` with debugging enabled for the package associated with the open file, launching the binary and attaching the debugger.
-- **`Attach to Process...`** - Attach the debugger to an already running process for debugging.
-- **`Clean Build Folder`** - Clean the `.build` folder for the package associated with the open file, removing all previously built products.
-- **`Generate Launch Configurations`** - Generate and persist `swift` debug launch configurations to the launch.json file for the project. This is useful when the `swift.autoGenerateLaunchConfigurations` setting is disabled.
+#### 构建和调试
 
-#### Dependency Management
+- **`Run Build`**——为当前打开文件所属的包运行 `swift build`。
+- **`Debug Build`**——为当前打开文件所属的包运行启用了调试的 `swift build`，启动二进制文件并附加调试器。
+- **`Attach to Process...`**——将调试器附加到一个已在运行的进程上进行调试。
+- **`Clean Build Folder`**——清理当前打开文件所属包的 `.build` 文件夹，移除之前构建的所有产品。
+- **`Generate Launch Configurations`**——生成 `swift` 调试启动配置，并将其持久保存到项目的 launch.json 文件中。当 `swift.autoGenerateLaunchConfigurations` 设置被禁用时，这很有用。
 
-- **`Resolve Package Dependencies`** - Run `swift package resolve` on packages associated with the open file.
-- **`Update Package Dependencies`** - Run `swift package update` on packages associated with the open file.
-- **`Reset Package Dependencies`** - Run `swift package reset` on packages associated with the open file.
-- **`Add to Workspace`** - Add the current package to the active workspace in VS Code.
-- **`Clean Build`** - Run `swift package clean` on packages associated with the open file.
-- **`Open Package.swift`** - Open `Package.swift` for the package associated with the open file.
-- **`Use Local Version`** - Switch the package dependency to use a local version of the package instead of the remote repository version.
-- **`Edit Locally`** - Make the package dependency editable locally, allowing changes to the dependency to be reflected immediately.
-- **`Revert To Original Version`** - Revert the package dependency to its original, unedited state after local changes have been made.
-- **`View Repository`** - Open the external repository of the selected Swift package in a browser.
+#### 依赖管理
 
-#### Testing
+- **`Resolve Package Dependencies`**——对当前打开文件所属的包运行 `swift package resolve`。
+- **`Update Package Dependencies`**——对当前打开文件所属的包运行 `swift package update`。
+- **`Reset Package Dependencies`**——对当前打开文件所属的包运行 `swift package reset`。
+- **`Add to Workspace`**——将当前包添加到 VS Code 中的活动工作区。
+- **`Clean Build`**——对当前打开文件所属的包运行 `swift package clean`。
+- **`Open Package.swift`**——打开当前打开文件所属包的 `Package.swift`。
+- **`Use Local Version`**——将包依赖切换为使用该包的本地版本，而不是远程仓库版本。
+- **`Edit Locally`**——使包依赖可在本地编辑，让对该依赖的修改立即生效。
+- **`Revert To Original Version`**——在做过本地修改后，将包依赖恢复为其原始的、未经编辑的状态。
+- **`View Repository`**——在浏览器中打开所选 Swift 包的外部仓库。
 
-- **`Test: Run All Tests`** - Run all the tests across all test targets in the open project.
-- **`Test: Rerun Last Run`** - Repeat the last test run.
-- **`Test: Open Coverage`** - Open the last generated coverage report, if one exists.
-- **`Test: Run All Tests in Parallel`** - Run all tests in parallel. This action only affects XCTests. Swift-testing tests are parallel by default, and their parallelism [is controlled in code](https://developer.apple.com/documentation/testing/parallelization).
+#### 测试
 
-#### Snippets and Scripts
+- **`Test: Run All Tests`**——运行当前打开项目中所有测试 target 里的全部测试。
+- **`Test: Rerun Last Run`**——重复上一次测试运行。
+- **`Test: Open Coverage`**——打开最近一次生成的覆盖率报告（如果存在）。
+- **`Test: Run All Tests in Parallel`**——并行运行所有测试。此操作只影响 XCTest 测试。Swift Testing 测试默认就是并行的，其并行性[在代码中控制](https://developer.apple.com/documentation/testing/parallelization)。
 
-- **`Insert Function Comment`** - Insert a standard comment block for documenting a Swift function in the current file.
-- **`Run Swift Script`** - Run the currently open file, as a Swift script. The file must not be part of a build target. If the file has not been saved it will save it to a temporary file so it can be run.
-- **`Run Swift Snippet`** - If the currently open file is a Swift snippet then run it.
-- **`Debug Swift Snippet`** - If the currently open file is a Swift snippet then debug it.
+#### 代码片段和脚本
 
-#### Diagnostics
+- **`Insert Function Comment`**——在当前文件中插入一个标准注释块，用于为 Swift 函数编写文档。
+- **`Run Swift Script`**——将当前打开的文件作为 Swift 脚本运行。该文件不能属于任何构建 target。如果文件尚未保存，会先将其保存到一个临时文件中，以便运行。
+- **`Run Swift Snippet`**——如果当前打开的文件是一个 Swift 代码片段，则运行它。
+- **`Debug Swift Snippet`**——如果当前打开的文件是一个 Swift 代码片段，则调试它。
 
-- **`Capture Diagnostic Bundle`** - Capture a diagnostic bundle from VS Code, containing logs and information to aid in troubleshooting Swift-related issues.
-- **`Clear Diagnostics Collection`** - Clear all collected diagnostics in the current workspace to start fresh.
-- **`Restart LSP Server`** - Restart the Swift Language Server Protocol (LSP) server for the current workspace.
-- **`Re-Index Project`** - Force a re-index of the project to refresh code completion and symbol navigation support.
+#### 诊断
 
-> 💡 Tip: Commands can be accessed from the VS Code command palette which is common to all VS Code extensions. See the [VS Code documentation about the command palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette) for a more in-depth overview.
+- **`Capture Diagnostic Bundle`**——从 VS Code 中捕获一个诊断包，其中包含有助于排查 Swift 相关问题的日志和信息。
+- **`Clear Diagnostics Collection`**——清除当前工作区中收集到的所有诊断信息，重新开始。
+- **`Restart LSP Server`**——重启当前工作区的 Swift 语言服务器协议（LSP）服务器。
+- **`Re-Index Project`**——强制重新索引项目，以刷新代码补全和符号导航支持。
+
+> 💡 Tip: 可以从 VS Code 的命令面板访问这些命令，命令面板是所有 VS Code 扩展通用的。更深入的概述请参阅 [VS Code 关于命令面板的文档](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette)。

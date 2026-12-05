@@ -1,12 +1,8 @@
-# Result builder methods (ResultBuilderMethods)
+# 结果构建器方法（ResultBuilderMethods）
 
-## Overview
+## 概述
 
-To be useful as a result builder, a result builder type must provide a
-sufficient subset of function-building methods that enable the transformation of
-various statement kinds (`if`, `switch`, `for`..`in`, etc.). The following
-example result builder illustrates the various function-building methods one
-can define:
+要作为结果构建器发挥作用，结果构建器类型必须提供足够的函数构建方法子集，以支持对各类语句（`if`、`switch`、`for`..`in` 等）进行转换。下面的结果构建器示例展示了可以定义的各种函数构建方法：
 
 ```swift
 @resultBuilder

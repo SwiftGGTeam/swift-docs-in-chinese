@@ -2,6 +2,8 @@
 
 创建包发布版本请求所接受的 `metadata` 对象的 JSON Schema。
 
+## 概述
+
 [创建包发布版本请求](<doc:RegistryServerSpecification#4.6.-创建包发布版本>)中的 `metadata` 部分必须是一个 [`PackageRelease`](<doc:#PackageRelease-类型>) 类型的 JSON 对象，其定义见下面的 JSON Schema。
 
 ```json

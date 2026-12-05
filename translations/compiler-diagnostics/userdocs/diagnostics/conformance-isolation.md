@@ -1,10 +1,10 @@
-# Protocol conformances crossing into actor-isolated code (ConformanceIsolation)
+# 跨入 actor 隔离代码的协议遵循（ConformanceIsolation）
 
-## Overview
+## 概述
 
-Protocol conformances crossing into actor-isolated code can cause data races in your program. Resolve this error by ensuring access to isolated state is always done within the actor.
+跨入 actor 隔离代码的协议遵循可能会导致程序中出现数据竞争。要解决这个错误，请确保对隔离状态的访问始终在 actor 内部进行。
 
-When a type conforms to a protocol, any generic code can perform operations on that type through the protocol. If the operations that the type used to satisfy the protocol requirements are actor-isolated, this may result in a diagnostic indicating that the conformance crosses into actor-isolated code. For example:
+当一个类型遵循某个协议时，任何泛型代码都可以通过该协议对这个类型执行操作。如果该类型用来满足协议要求的操作是 actor 隔离的，就可能产生一条诊断，指出该遵循跨入了 actor 隔离的代码。例如：
 
 ```swift
 protocol P {
@@ -17,7 +17,7 @@ struct MyData: P {
 }
 ```
 
-This code will produce an error similar to:
+这段代码会产生类似下面的错误：
 
 ```swift
 @MainActor
@@ -31,9 +31,9 @@ struct MyData: P {
 }
 ```
 
-There are several options for resolving this error, as indicated by the notes:
+正如注释所指出的，有几种方法可以解决这个错误：
 
-* If all of the operations used to satisfy the protocol's requirements are on the same global actor (such as the main actor), the conformance itself can be isolated to that global actor. This allows the conformance to be used inside code running on that actor, but it cannot be used concurrently. A conformance can be isolated to a global actor the same way as anything else in the language, e.g.,
+* 如果用来满足协议要求的所有操作都在同一个全局 actor（例如主 actor）上，那么可以将遵循本身隔离到该全局 actor。这样该遵循就可以在运行于该 actor 上的代码中使用，但不能被并发使用。可以像语言中的其他任何东西一样将遵循隔离到全局 actor，例如：
   ```swift
   @MainActor
   struct MyData: @MainActor P {
@@ -41,7 +41,7 @@ There are several options for resolving this error, as indicated by the notes:
   }
   ```
 
-* If the protocol requirements themselves are meant to always be used from the correct isolation domain (for example, the main actor) but the protocol itself did not describe that requirement, the conformance can be marked with `@preconcurrency`. This approach moves isolation checking into a run-time assertion, which will produce a fatal error if an operation is called without already being on the right actor. A `@preconcurrency` conformance can be written as follows:
+* 如果协议要求本身就是打算始终在正确的隔离域（例如主 actor）中使用的，只是协议本身没有描述这一要求，那么可以用 `@preconcurrency` 来标记这个遵循。这种做法会把隔离检查转移到运行时断言中：如果某个操作在没有处于正确 actor 上的情况下被调用，就会产生致命错误。`@preconcurrency` 遵循可以这样编写：
   ```swift
   @MainActor
   struct MyData: @preconcurrency P {
@@ -49,7 +49,7 @@ There are several options for resolving this error, as indicated by the notes:
   }
   ```
 
-* If the conformance needs to be usable anywhere, then each of the operations used to satisfy its requirements must be marked `nonisolated`. This means that they will not have access to any actor-specific operations or state, because these operations can be called concurrently from anywhere. The result would look like this:
+* 如果该遵循需要能在任何地方使用，那么用来满足其要求的每个操作都必须标记为 `nonisolated`。这意味着它们将无法访问任何特定于 actor 的操作或状态，因为这些操作可以从任何地方被并发调用。结果如下所示：
   ```swift
   @MainActor
   struct MyData: P {
@@ -57,9 +57,9 @@ There are several options for resolving this error, as indicated by the notes:
   }
   ```
 
-## Stored Properties
+## 存储属性
 
-When conforming to a protocol that has read only properties, there is an additional option; defining properties as `nonisolated let`. This makes them immutable and concurrently accessible. For example:
+当遵循一个具有只读属性的协议时，还有一个额外的选择：将属性定义为 `nonisolated let`。这会让它们成为不可变的，并且可以被并发访问。例如：
 
 ```swift
 @MainActor
@@ -71,7 +71,7 @@ class MyModel: ObservableObject, Identifiable {
 }
 ```
 
-By changing `id` from `var` to `nonisolated let`, any generic code that works with `Identifiable` can safely read `id` from any isolation region:
+通过将 `id` 从 `var` 改为 `nonisolated let`，任何使用 `Identifiable` 的泛型代码都可以从任何隔离区域安全地读取 `id`：
 
 ```swift
 @MainActor
@@ -83,4 +83,4 @@ class MyModel: ObservableObject, Identifiable {
 
 ## See Also
 
-- [Isolated conformances](isolated-conformances.md)
+- [隔离遵循](isolated-conformances.md)

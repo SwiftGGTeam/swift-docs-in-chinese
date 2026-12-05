@@ -6,6 +6,8 @@
 
 打印指定包依赖的镜像配置。
 
+## 概述
+
 ```
 package config get-mirror [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

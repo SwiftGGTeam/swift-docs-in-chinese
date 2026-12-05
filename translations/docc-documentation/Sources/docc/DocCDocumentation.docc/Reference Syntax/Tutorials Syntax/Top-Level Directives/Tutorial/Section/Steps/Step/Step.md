@@ -1,16 +1,16 @@
 # ``docc/Step``
 
-Defines an individual task the reader performs within a set of steps on a tutorial page.
+定义读者在教程页面上的一组步骤中执行的单个任务。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use the `Step` directive to define a single task the reader performs within a set of steps  on a tutorial page. Provide text that explains what to do, and provide a code listing , an image, or a video that illustrates the step.
+使用 `Step` 指令，定义读者在教程页面上的一组步骤中执行的单个任务。提供说明要做什么的文本，并提供用来演示该步骤的代码清单、图片或视频。
 
-![A screenshot showing a step on a tutorial page. The step has instructional text and a corresponding image.](2-a)
+![教程页面上某个步骤的屏幕截图。该步骤包含说明文本和对应的图片。](2-a)
 
     @Tutorial(time: 30) {
         @Intro(title: "Creating Custom Sloths") {
@@ -39,13 +39,13 @@ Use the `Step` directive to define a single task the reader performs within a se
         }
     }
 
-- Tip: Don't number steps. Steps are automatically numbered in the rendered documentation.
+- Tip: 不要给步骤编号。渲染后的文档会自动为步骤编号。
 
-### Setting Context for a Step 
+### 为步骤设置上下文
 
-To provide additional context about the step, add text before or after the step.
+要为步骤提供额外的上下文，可以在步骤之前或之后添加文本。
 
-![A screenshot showing a step on a tutorial page. The step is preceded with context-setting text.](2-b)
+![教程页面上某个步骤的屏幕截图。该步骤前面有一段设置上下文的文本。](2-b)
 
     The following steps display your customized sloth view in the preview.
 
@@ -57,27 +57,27 @@ To provide additional context about the step, add text before or after the step.
         }
     }
 
-### Contained Elements
+### 包含的元素
 
-A step contains one the following items:
+步骤包含以下项目之一：
 
-- term ``Code``: A code listing, and optionally a preview of the expected result, reader sees when they reach the step. **(optional)**
-- term ``Image``: An image the reader sees when they reach the step. **(optional)**
-- term ``Video``: A video the reader sees when they reach the step. **(optional)**
+- term ``Code``: 读者进行到该步骤时看到的代码清单，以及可选的预期结果预览。（**可选**）
+- term ``Image``: 读者进行到该步骤时看到的图片。（**可选**）
+- term ``Video``: 读者进行到该步骤时看到的视频。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items can include a step:
+以下项目可以包含步骤：
 
 - ``Steps``
 
 ## Topics
 
-### Displaying Code
+### 显示代码
 
 - ``Code``
 
-### Displaying Media
+### 显示媒体
 
 - ``Image``
 - ``Video``

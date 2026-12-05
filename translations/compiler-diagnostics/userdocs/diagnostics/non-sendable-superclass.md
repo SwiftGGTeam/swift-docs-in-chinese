@@ -1,8 +1,8 @@
-# Unable to conform to Sendable with a non-Sendable superclass (NonSendableSuperclass)
+# 无法在父类非 Sendable 的情况下遵循 Sendable（NonSendableSuperclass）
 
-## Overview
+## 概述
 
-A class cannot conform to `Sendable` when it inherits from a non-Sendable superclass. This prohibition exists because the superclass is free to change its exposed API or internal implementation in ways that would make a `Sendable` conformance unsafe. Consider code like this:
+当一个类继承自一个非 Sendable 的父类时，它不能遵循 `Sendable`。之所以有这条禁令，是因为父类可以自由地修改其公开的 API 或内部实现，而这些修改可能会让 `Sendable` 遵循变得不安全。考虑下面这样的代码：
 
 ```swift
 class MIDIDevice {}
@@ -15,7 +15,7 @@ final class MIDISynth: MIDIDevice, Sendable {}
 //          `- note: a 'Sendable' class cannot inherit from a non-Sendable class
 ```
 
-Since `MIDIDevice` isn't `Sendable`, it is allowed to expose mutable state:
+由于 `MIDIDevice` 不是 `Sendable` 的，它可以公开可变状态：
 
 ```swift
 class MIDIDevice {
@@ -23,15 +23,15 @@ class MIDIDevice {
 }
 ```
 
-`MIDISynth` would inherit `activeNotes`, and treating `MIDISynth` as `Sendable` would allow `activeNotes` to be mutated concurrently, risking a data race.
+`MIDISynth` 会继承 `activeNotes`，而如果将 `MIDISynth` 视为 `Sendable`，就会允许 `activeNotes` 被并发修改，从而带来数据竞争的风险。
 
-Normally, a global actor like `@MainActor` implies `Sendable`, but this is not the case for classes with non-Sendable superclasses for the same reason.
+通常，像 `@MainActor` 这样的全局 actor 意味着 `Sendable`，但出于同样的原因，对于父类非 Sendable 的类，情况并非如此。
 
 ```swift
 @MainActor class MIDISynth: MIDIDevice {} // Not implicitly Sendable!
 ```
 
-If `@MainActor` made `MIDISynth` conform to `Sendable`, `MIDISynth` could be sent to multiple actors, upcast to `MIDIDevice`, and concurrently mutated:
+如果 `@MainActor` 让 `MIDISynth` 遵循了 `Sendable`，那么 `MIDISynth` 就可以被发送到多个 actor，向上转型为 `MIDIDevice`，然后被并发修改：
 
 ```swift
 @MainActor
@@ -44,13 +44,13 @@ func useSynth(_ synth: MIDISynth) {
 }
 ```
 
-However, since `MIDISynth` is *not* allowed to conform to `Sendable`, sending it to a task while still referencing it on the main actor will be an error.
+然而，由于 `MIDISynth` *不*允许遵循 `Sendable`，在主 actor 上仍然引用它的同时将它发送给某个任务就会报错。
 
-## How to fix
+## 如何修复
 
-If you need to send a class that inherits from a non-Sendable superclass, you have a few options:
+如果你需要发送一个继承自非 Sendable 父类的类，有以下几种选择：
 
-- If you wrote the superclass, isolate the superclass to a global actor. Its state is then actor-protected, the base becomes implicitly `Sendable`, and the subclass inherits that conformance:
+- 如果父类是你编写的，就将父类隔离到某个全局 actor。这样它的状态就受到 actor 保护，基类会隐式地成为 `Sendable`，子类也会继承这个遵循：
 
   ```swift
   @MainActor
@@ -61,20 +61,20 @@ If you need to send a class that inherits from a non-Sendable superclass, you ha
   class MIDISynth: MIDIDevice {} // inherits Sendable and @MainActor from MIDIDevice
   ```
 
-- If you don't control the superclass, you may conform with `@unchecked Sendable` if you guarantee the safety of the inherited and subclass state yourself:
+- 如果你无法控制父类，并且你能自行保证继承来的状态和子类状态的安全性，那么可以使用 `@unchecked Sendable` 来遵循：
 
   ```swift
   class MIDISynth: MIDIDevice, @unchecked Sendable {}
   ```
 
-- This option also applies to a global-actor-isolated subclass, but be aware that your subclass can be upcast after being sent, so actor isolation is insufficient to protect the inherited state:
+- 这一选择同样适用于隔离到全局 actor 的子类，但要注意，你的子类在被发送之后可能会被向上转型，因此 actor 隔离并不足以保护继承来的状态：
 
   ```swift
   @MainActor
   class MIDISynth: MIDIDevice, @unchecked Sendable {}
   ```
 
-- Instead of trying to conform to `Sendable`, store the instance of the class that you need to share inside a synchronized container, like `Mutex`:
+- 不去尝试遵循 `Sendable`，而是将你需要共享的类实例存储在一个同步容器中，例如 `Mutex`：
 
   ```swift
   import Synchronization
@@ -88,11 +88,11 @@ If you need to send a class that inherits from a non-Sendable superclass, you ha
 
 ## `NSObject`
 
-An exception is made for directly inheriting from `NSObject`. `NSObject` does not and will not expose mutable stored properties, so direct subclasses are allowed to conform to `Sendable` for Objective-C interoperability.
+直接继承自 `NSObject` 是一个例外。`NSObject` 没有、将来也不会公开可变的存储属性，因此为了与 Objective-C 互操作，其直接子类可以遵循 `Sendable`。
 
 ## See Also
 
-- [Unavailable Sendable conformance (UnavailableSendableConformance)](unavailable-sendable-conformance.md)
-- [SE-0434: Usability of global-actor-isolated types](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0434-global-actor-isolated-types-usability.md)
-- [Sendable Types](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/#Sendable-Types)
-- [Explicit `Sendable` annotations on public type declarations (ExplicitSendable)](explicit-sendable-annotations.md)
+- [不可用的 Sendable 遵循（UnavailableSendableConformance）](unavailable-sendable-conformance.md)
+- [SE-0434：全局 actor 隔离类型的可用性](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0434-global-actor-isolated-types-usability.md)
+- [Sendable 类型](https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/concurrency/#可发送类型)
+- [公开类型声明上的显式 `Sendable` 标注（ExplicitSendable）](explicit-sendable-annotations.md)

@@ -1,10 +1,10 @@
-# Underlying type inference for opaque result types (OpaqueTypeInference)
+# 不透明结果类型的底层类型推断（OpaqueTypeInference）
 
-## Overview
+## 概述
 
-Opaque result types are a useful tool for abstracting the return type of a function or subscript, or type of a property. Although the concrete underlying type of an opaque type is hidden from clients, it is still inferred by the compiler, which enforces certain usage requirements:
+不透明结果类型是一种很有用的工具，可以对函数或下标的返回类型或属性的类型进行抽象。尽管不透明类型的具体底层类型对客户端是隐藏的，但编译器仍然会推断出它，并强制执行某些使用要求：
 
-- Property declarations with opaque types must have an initializer expression or getter, and functions or subscripts returning opaque types must have at least one `return` statement:
+- 具有不透明类型的属性声明必须有初始化表达式或 getter，返回不透明类型的函数或下标必须至少有一条 `return` 语句：
 
 ```swift
 let x: some Equatable // error: property declares an opaque return type, but has no initializer expression from which to infer an underlying type
@@ -23,7 +23,7 @@ func bar() -> some Equatable { // OK
 }
 ```
 
-- The underlying type of an opaque type must be unique. In other words, if a function or subscript returns an opaque type, it must return values of the same underlying type from every `return` statement in its body.
+- 不透明类型的底层类型必须是唯一的。换句话说，如果函数或下标返回一个不透明类型，那么它的主体中每一条 `return` 语句返回的值都必须具有相同的底层类型。
 
 ```swift
 func foo(bar: Bool) -> some Equatable { // error: function declares an opaque return type, but the return statements in its body do not have matching underlying types
@@ -43,7 +43,7 @@ func bar(baz: Bool) -> some Equatable { // OK, both branches of the if statement
 }
 ```
 
-- Functions returning opaque types may be recursive. However, such functions must have at least one `return` statement that returns a concrete underlying type as opposed to the function's own opaque result type. Additionally, recursive calls may not be used to create an infinitely recursive opaque type.
+- 返回不透明类型的函数可以是递归的。不过，这样的函数必须至少有一条 `return` 语句返回具体的底层类型，而不是该函数自身的不透明结果类型。此外，不能利用递归调用来创建无限递归的不透明类型。
 
 ```swift
 func foo(_ x: Int) -> some Equatable { // error: function declares an opaque return type, but has no return statements in its body from which to infer an underlying type
@@ -66,10 +66,10 @@ func bar(_ x: Int) -> some Equatable { // OK, the underlying type can be inferre
 }
 ```
 
-To learn more about opaque result types, see the [Opaque Types][opaque-types] section of _The Swift Programming Language_.
+要进一步了解不透明结果类型，请参阅《Swift 编程语言》中的[不透明类型][opaque-types]一节。
 
 ## See Also
 
-- [Opaque Types][opaque-types]
+- [不透明类型][opaque-types]
 
-[opaque-types]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/opaquetypes
+[opaque-types]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/opaquetypes/

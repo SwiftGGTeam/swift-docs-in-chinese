@@ -6,6 +6,8 @@
 
 打印解析后的依赖图。
 
+## 概述
+
 ```
 package show-dependencies [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

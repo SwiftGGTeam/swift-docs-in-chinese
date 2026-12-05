@@ -1,17 +1,11 @@
-# Stick to the established meaning
+# 遵循既定含义
 
-Stick to the established meaning if you do use a term of art.
+如果确实要使用专业术语，请遵循其既定含义。
 
-## Overview
+## 概述
 
-The only reason to use a technical term rather than a more common
-word is that it *precisely* expresses something that would
-otherwise be ambiguous or unclear.  Therefore, an API should use
-the term strictly in accordance with its accepted meaning.
+使用技术术语而不是更常见的词，唯一的理由是它能*精确地*表达某些否则会含糊或不清楚的内容。因此，API 应该严格按照术语公认的含义来使用它。
 
-* Don't surprise an expert: anyone already familiar with the term
-  will be surprised and probably angered if we appear to have
-  invented a new meaning for it.
+* 不要让专家感到意外：任何已经熟悉该术语的人，如果发现我们似乎为它发明了新的含义，都会感到意外，甚至可能会恼火。
 
-* Don't confuse a beginner: anyone trying to learn the term is
-  likely to do a web search and find its traditional meaning.
+* 不要让初学者感到困惑：任何想要学习该术语的人，很可能会在网上搜索并找到它的传统含义。

@@ -1,10 +1,7 @@
-# Prefer #fileID in production
+# 在生产环境中优先使用 #fileID
 
-If your API will run in production, prefer `#fileID` over alternatives.
+如果你的 API 将在生产环境中运行，优先使用 `#fileID` 而不是其他替代方案。
 
-## Overview
+## 概述
 
-`#fileID` saves space and protects developers' privacy. Use `#filePath` in
-APIs that are never run by end users (such as test helpers and scripts) if
-the full path will simplify development workflows or be used for file I/O.
-Use `#file` to preserve source compatibility with Swift 5.2 or earlier.
+`#fileID` 能节省空间，并保护开发者的隐私。在永远不会由最终用户运行的 API（例如测试辅助工具和脚本）中，如果完整路径能简化开发工作流，或者要用于文件 I/O，就使用 `#filePath`。使用 `#file` 来保持与 Swift 5.2 或更早版本的源代码兼容性。

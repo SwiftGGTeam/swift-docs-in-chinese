@@ -1,8 +1,8 @@
-# Unavailable Sendable conformance (UnavailableSendableConformance)
+# 不可用的 Sendable 遵循（UnavailableSendableConformance）
 
-## Overview
+## 概述
 
-An unavailable sendable conformance is an explicit prohibition on conforming to `Sendable`. It is declared by marking the conformance `unavailable` with the `available` attribute. Like other conformances, unavailable conformances are inherited by subclasses. Providing an unavailable conformance to the `Sendable` protocol states that a type and its subclasses must not conform to `Sendable`:
+不可用的 Sendable 遵循是对遵循 `Sendable` 的显式禁止。声明方式是使用 `available` 特性将该遵循标记为 `unavailable`。与其他遵循一样，不可用的遵循也会被子类继承。为 `Sendable` 协议提供一个不可用的遵循，就表明该类型及其子类都不得遵循 `Sendable`：
 
 ```swift
 class ImageLoader {}
@@ -11,13 +11,13 @@ class ImageLoader {}
 extension ImageLoader: Sendable {}
 ```
 
-Suppose you subclass a type with an unavailable `Sendable` conformance:
+假设你继承了一个带有不可用 `Sendable` 遵循的类型：
 
 ```swift
 final class ThumbnailLoader: ImageLoader, @unchecked Sendable {}
 ```
 
-This results in a warning like:
+这会产生类似这样的警告：
 
 ```
 | final class ThumbnailLoader: ImageLoader, @unchecked Sendable {}
@@ -25,13 +25,13 @@ This results in a warning like:
 |             `- note: 'ThumbnailLoader' inherits unavailable conformance to protocol 'Sendable' from superclass here
 ```
 
-An unavailable `Sendable` conformance means the type does not meet the criteria for `Sendable`, so it would not be safe to treat it or any subclass as `Sendable`. Suppose `ImageLoader` comes from a library with mutable implementation details like an unsynchronized cache, which makes it unsafe to send, so the library author used an unavailable conformance to ensure it's never treated as `Sendable`. Sharing an `ImageLoader` between concurrency domains would be a data race. Your `ThumbnailLoader` subclass inherits these implementation details, so it must not be marked `Sendable` either.
+不可用的 `Sendable` 遵循意味着该类型不满足 `Sendable` 的条件，因此将它或它的任何子类视为 `Sendable` 都是不安全的。假设 `ImageLoader` 来自某个库，它带有可变的实现细节（例如一个未同步的缓存），这使得发送它是不安全的，因此库作者使用了不可用的遵循，以确保它永远不会被视为 `Sendable`。在并发域之间共享一个 `ImageLoader` 会造成数据竞争。你的 `ThumbnailLoader` 子类继承了这些实现细节，所以它也不得被标记为 `Sendable`。
 
-These rules also apply to extensions of types; you shouldn't extend a type to conform to `Sendable` when it was defined with an unavailable `Sendable` conformance. Treating a non-`Sendable` type as `Sendable` will prevent enforcing race safety.
+这些规则同样适用于类型的扩展；如果一个类型在定义时带有不可用的 `Sendable` 遵循，你就不应该通过扩展让它遵循 `Sendable`。将非 `Sendable` 类型视为 `Sendable`，会导致无法强制保证竞争安全。
 
-## Suppressed conformances
+## 抑制遵循
 
-By writing `~Sendable`, a type can suppress inferred `Sendable` conformance without preventing subclasses from adding protections for state and conforming to `Sendable`. A superclass can also use `~Sendable` to let subclasses choose whether to be `Sendable`. 
+通过编写 `~Sendable`，一个类型可以抑制推断出的 `Sendable` 遵循，同时又不妨碍子类为状态添加保护并遵循 `Sendable`。父类也可以使用 `~Sendable`，让子类自行选择是否成为 `Sendable`。
 
 ```swift
 class ImageLoader: ~Sendable {
@@ -43,9 +43,9 @@ final class ThreadSafeImageLoader: ImageLoader, @unchecked Sendable {
 }
 ```
 
-## Sendable wrapper
+## Sendable 包装器
 
-To resolve this warning, instead of trying to make a non-`Sendable` type conform to `Sendable`, create a `Sendable` wrapper that ensures exclusive access, or wrap the type in a `Mutex`, which is `Sendable`.
+要解决这个警告，不要试图让非 `Sendable` 类型遵循 `Sendable`，而是创建一个确保独占访问的 `Sendable` 包装器，或者将该类型包装在本身就是 `Sendable` 的 `Mutex` 中。
 
 ```swift
 actor SendableImageLoader {
@@ -56,14 +56,14 @@ actor SendableImageLoader {
 
 ## See Also
 
-- [Sendable Types][sendable-types]
-- [Implicit Conformance to a Protocol][implicit-conformance]
-- [SE-0518: ~Sendable for explicitly marking non-Sendable types][SE-0518]
-- [SE-0337: Incremental migration to concurrency checking][SE-0337]
-- [SE-0364: Warning for Retroactive Conformances of External Types][SE-0364]
+- [Sendable 类型][sendable-types]
+- [隐式遵循协议][implicit-conformance]
+- [SE-0518：用 ~Sendable 显式标记非 Sendable 类型][SE-0518]
+- [SE-0337：向并发检查的渐进式迁移][SE-0337]
+- [SE-0364：针对外部类型追溯遵循的警告][SE-0364]
 
-[sendable-types]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/#Sendable-Types
-[implicit-conformance]: https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols/#Implicit-Conformance-to-a-Protocol
+[sendable-types]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/concurrency/#可发送类型
+[implicit-conformance]: https://docs.swiftgg.team/latest/documentation/the-swift-programming-language/protocols/#对协议的隐式遵循
 [SE-0518]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0518-tilde-sendable.md
 [SE-0337]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0337-support-incremental-migration-to-concurrency-checking.md#sendable-conformance-status
 [SE-0364]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0364-retroactive-conformance-warning.md

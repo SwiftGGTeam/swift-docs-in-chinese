@@ -1,22 +1,22 @@
 # ``docc/Videos``
 
-Displays a set of video links in the resources section of a tutorial's table of contents page.
+在教程目录页面的资源部分显示一组视频链接。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - destination: A URL to a page of related videos. **(required)**
+    - destination: 指向相关视频页面的 URL。（**必需**）
 
-## Overview
+## 概述
 
-Use the `Videos` directive to add links to related videos in the Resources section at the bottom of your tutorial's table of contents page.
+使用 `Videos` 指令，在教程目录页面底部的资源部分添加指向相关视频的链接。
 
-DocC renders the URL you specify in the `destination` parameter as a "Watch videos" link at the bottom of the sample code section. Within the directive, add descriptive text and, optionally, use standard Markdown syntax to provide links to one or more more specific videos.
+DocC 会将你在 `destination` 参数中指定的 URL 渲染为示例代码部分底部的“Watch videos”链接。在该指令中添加描述性文本，也可以选择使用标准 Markdown 语法，提供指向一个或多个具体视频的链接。
 
 
-A single "Watch videos" link:
+单个“Watch videos”链接：
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -33,7 +33,7 @@ A single "Watch videos" link:
 }
 ````
 
-A "Watch videos" link with additional specific video links: 
+一个“Watch videos”链接，外加若干具体的视频链接：
 
 ```
 @Tutorials(name: "SlothCreator") {
@@ -54,11 +54,11 @@ A "Watch videos" link with additional specific video links:
 }
 ````
 
-You can include video links alongside other types of resources, like ``Documentation``,  ``Downloads``, ``Forums``, and ``SampleCode``.
+你可以将视频链接与其他类型的资源放在一起，比如 ``Documentation``、``Downloads``、``Forums`` 和 ``SampleCode``。
 
-### Containing Elements
+### 容器元素
 
-The following items can contain video resources:
+以下项目可以包含视频资源：
 
 * ``Resources``
 

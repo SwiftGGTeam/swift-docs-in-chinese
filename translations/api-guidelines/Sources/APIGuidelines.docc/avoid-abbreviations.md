@@ -1,10 +1,9 @@
-# Avoid abbreviations
+# 避免缩写
 
-Avoid abbreviations.
+避免使用缩写。
 
-## Overview
+## 概述
 
-Abbreviations, especially non-standard ones, are effectively terms-of-art, because understanding depends on correctly translating them into their non-abbreviated forms.
+缩写，尤其是非标准的缩写，实际上就是专业术语，因为理解它们取决于能否正确地将其还原为非缩写形式。
 
-> The intended meaning for any abbreviation you use should be
-> easily found by a web search.
+> 你使用的任何缩写，其预期含义都应该能通过网络搜索轻松找到。

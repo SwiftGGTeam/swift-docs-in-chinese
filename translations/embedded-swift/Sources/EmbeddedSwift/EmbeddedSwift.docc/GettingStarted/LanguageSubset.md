@@ -1,28 +1,30 @@
-# Reviewing the language subset
+# 了解语言子集
 
-Learn about the Embedded Swift language subset compared to full Swift.
+了解嵌入式 Swift 语言子集与完整 Swift 的区别。
 
-Embedded Swift is a subset of the Swift language, and some features are not available in Embedded Swift. This is necessary in order to achieve small binaries with effective dead-code elimination and minimized system dependencies.
+## 概述
 
-That said, *the vast majority* of the Swift language works exactly the same in Embedded Swift. This includes generics, protocols, enums with associated values, tuples, optionals, classes (instances are allocated on the heap and refcounted just like in regular Swift), inheritance, runtime polymorphism, arrays (heap-allocated copy-on-write just like in regular Swift) and much more.
+嵌入式 Swift 是 Swift 语言的一个子集，某些特性在嵌入式 Swift 中不可用。这样做是为了生成体积小的二进制文件，有效地消除死代码，并尽量减少系统依赖。
 
-Note that there are no behavior changes in Embedded Swift compared to full Swift, and Embedded Swift is strictly a *subset* and not a *dialect*. Any code compatible with Embedded Swift will also compile and have the same semantics in full Swift.
+尽管如此，Swift 语言中*绝大部分*内容在嵌入式 Swift 中的工作方式完全相同。这包括泛型、协议、带关联值的枚举、元组、可选类型、类（实例在堆上分配并进行引用计数，与常规 Swift 一样）、继承、运行时多态、数组（在堆上分配并采用写时复制，与常规 Swift 一样）等等。
 
-## Code-level features that are not available
+注意，与完整 Swift 相比，嵌入式 Swift 没有任何行为上的变化，它严格来说是一个*子集*，而不是一种*方言*。任何与嵌入式 Swift 兼容的代码，在完整 Swift 中也都能编译，并且具有相同的语义。
 
-- **Not available**: Runtime reflection (`Mirror` APIs).
-- **Not available**: Calling generic functions on values of protocol type ("existentials"). See <doc:Existentials> for details.
-- **Not available**: Standard library types that rely on the above, for example `Codable`, are not allowed.
-- **Not available**: Printing and stringification of arbitrary types (which is achieved through reflection in desktop Swift).
-- **Not available**: Using non-final generic class methods. See <doc:NonFinalGenericMethods> for details on this.
-- **Not available**: Weak and unowned references are not allowed (unsafe unowned references *are* available).
+## 不可用的代码层面特性
 
-## Compilation facilities that are not available
+- **不可用**：运行时反射（`Mirror` API）。
+- **不可用**：在协议类型的值（“存在类型”）上调用泛型函数。详情请参阅 <doc:Existentials>。
+- **不可用**：依赖上述特性的标准库类型（例如 `Codable`）不允许使用。
+- **不可用**：打印任意类型以及将其转换为字符串（在桌面版 Swift 中，这是通过反射实现的）。
+- **不可用**：使用非 final 的泛型类方法。详情请参阅 <doc:NonFinalGenericMethods>。
+- **不可用**：不允许使用弱引用和无主引用（unsafe 无主引用*可以*使用）。
 
-- **Not available**: Library Evolution (stable ABI), and facilities that requires Library Evolution (for example, internal module imports)
-- **Not available**: Objective-C interoperability
-- **Not available**: Builds without WMO (whole module optimization)
+## 不可用的编译设施
 
-## Further resources
+- **不可用**：库演进（稳定 ABI），以及需要库演进的设施（例如 internal 模块导入）
+- **不可用**：Objective-C 互操作
+- **不可用**：不启用 WMO（全模块优化）的构建
 
-The above lists are describing features that are removed from Embedded Swift *by design*. Since Embedded Swift is currently an experimental preview, there might also be  features that are not yet implemented. See the in-development status at <doc:Status>.
+## 更多资源
+
+上面列出的是嵌入式 Swift *有意*移除的特性。由于嵌入式 Swift 目前是实验性预览版，可能还有一些特性尚未实现。开发中的状态请参阅 <doc:Status>。

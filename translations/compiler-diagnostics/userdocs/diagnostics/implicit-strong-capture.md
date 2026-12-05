@@ -1,10 +1,10 @@
-# Implicit strong captures of weak capture list items (ImplicitStrongCapture)
+# 弱捕获列表项的隐式强捕获（ImplicitStrongCapture）
 
-## Overview
+## 概述
 
-When you use a `weak` or `unowned` capture list item in a closure, but that object is implicitly captured as a strong reference in an outer escaping closure, the compiler emits a warning. This warning highlights cases that can cause unexpected reference cycles or unintended object lifetime extension.
+当你在闭包中使用了 `weak` 或 `unowned` 捕获列表项，但该对象却在外层的逃逸闭包中被隐式地以强引用捕获时，编译器会发出警告。这条警告会突出显示那些可能导致意外循环引用或意外延长对象生命周期的情况。
 
-For example, consider a hypothetical `DataService` class that uses a callback-based API to fetch data from the network, store the response model into a cache, and finally notify clients of an update:
+例如，考虑一个假想的 `DataService` 类，它使用基于回调的 API 从网络获取数据，将响应模型存入缓存，最后通知客户端有更新：
 
 ```swift
 final class DataService: Sendable {
@@ -19,7 +19,7 @@ final class DataService: Sendable {
 }
 ```
 
-Here, `self` might appear to be weakly retained during the call to `fetch`, since it's only captured weakly in the inner closure. However, the presence of the capture list item causes the outer closure to capture a strong reference to `self`. To highlight this, the compiler emits a warning noting the ownership mismatch:
+在这里，`self` 看起来似乎在调用 `fetch` 期间被弱持有，因为它只在内层闭包中被弱捕获。然而，捕获列表项的存在会使外层闭包捕获一个对 `self` 的强引用。为了突出这一点，编译器会发出一条警告，指出所有权不匹配：
 
 ```
 | final class DataService: Sendable {
@@ -35,4 +35,4 @@ Here, `self` might appear to be weakly retained during the call to `fetch`, sinc
 |       }
 ```
 
-To resolve the warning, add an explicit capture list item to the outer closure specifying the intended ownership. You can also silence the warning by explicitly assigning a value to the inner closure's capture list item (e.g. `[weak x = x]`).
+要消除这条警告，请为外层闭包添加一个显式的捕获列表项，指定你想要的所有权。你也可以通过显式地为内层闭包的捕获列表项赋值（例如 `[weak x = x]`）来消除这条警告。

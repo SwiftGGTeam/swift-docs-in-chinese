@@ -1,25 +1,18 @@
-# Command-line program with its main in Swift
+# 主入口在 Swift 中的命令行程序
 
-Build a Java command-line program whose entry point is implemented in Swift.
+构建一个入口点用 Swift 实现的 Java 命令行程序。
 
-## Overview
+## 概述
 
-> Note: The instructions here work, but we are still smoothing out the
-> interoperability story.
+> Note: 这里的说明是可行的，但我们仍在完善互操作的整体方案。
 
-In this example the program starts in the JVM: a Java class declares a `native`
-method, and Swift provides its implementation. This walks through the four pieces
-you need: the Java class that loads a native Swift library and declares the `native`
-entry point, a SwiftPM dynamic library product, the Swift implementation of that
-entry point, and the command line invocation that ties them together.
+在这个示例中，程序从 JVM 中启动：一个 Java 类声明了一个 `native` 方法，由 Swift 提供它的实现。本文将逐一介绍你需要的四个部分：加载原生 Swift 库并声明 `native` 入口点的 Java 类、一个 SwiftPM 动态库产品、该入口点的 Swift 实现，以及将它们串联起来的命令行调用。
 
-(If instead you want a Swift executable that starts a JVM to call Java APIs, see
-`Samples/JavaProbablyPrime` and <doc:FeaturesJavaKitMacros>.)
+（如果你想要的是一个启动 JVM 来调用 Java API 的 Swift 可执行程序，请参阅 `Samples/JavaProbablyPrime` 和 <doc:FeaturesJavaKitMacros>。）
 
-### 1. Create a Java class to wrap the Swift library
+### 1. 创建一个包装 Swift 库的 Java 类
 
-First, define a Java class that loads your native Swift library and declares a
-`native` entry point into the Swift code:
+首先，定义一个 Java 类，用它加载你的原生 Swift 库，并声明一个进入 Swift 代码的 `native` 入口点：
 
 ```java
 package org.swift.javakit;
@@ -37,18 +30,15 @@ public class HelloSwiftMain {
 }
 ```
 
-Compile this into a `.class` file with `javac` before you build the Swift half:
+在构建 Swift 部分之前，先用 `javac` 将它编译为 `.class` 文件：
 
 ```bash
 javac Java/src/org/swift/javakit/HelloSwiftMain.java
 ```
 
-### 2. Create a Swift library
+### 2. 创建 Swift 库
 
-The Java class created above loads a native library `HelloSwift` that needs to
-contain a definition of the `main` method in the class
-`org.swift.javakit.HelloSwiftMain`. `HelloSwift` should be defined as a SwiftPM
-dynamic library product:
+上面创建的 Java 类会加载一个原生库 `HelloSwift`，这个库需要包含 `org.swift.javakit.HelloSwiftMain` 类中 `main` 方法的定义。`HelloSwift` 应当定义为一个 SwiftPM 动态库产品：
 
 ```swift
   products: [
@@ -60,7 +50,7 @@ dynamic library product:
   ]
 ```
 
-with an associated target that depends on `SwiftJava`:
+并带有一个依赖 `SwiftJava` 的关联 target：
 
 ```swift
   .target(
@@ -71,13 +61,9 @@ with an associated target that depends on `SwiftJava`:
      ])
 ```
 
-### 3. Implement the native Java method in Swift
+### 3. 用 Swift 实现 Java 原生方法
 
-Implementations of `native` methods live in an `@JavaImplementation` extension of the
-Swift wrapper for the Java class. Declare the wrapper with `@JavaClass`, list the
-`native` methods in a `NativeMethods` protocol, and mark each implementation with
-`@JavaMethod`. A `static native` method is implemented by a `static func` that takes
-an `environment: JNIEnvironment` parameter:
+`native` 方法的实现位于该 Java 类的 Swift 包装类型的一个 `@JavaImplementation` 扩展中。使用 `@JavaClass` 声明包装类型，在一个 `NativeMethods` 协议中列出 `native` 方法，并用 `@JavaMethod` 标记每个实现。`static native` 方法由一个接受 `environment: JNIEnvironment` 参数的 `static func` 来实现：
 
 ```swift
 import SwiftJava
@@ -99,18 +85,13 @@ extension HelloSwiftMain: HelloSwiftMainNativeMethods {
 }
 ```
 
-> Important: use `@JavaMethod static func` here, not `@JavaStaticMethod`.
-> `@JavaStaticMethod` declares a Java static method that Swift *calls*;
-> `@JavaImplementation` + `@JavaMethod` *provides* the implementation of a Java
-> `native` method.
+> Important: 这里要使用 `@JavaMethod static func`，而不是 `@JavaStaticMethod`。`@JavaStaticMethod` 声明的是一个由 Swift *调用*的 Java 静态方法；而 `@JavaImplementation` + `@JavaMethod` 是为 Java `native` 方法*提供*实现。
 
-Build this library with `swift build`, then find the directory containing the
-resulting shared library (`libHelloSwift.dylib`, `libHelloSwift.so`, or
-`HelloSwift.dll`, depending on platform). It is usually in `.build/debug/`.
+使用 `swift build` 构建这个库，然后找到包含所生成共享库（根据平台不同，为 `libHelloSwift.dylib`、`libHelloSwift.so` 或 `HelloSwift.dll`）的目录。它通常位于 `.build/debug/` 中。
 
-### 4. Putting it all together
+### 4. 整合所有部分
 
-Finally, run the program on the command line:
+最后，在命令行中运行程序：
 
 ```bash
 java -cp Java/src \
@@ -118,14 +99,11 @@ java -cp Java/src \
   org.swift.javakit.HelloSwiftMain -v argument
 ```
 
-This prints the command-line arguments `-v` and `argument` as seen by Swift.
+这会打印出 Swift 所看到的命令行参数 `-v` 和 `argument`。
 
-### Bonus: Swift argument parser
+### 附加内容：Swift argument parser
 
-The easiest way to process the arguments Java hands you is the
-[Swift argument parser library](https://github.com/apple/swift-argument-parser).
-Declare a `ParsableCommand` and parse into it from the native method's
-implementation:
+处理 Java 传给你的参数，最简单的方式是使用 [Swift argument parser 库](https://github.com/apple/swift-argument-parser)。声明一个 `ParsableCommand`，然后在原生方法的实现中将参数解析到其中：
 
 @TabNavigator {
    @Tab("Swift") {
@@ -136,12 +114,9 @@ implementation:
    }
 }
 
-Note that the command is a separate `ParsableCommand` type rather than the
-`@JavaClass` wrapper itself: the wrapper is a class backed by a Java instance,
-so it cannot also satisfy `ParsableCommand`'s value semantics.
+注意，这个命令是一个单独的 `ParsableCommand` 类型，而不是 `@JavaClass` 包装类型本身：包装类型是一个由 Java 实例支撑的类，因此它无法同时满足 `ParsableCommand` 的值语义。
 
-`Samples/JavaKitSampleApp` contains this example, along with runtime tests that
-call the Java entry point and check the parsed result.
+`Samples/JavaKitSampleApp` 包含这个示例，以及调用 Java 入口点并检查解析结果的运行时测试。
 
 ## See Also
 

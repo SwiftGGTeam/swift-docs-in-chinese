@@ -1,22 +1,22 @@
-# Explicit `Sendable` annotations on public type declarations (ExplicitSendable)
+# 公开类型声明上的显式 `Sendable` 标注（ExplicitSendable）
 
-Adds a warning for any public types without a `Sendable` annotation.
+为所有没有 `Sendable` 标注的公开类型添加一条警告。
 
-## Overview
+## 概述
 
-When enabled, the compiler will emit a warning if a public type has none of the following:
-  - A conformance to `Sendable` protocol;
-  - An unavailable conformance to `Sendable` protocol;
-  - `~Sendable` conformance to suppress the inference.
+启用后，如果某个公开类型不具备以下任何一项，编译器就会发出警告：
+  - 对 `Sendable` 协议的遵循；
+  - 对 `Sendable` 协议的不可用遵循；
+  - 用于抑制推断的 `~Sendable` 遵循。
 
-For example, given a simple public type:
+例如，对于这样一个简单的公开类型：
 ```
 public struct S {
     let x: Int
 }
 ```
 
-As it has no `Sendable` annotations, this diagnostic group will add the following warning:
+由于它没有任何 `Sendable` 标注，这个诊断组会添加以下警告：
 ```
 1 | public struct S {
   |               |- warning: public struct 'S' does not specify whether it is 'Sendable' or not [#ExplicitSendable]

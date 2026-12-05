@@ -1,14 +1,14 @@
-# Getting Started
+# 入门
 
-Install the Swift toolchain, Android NDK, and Swift SDK for Android
+安装 Swift 工具链、Android NDK 以及 Swift SDK for Android
 
-## Overview
+## 概述
 
-Development requires three components:
+开发需要三个组件：
 
-1. **Swift Toolchain** -- install with [swiftly](https://github.com/swiftlang/swiftly): `swiftly install latest`
-2. **Android NDK** -- download from [developer.android.com](https://developer.android.com/ndk/downloads) (r27d+ recommended)
-3. **Swift SDK for Android** -- install with `swift sdk install` (see [swift.org](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html))
+1. **Swift 工具链**——使用 [swiftly](https://github.com/swiftlang/swiftly) 安装：`swiftly install latest`
+2. **Android NDK**——从 [developer.android.com](https://developer.android.com/ndk/downloads) 下载（推荐 r27d 及以上版本）
+3. **Swift SDK for Android**——使用 `swift sdk install` 安装（参阅 [swift.org](https://swift.swiftgg.team/documentation/articles/swift-sdk-for-android-getting-started.html)）
 
 ## Hello World
 
@@ -20,9 +20,9 @@ $ adb shell /data/local/tmp/HelloWorld
 Hello, world!
 ```
 
-## Target triples
+## 目标三元组
 
-| Architecture | Triple |
+| 架构 | 三元组 |
 |---|---|
 | ARM64 | `aarch64-unknown-linux-android28` |
 | ARM32 | `armv7-unknown-linux-androideabi28` |

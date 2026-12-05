@@ -1,35 +1,35 @@
-# Trying out Embedded Swift on macOS
+# 在 macOS 上试用嵌入式 Swift
 
-Build a simple program for your host OS with Embedded Swift.
+使用嵌入式 Swift 为你的主机操作系统构建一个简单的程序。
 
-## Overview
+## 概述
 
-While desktop operating systems like macOS and Linux are not the typical targets for Embedded Swift, you **absolutely can** build code for them using the Embedded Swift mode. This is useful for experimentation, trying out Embedded Swift, or to be able to iterate fast on an idea for some code that doesn't really need the physical device to work.
+虽然 macOS 和 Linux 这样的桌面操作系统并不是嵌入式 Swift 的典型目标，但你**完全可以**使用嵌入式 Swift 模式为它们构建代码。这对于做实验、试用嵌入式 Swift，或者针对某段并不真正需要实体设备就能运行的代码快速迭代想法都很有用。
 
-The simplest program in Embedded Swift can just be a regular "Hello, World":
+嵌入式 Swift 中最简单的程序就是一个普通的“Hello, World”：
 
 ```swift
 // HelloEmbedded.swift
 print("Hello, Embedded Swift 😊")
 ```
 
-And building it into an executable can be done by calling the `swiftc` compiler directly, but we'll want to add flags to enable Embedded Swift, and also Whole Module Optimization.
+直接调用 `swiftc` 编译器就可以将它构建成可执行文件，不过我们需要添加一些标志来启用嵌入式 Swift，同时启用全模块优化（Whole Module Optimization）。
 
 ```shell
 $ swiftc HelloEmbedded.swift -o HelloEmbedded -enable-experimental-feature Embedded -wmo
 ```
 
-This will produce a regular executable binary, and we can execute it right away:
+这样会生成一个普通的可执行二进制文件，我们可以立即运行它：
 
 ```shell
 $ ./HelloEmbedded
 Hello, Embedded Swift 😊
 ```
-Hooray! Our first *host-side* Embedded Swift program is working!
+好极了！我们的第一个*主机端*嵌入式 Swift 程序成功运行了！
 
-## Details
+## 细节
 
-Looking closer, this binary *does not actually depend on the Swift runtime in the OS* (all Embedded Swift binaries carry their runtime+stdlib dependencies within), but it is still a *dynamically-linked executable*, so it's not fully standalone in the embedded sense:
+仔细观察会发现，这个二进制文件*实际上并不依赖操作系统中的 Swift 运行时*（所有嵌入式 Swift 二进制文件都自带其运行时和标准库依赖），但它仍然是一个*动态链接的可执行文件*，因此从嵌入式的意义上说，它并不是完全独立的：
 
 ```shell
 $ otool -L HelloEmbedded
@@ -37,7 +37,7 @@ HelloEmbedded:
         /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1000.0.0)
 ```
 
-However, the singular object file that was used to build this executable was produced by the compiler in the same fashion that a real embedded build would. If we ask the compiler and linker to minimize the size of the outputs and to remove any unused code, we can observe that the binary has no dependencies other than `putchar` from `libSystem` and that the machine code section is very small (176 bytes in the `__text` section):
+不过，用于构建这个可执行文件的那个唯一的目标文件，是由编译器以与真正的嵌入式构建相同的方式生成的。如果我们要求编译器和链接器尽量减小输出的体积并移除所有未使用的代码，就可以看到，这个二进制文件除了 `libSystem` 中的 `putchar` 之外没有任何其他依赖，而且机器码段非常小（`__text` 段中只有 176 字节）：
 
 ```shell
 $ swiftc HelloEmbedded.swift -o HelloEmbedded -enable-experimental-feature Embedded -wmo -Osize -Xlinker -dead_strip
@@ -51,7 +51,7 @@ Segment __TEXT: 16384
 ...
 ```
 
-In contrast, if compiled without the Embedded Swift flags, we can see the dependencies on the Swift runtime in the OS:
+相比之下，如果不使用嵌入式 Swift 标志进行编译，我们就能看到它对操作系统中 Swift 运行时的依赖：
 
 ```shell
 $ swiftc HelloEmbedded.swift -o HelloEmbedded
@@ -63,9 +63,9 @@ HelloEmbedded:
         /usr/lib/swift/libswiftSwiftOnoneSupport.dylib (compatibility version 1.0.0, current version 0.0.0)
 ```
 
-## Where to go next
+## 下一步
 
-- The [Embedded Swift Vision Document](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md) will give you an overview of the approaches and goals of Embedded Swift, and also what exactly is in the Embedded Swift language subset.
-- The [collection of Embedded Swift example projects](https://github.com/swiftlang/swift-embedded-examples) on GitHub shows on which embedded devices can Swift work today, and the examples can also be used as templates for your own projects.
-- The [Tools page](https://www.swift.org/tools/#editors) has guides for setting up Swift integration in your editor to enable features like indexing, autocomplete, jump-to-definition, and others.
-- The [Swift forums](https://forums.swift.org/) are the best place to ask questions, give feedback or share your cool projects.
+- [嵌入式 Swift 愿景文档](https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md)会向你概述嵌入式 Swift 的方法和目标，以及嵌入式 Swift 语言子集究竟包含哪些内容。
+- GitHub 上的[嵌入式 Swift 示例项目集](https://github.com/swiftlang/swift-embedded-examples)展示了 Swift 如今可以在哪些嵌入式设备上运行，这些示例也可以用作你自己项目的模板。
+- [工具页面](https://swift.swiftgg.team/tools/#editors)提供了在编辑器中设置 Swift 集成的指南，以启用索引、自动补全、跳转到定义等功能。
+- [Swift 论坛](https://forums.swift.org/)是提问、反馈意见或分享你的酷炫项目的最佳去处。

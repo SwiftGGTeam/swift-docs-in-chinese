@@ -1,12 +1,12 @@
-# Always enabled availability domains (AlwaysAvailableDomain)
+# 始终启用的可用性域（AlwaysAvailableDomain）
 
-Warnings that identify `@available` attributes and `if #available` statements that reference custom availability domains which have been permanently enabled.
+用于识别引用了已被永久启用的自定义可用性域的 `@available` 特性和 `if #available` 语句的警告。
 
-## Overview
+## 概述
 
-Custom availability domains (which are an experimental feature gated by `-enable-experimental-feature CustomAvailability`) may be declared as "permanently enabled" which indicates that the domain is known available at compile time and can never become unavailable in a different configuration. This state is useful for representing feature flags for features which have become permanently enabled.
+自定义可用性域（这是一项实验性特性，需要通过 `-enable-experimental-feature CustomAvailability` 开启）可以被声明为“永久启用”，这表示该域在编译时已知可用，并且在任何其他配置下都不会变为不可用。这种状态适合用来表示那些已被永久启用的特性所对应的特性开关。
 
-Restricting a region of code to only being available in a permanently enabled availability domain will result in diagnostics that suggest the removal of the restriction. For example:
+如果把某个代码区域限制为仅在某个永久启用的可用性域中可用，编译器就会产生诊断，建议你移除这个限制。例如：
 
 ```
 @available(MyFeature) // warning: '@available' has no effect because 'PermanentlyEnabled' is always available

@@ -1,17 +1,17 @@
 # ``docc/Justification``
 
-Displays text that explains why a chosen multiple-choice answer is either correct or incorrect. 
+显示一段文本，解释所选的多项选择答案为何正确或错误。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
 - Parameters:
-    - reaction: Text that clearly and succinctly indicates whether the answer is correct or incorrect, for example "Correct!" or "Sorry, try again." **(required)**
+    - reaction: 清晰简洁地表明答案正确与否的文本，例如“Correct!”或“Sorry, try again.”。（**必需**）
 
-## Overview
+## 概述
 
-Use the `Justification` directive to display a response when the reader chooses an answer in a multiple-choice assessment question in a tutorial. Use the `reaction` parameter to briefly indicate whether the choice is correct or incorrect. Then, provide some more descriptive text that explains why. In the case of an incorrect answer, consider also providing a hint so the reader can try again. 
+当读者在教程的多项选择评估题中选择一个答案时，使用 `Justification` 指令显示反馈。使用 `reaction` 参数简要表明该选项正确与否。然后，提供一些更具描述性的文本来解释原因。如果答案错误，可以考虑同时提供一条提示，让读者可以再试一次。
 
 ```
 @Tutorial(time: 30) {
@@ -37,9 +37,9 @@ Use the `Justification` directive to display a response when the reader chooses 
 }
 ```
 
-### Containing Elements
+### 容器元素
 
-The following items must include a justification:
+以下项目必须包含解释：
 
 - ``Choice``
 

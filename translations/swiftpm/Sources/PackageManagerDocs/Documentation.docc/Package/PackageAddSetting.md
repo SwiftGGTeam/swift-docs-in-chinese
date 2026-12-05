@@ -6,6 +6,8 @@
 
 向清单中添加一个新设置。
 
+## 概述
+
 ```
 package add-setting [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

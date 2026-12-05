@@ -1,13 +1,13 @@
-# Unsafe mutable global and static variables (MutableGlobalVariable)
+# 不安全的可变全局变量和静态变量（MutableGlobalVariable）
 
 
-## Overview
+## 概述
 
-Mutable global and static variables that can be accessed from anywhere can cause data races in your program. Resolve this error by making the state immutable or protecting it with a global actor.
+可以从任何地方访问的可变全局变量和静态变量，可能会导致程序中出现数据竞争。要解决这个错误，请将状态改为不可变，或者用全局 actor 来保护它。
 
-Concurrency checking prohibits mutable global and static variables that are `nonisolated` because they can be accessed from arbitrary concurrency domains at once and lead to data races.
+并发检查禁止 `nonisolated` 的可变全局变量和静态变量，因为它们可以同时从任意并发域中被访问，从而导致数据竞争。
 
-For example:
+例如：
 
 ```swift
 struct Constants {
@@ -15,7 +15,7 @@ struct Constants {
 }
 ```
 
-Building this code with complete concurrency checking will point out the unsafe static variable:
+在完整并发检查下构建这段代码，编译器会指出这个不安全的静态变量：
 
 ```
 | struct Constants {
@@ -26,15 +26,15 @@ Building this code with complete concurrency checking will point out the unsafe 
 |              `- note: disable concurrency-safety checks if accesses are protected by an external synchronization mechanism
 ```
 
-If the type of the variable conforms to `Sendable` and the value is never changed, a common fix is to change the `var` to a `let` to make the state immutable. Immutable state is safe to access concurrently!
+如果该变量的类型遵循 `Sendable`，并且它的值从不改变，那么常见的修复方法是把 `var` 改为 `let`，使状态不可变。不可变状态可以安全地被并发访问！
 
-If you carefully access the global variable in a way that cannot cause data races, such as by wrapping all accesses in an external synchronization mechanism like a lock or a dispatch queue, you can apply `nonisolated(unsafe)` to opt out of concurrency checking:
+如果你谨慎地以不会导致数据竞争的方式访问这个全局变量，例如将所有访问都包裹在锁或调度队列等外部同步机制中，那么你可以使用 `nonisolated(unsafe)` 来选择退出并发检查：
 
 ```swift
   nonisolated(unsafe) static var value = 10
 ```
 
-Now consider a static variable with a type that does not conform to `Sendable`:
+现在考虑一个类型不遵循 `Sendable` 的静态变量：
 
 ```swift
 class MyModel {
@@ -44,7 +44,7 @@ class MyModel {
 }
 ```
 
-This code is also diagnosed under complete concurrency checking. Even though the `shared` variable is a `let` constant, the `MyModel` type is not `Sendable`, so it could have mutable stored properties. A common fix in this case is to isolate the variable to the main actor:
+在完整并发检查下，这段代码同样会被诊断。尽管 `shared` 变量是一个 `let` 常量，但 `MyModel` 类型不是 `Sendable` 的，因此它可能拥有可变的存储属性。这种情况下常见的修复方法是将该变量隔离到主 actor：
 
 ```swift
 class MyModel {
@@ -53,7 +53,7 @@ class MyModel {
 }
 ```
 
-Alternatively, isolate the `MyModel` class to the main actor, which will also make the type `Sendable` because the main actor protects access to all mutable state:
+或者，将 `MyModel` 类隔离到主 actor，这也会使该类型成为 `Sendable` 的，因为主 actor 会保护对所有可变状态的访问：
 
 ```swift
 @MainActor

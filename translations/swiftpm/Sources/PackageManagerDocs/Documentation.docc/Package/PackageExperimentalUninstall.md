@@ -6,6 +6,8 @@
 
 提供卸载先前通过 `swift package experimental-install` 安装的可执行产品的功能。
 
+## 概述
+
 ```
 package experimental-uninstall
   [--package-path=<package-path>] [--cache-path=<cache-path>]

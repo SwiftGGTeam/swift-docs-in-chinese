@@ -1,12 +1,12 @@
-# Take extra care with unconstrained polymorphism
+# 格外注意不受约束的多态
 
-Take extra care with unconstrained polymorphism to avoid ambiguities in overload sets.
+格外注意不受约束的多态，以避免重载集合中出现歧义。
 
-## Overview
+## 概述
 
-Unconstrained polymorphism includes types such as `Any`, `AnyObject`, and unconstrained generic parameters.
+不受约束的多态包括 `Any`、`AnyObject` 以及不受约束的泛型参数等类型。
 
-⛔ For example, consider this overload set:
+⛔ 例如，考虑这个重载集合：
 
 ```swift
 struct Array<Element> {
@@ -20,20 +20,16 @@ struct Array<Element> {
 }
 ```
 
-These methods form a semantic family, and the argument types
-appear at first to be sharply distinct.  However, when `Element`
-is `Any`, a single element can have the same type as a sequence of
-elements.
+这些方法构成一个语义族，而且参数类型乍看起来截然不同。但是，当 `Element` 是 `Any` 时，单个元素可能与元素序列具有相同的类型。
 
-⛔ Because `Element` can be `Any`, this call is ambiguous between the two overloads:
+⛔ 由于 `Element` 可以是 `Any`，这个调用在两个重载之间存在歧义：
 
 ```swift
 var values: [Any] = [1, "a"]
 values.append([2, 3, 4]) // [1, "a", [2, 3, 4]] or [1, "a", 2, 3, 4]?
 ```
 
-✅ To eliminate the ambiguity, name the second overload more
-explicitly.
+✅ 为了消除歧义，应该更明确地命名第二个重载。
 
 ```swift
 struct Array {
@@ -47,6 +43,4 @@ struct Array {
 }
 ```
 
-Notice how the new name better matches the documentation comment.
-In this case, the act of writing the documentation comment
-actually brought the issue to the API author's attention.
+注意新名称如何与文档注释更加匹配。在这个例子中，正是编写文档注释的过程，让 API 作者注意到了这个问题。

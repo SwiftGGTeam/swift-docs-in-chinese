@@ -1,216 +1,211 @@
 @Tutorial(time: 10) {
-    @Intro(title: "Specify routes using OpenAPI") {
-        Learn how to add an OpenAPI document, generate server stubs using the OpenAPI plugin, and integrate the generated code into the app.
+    @Intro(title: "使用 OpenAPI 定义路由") {
+        学习如何添加 OpenAPI 文档、使用 OpenAPI 插件生成服务器端桩代码（stub），并将生成的代码集成到应用中。
     }
     
-    @Section(title: "Add an OpenAPI document") {
+    @Section(title: "添加 OpenAPI 文档") {
         @ContentAndMedia {
-            Create a new OpenAPI document to define the service's HTTP API.
+            创建一个新的 OpenAPI 文档，用来定义服务的 HTTP API。
         }
         
         @Steps {
 
             @Step {
-                **Edit** `Packages.swift`
+                **编辑** `Packages.swift`
                 
-                Add the OpenAPI dependencies noted on the right.
+                添加右侧标注的 OpenAPI 依赖。
                 
                 @Code(name: "Package.swift", file: 2-package.0.swift, previousFile: 1-package.0.swift)
             }            
             
             @Step {
-                **Create** `openapi.yaml`
+                **创建** `openapi.yaml`
 
-                In the `Sources/SwiftServerTodos` directory create a base OpenAPI document named `openapi.yaml`. 
-                The document should include a version, `info` providing a high level summary of the API, and `servers` that is used in generated documentation for the API as illustrated on the right.
+                在 `Sources/SwiftServerTodos` 目录中创建一个名为 `openapi.yaml` 的基础 OpenAPI 文档。如右侧所示，该文档应包含版本号、提供 API 概要说明的 `info`，以及用于生成 API 文档的 `servers`。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.0.yaml)
             }
             
             @Step {
-                **Add** the first schema
+                **添加**第一个 schema
                 
-                In the openapi.yaml add a schema for a TODO item, mapping to the model defined in `Database.swift`. 
-                The schema `TODODetail` defines `id` and `contents` properties, both as Strings.
-                The additional `format` in the `id` property constrains OpenAPI to verify the string format matches a UUID.
+                在 openapi.yaml 中为 TODO 条目添加一个 schema，对应 `Database.swift` 中定义的模型。schema `TODODetail` 定义了 `id` 和 `contents` 两个属性，类型均为字符串。`id` 属性中额外的 `format` 会让 OpenAPI 校验该字符串的格式是否符合 UUID。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.1.yaml, previousFile: 2-openapi.0.yaml)
             }
 
             @Step {
-                **Extend** the schemas to support a list of TODOs
+                **扩展** schema，以支持 TODO 列表
                 
-                The schema `PageOfTODOs` defines a list of TODO items, referencing the schema for `TODODetail`.
+                schema `PageOfTODOs` 定义了一个 TODO 条目列表，它引用了 `TODODetail` 的 schema。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.2.yaml, previousFile: 2-openapi.1.yaml)
             }
 
             @Step {
-                **Extend** the schemas to support creating a new `TODO` item.
+                **扩展** schema，以支持创建新的 `TODO` 条目。
                 
-                The schema `CreateTODORequest` defines `contents`, but not an `id`, as the app creates that.
+                schema `CreateTODORequest` 定义了 `contents`，但没有定义 `id`，因为 `id` 由应用生成。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.3.yaml, previousFile: 2-openapi.2.yaml)
             }
 
             @Step {
-                **Add** a route to return TODOs
+                **添加**返回 TODO 的路由
                 
-                Add paths to include a `/todos` get route to return a list of the TODOs.
+                在 paths 中添加 `/todos` 的 get 路由，用于返回 TODO 列表。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.4.yaml, previousFile: 2-openapi.3.yaml)
             }
 
             @Step {
-                **Add** a route to create a new TODO.
+                **添加**创建新 TODO 的路由。
 
-                Add to paths a `/todos` post route to create a new TODO
+                在 paths 中添加 `/todos` 的 post 路由，用于创建新的 TODO
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.5.yaml, previousFile: 2-openapi.4.yaml)
             }
 
             @Step {
-                **Add** routes to retrieve and to delete an individual TODO.
+                **添加**获取和删除单个 TODO 的路由。
                 
-                The parameter for the route uses a reference to a component, which allows for re-use.
+                路由的参数引用了一个组件（component），以便复用。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.6.yaml, previousFile: 2-openapi.5.yaml)
             }
 
             @Step {
-                **Define** the parameter for the TODO identifier.
+                **定义** TODO 标识符参数。
 
-                The TODO identifier will be used to determine which TODO to retrieve or delete.
+                TODO 标识符用于确定要获取或删除哪个 TODO。
                 
                 @Code(name: "openapi.yaml", file: 2-openapi.7.yaml, previousFile: 2-openapi.6.yaml)
             }
         }
     }
     
-    @Section(title: "OpenAPI generator") {
+    @Section(title: "OpenAPI 生成器") {
         @ContentAndMedia {
-            Configure and use the OpenAPI plugin to generate code from the OpenAPI document.
+            配置并使用 OpenAPI 插件，从 OpenAPI 文档生成代码。
         }
         
         @Steps {
             @Step {
-                **Create** `openapi-generator-config.yaml`
+                **创建** `openapi-generator-config.yaml`
                 
-                This provides configuration for the generator to create both types from the schema and server stubs. **Note:** Create `openapi-generator-config.yaml` alongside the OpenAPI document.
+                这个文件为生成器提供配置，让它既根据 schema 生成类型，也生成服务器端桩代码。**注意：** 请将 `openapi-generator-config.yaml` 创建在 OpenAPI 文档旁边。
                 
                 @Code(name: "openapi-generator-config.yaml", file: 2-openapi-generator-config.0.yaml)
             }
             
             @Step {
-                **Add** the OpenAPI generator plugin.
+                **添加** OpenAPI 生成器插件。
                 
-                Add the OpenAPI generator plugin to the plugins section as illistrated on the right.
+                如右侧所示，将 OpenAPI 生成器插件添加到 plugins 部分。
 
                 @Code(name: "Package.swift", file: 2-package.1.swift, previousFile: 2-package.0.swift)
             }
             
             @Step {
-                **Run** `swift build --product SwiftServerTodos`
+                **运行** `swift build --product SwiftServerTodos`
                 
-                Open a terminal, stop the running server with ctrl+C, and rebuild the project.  **Note:** Remember to use the --product switch to speed up the build.
+                打开终端，按 ctrl+C 停止正在运行的服务器，然后重新构建项目。**注意：** 记得使用 --product 开关来加快构建速度。
                 
                 @Code(name: "Terminal", file: 2-bash.0.txt)
             }
 
             @Step {
-                **Review** the output from the build.
+                **查看**构建输出。
                 
-                Whenever you build your package, if the OpenAPI document or the config file has changed, the plugin regenerates the Swift code behind the scenes.
+                每次构建包时，如果 OpenAPI 文档或配置文件发生了变化，插件都会在后台重新生成 Swift 代码。
                 
                 @Code(name: "Terminal", file: 2-bash.1.txt, previousFile: 2-bash.0.txt)
             }
 
             @Step {
-                **Create** `APIHandler.swift`
+                **创建** `APIHandler.swift`
                  
-                Create a new file in `./Sources/SwiftServerTodos/` to provide the implementation for the stubs.
-                Import the `OpenAPIRuntime` module.
+                在 `./Sources/SwiftServerTodos/` 中创建一个新文件，为桩代码提供实现。导入 `OpenAPIRuntime` 模块。
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.0.swift)
             }
 
             @Step {
-                **Create** an `APIHandler` struct
+                **创建** `APIHandler` 结构体
                 
-                The struct must conform to `APIProtocol`.
-                `APIProtocol` is a protocol generated from the OpenAPI document and defines the methods to implement the server.
+                该结构体必须遵循 `APIProtocol`。`APIProtocol` 是根据 OpenAPI 文档生成的协议，定义了实现服务器所需的方法。
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.1.swift, previousFile: 2-apihandler.0.swift)
             }
 
             @Step {
-                **Add** a stub for the `listTODOs` method.
+                **添加** `listTODOs` 方法的桩实现。
                 
-                You must provide an initial implementation for the method so it compiles with the intent to provide the implementation later, return a `500` error code. 
+                你必须为该方法提供一个初始实现以便代码能够编译，真正的实现留待稍后提供；目前先返回 `500` 错误码。 
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.2.swift, previousFile: 2-apihandler.1.swift)
             }
 
             @Step {
-                **Add** a stub for the `createTODO` method.
+                **添加** `createTODO` 方法的桩实现。
                 
-                You must also provide an initial implementation for the `createTODO` method.
+                你同样需要为 `createTODO` 方法提供一个初始实现。
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.3.swift, previousFile: 2-apihandler.2.swift)
             }
 
             @Step {
-                **Add** `getTODODetail` method implementation
+                **添加** `getTODODetail` 方法的实现
                 
-                Provide an initial implementation for the `getTODODetail` method.
+                为 `getTODODetail` 方法提供一个初始实现。
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.4.swift, previousFile: 2-apihandler.3.swift)
             }
 
             @Step {
-                **Add** `deleteTODO` method implementation 
+                **添加** `deleteTODO` 方法的实现 
                 
-                Provide an initial implementation for the `deleteTODO` method.
+                为 `deleteTODO` 方法提供一个初始实现。
                 
                 @Code(name: "APIHandler.swift", file: 2-apihandler.5.swift, previousFile: 2-apihandler.4.swift)
             }
         }
     }
         
-    @Section(title: "Configure Vapor to use the API handler") {
+    @Section(title: "配置 Vapor 使用 API 处理器") {
         @ContentAndMedia {
-            Now create an instance of the APIHandler and a Vapor transport. Use the [transport](https://swiftpackageindex.com/apple/swift-openapi-runtime/documentation/openapiruntime/servertransport) to register your implementation, enabling your app to use the transport for routes you implemented.
+            现在创建一个 APIHandler 实例和一个 Vapor 传输层（transport）。使用[传输层](https://swiftpackageindex.com/apple/swift-openapi-runtime/documentation/openapiruntime/servertransport)注册你的实现，使应用能通过该传输层处理你实现的路由。
         }
         
         @Steps {
             @Step {
-                **Review** the `ServerService.swift` file.
+                **查看** `ServerService.swift` 文件。
                 
                 @Code(name: "ServerService.swift", file: 1-serverservice.0.swift)
             }
             @Step {
-                **Remove** the initial `app.get("todos")` route.
+                **移除**初始的 `app.get("todos")` 路由。
                 
                 @Code(name: "ServerService.swift", file: 1-serverservice.1.swift, previousFile:1-serverservice.0.swift)
             }
             @Step {
-                **Add** `OpenAPIVapor` import
+                **添加** `OpenAPIVapor` 导入
                 
-                Edit the file `ServerService.swift` and import `OpenAPIVapor`.
+                编辑 `ServerService.swift` 文件，导入 `OpenAPIVapor`。
                 
                 @Code(name: "ServerService.swift", file: 2-serverservice.0.swift, previousFile: 1-serverservice.1.swift)
             }
             @Step {
-                **Create** an instance of `APIHandler`.
+                **创建** `APIHandler` 的实例。
 
-                Create an instance of the `APIHandler` struct
+                创建一个 `APIHandler` 结构体的实例
                 
                 @Code(name: "ServerService.swift", file: 2-serverservice.1.swift, previousFile: 2-serverservice.0.swift)
             }
             @Step {
-                **Instantiate** the transport and register the handler.
+                **实例化**传输层并注册处理器。
                 
-                Add the code on the right to use the implementation you created.
+                添加右侧的代码，以使用你创建的实现。
                 
                 @Code(name: "ServerService.swift", file: 2-serverservice.2.swift, previousFile: 2-serverservice.1.swift)
             }

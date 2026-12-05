@@ -1,15 +1,15 @@
-# Shared Directives
+# 共享指令
 
-Directives supported by multiple directives in interactive tutorials. 
+交互式教程中被多个指令支持的指令。
 
 ## Topics
 
-### Content Directives
+### 内容指令
 
 - ``Chapter``
 - ``Intro``
 
-### Media Directives
+### 媒体指令
 
 - ``Image``
 - ``Video``

@@ -6,6 +6,8 @@
 
 初始化一个新包。
 
+## 概述
+
 ```
 package init [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

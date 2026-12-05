@@ -1,4 +1,4 @@
-# Migrating a test from XCTest
+# 从 XCTest 迁移测试
 
 <!--
 This source file is part of the Swift.org open source project
@@ -13,18 +13,15 @@ See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 <!-- NOTE: The voice of this document is directed at the second person ("you")
 because it provides instructions the reader must follow directly. -->
 
-Migrate an existing test method or test class written using XCTest.
+迁移使用 XCTest 编写的现有测试方法或测试类。
 
-## Overview
+## 概述
 
-The testing library provides much of the same functionality of XCTest, but uses
-its own syntax to declare test functions and types. Here, you'll learn how to
-convert XCTest-based content to use the testing library instead.
+测试库提供了 XCTest 的大部分相同功能，但使用自己的语法来声明测试函数和类型。在这里，你将了解如何将基于 XCTest 的内容转换为使用测试库。
 
-### Import the testing library
+### 导入测试库
 
-XCTest and the testing library are available from different modules. Instead of
-importing the XCTest module, import the Testing module:
+XCTest 和测试库由不同的模块提供。不要导入 XCTest 模块，而是导入 Testing 模块：
 
 @Row {
   @Column {
@@ -41,21 +38,13 @@ importing the XCTest module, import the Testing module:
   }
 }
 
-A single source file can contain tests written with XCTest as well as other
-tests written with the testing library. Import both XCTest and Testing if a
-source file contains mixed test content.
+同一个源文件中既可以包含使用 XCTest 编写的测试，也可以包含使用测试库编写的其他测试。如果源文件中混合了这两类测试内容，请同时导入 XCTest 和 Testing。
 
-### Use interoperability between Swift Testing and XCTest
+### 使用 Swift Testing 与 XCTest 之间的互操作性
 
-You can use interoperability to share test helpers between XCTest and Swift
-Testing tests. Interoperability is a feature that enables XCTest's assertions to
-work with Swift Testing, and Swift Testing's expectations to work with XCTest.
+你可以利用互操作性在 XCTest 测试和 Swift Testing 测试之间共享测试辅助工具。互操作性是一项让 XCTest 的断言能够在 Swift Testing 中使用、让 Swift Testing 的预期能够在 XCTest 中使用的特性。
 
-For example, you can replace
-[`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert)
-with ``expect(_:_:sourceLocation:)`` in your XCTests and immediately get the
-benefits of Swift Testing. In the meantime, you can incrementally migrate the
-rest of your test infrastructure to use Swift Testing at your own pace.
+例如，你可以在 XCTest 中将 [`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert) 替换为 ``expect(_:_:sourceLocation:)``，立即获得 Swift Testing 带来的好处。与此同时，你可以按照自己的节奏，渐进式地将其余的测试基础设施迁移到 Swift Testing。
 
 ```swift
 class UniqueElementsTests: XCTestCase {
@@ -79,47 +68,30 @@ func assertUnique(_ elements: [Int]) {
 }
 ```
 
-A *cross-library issue* is an issue created by an XCTest assertion in
-a Swift Testing test case, or a Swift Testing expectation in an XCTest test
-case.
+*跨库问题*是指在 Swift Testing 测试用例中由 XCTest 断言产生的问题，或在 XCTest 测试用例中由 Swift Testing 预期产生的问题。
 
-In the example above, `assertUnique` wraps
-[`XCTAssertEqual()`](https://developer.apple.com/documentation/xctest/xctassertequal(_:_:_:file:line:)).
-So, calling `assertUnique` in the `Duplicate
-elements` Swift Testing test case creates a _cross-library issue from XCTest_.
+在上面的例子中，`assertUnique` 封装了 [`XCTAssertEqual()`](https://developer.apple.com/documentation/xctest/xctassertequal(_:_:_:file:line:))。因此，在 `Duplicate elements` 这个 Swift Testing 测试用例中调用 `assertUnique`，会产生一个*来自 XCTest 的跨库问题*。
 
-### Select an interoperability mode
+### 选择互操作模式
 
-Interoperability has multiple modes that control how Swift Testing reports
-cross-library issues:
+互操作性有多种模式，用于控制 Swift Testing 如何报告跨库问题：
 
-- term `none`: Interoperability is off. Swift Testing and XCTest ignore cross-library issues.
-- term `limited`: Cross-library issues from Swift Testing maintain their original
-  severity. Cross-library issues from XCTest are warnings and are accompanied by
-  modernization hints.
-- term `complete`: All cross-library issues maintain their original severity.
-  Cross-library issues from XCTest are accompanied by modernization hints.
-- term `strict`: Cross-library issues from Swift Testing maintain their original
-  severity. Cross-library issues from XCTest are reported with
-  [`fatalError()`](https://developer.apple.com/documentation/swift/fatalerror(_:file:line:)).
+- term `none`：互操作性关闭。Swift Testing 和 XCTest 会忽略跨库问题。
+- term `limited`：来自 Swift Testing 的跨库问题保持其原有的严重程度。来自 XCTest 的跨库问题作为警告报告，并附带现代化提示。
+- term `complete`：所有跨库问题都保持其原有的严重程度。来自 XCTest 的跨库问题会附带现代化提示。
+- term `strict`：来自 Swift Testing 的跨库问题保持其原有的严重程度。来自 XCTest 的跨库问题通过 [`fatalError()`](https://developer.apple.com/documentation/swift/fatalerror(_:file:line:)) 报告。
 
-The default interoperability mode depends on your toolchain and the
-`swift-tools-version` declared in your package.
+默认的互操作模式取决于你的工具链以及你的包中声明的 `swift-tools-version`。
 
-| Toolchain version | `swift-tools-version` | Default interoperability mode |
+| 工具链版本 | `swift-tools-version` | 默认互操作模式 |
 | ----------------- | --------------------- | ----------------------------- |
-| <6.4              | Any                   | `none`                        |
+| <6.4              | 任意                  | `none`                        |
 | >=6.4             | <6.4                  | `limited`                     |
 | >=6.4             | >=6.4                 | `complete`                    |
 
-To explicitly choose an interoperability mode, set the
-`SWIFT_TESTING_XCTEST_INTEROP_MODE` environment variable to the name of the mode
-before running tests.
+要显式选择互操作模式，请在运行测试之前将环境变量 `SWIFT_TESTING_XCTEST_INTEROP_MODE` 设置为该模式的名称。
 
-In the `limited`, `complete`, and `strict` interoperability modes, cross-library
-issues from Swift Testing maintain their original severity. So, in the following
-example, the test failure message is `❌ "Interop failure"` -- except when the
-interoperability mode is `none`, then there is no test failure message.
+在 `limited`、`complete` 和 `strict` 互操作模式下，来自 Swift Testing 的跨库问题会保持其原有的严重程度。因此，在下面的例子中，测试失败消息是 `❌ "Interop failure"`——只有在互操作模式为 `none` 时例外，此时不会有测试失败消息。
 
 ```swift
 // Cross-library issues from Swift Testing
@@ -130,8 +102,7 @@ class InteropTests: XCTestCase {
 }
 ```
 
-Use `complete` mode to ensure cross-library issues from
-XCTest maintain their original severity.
+使用 `complete` 模式可以确保来自 XCTest 的跨库问题保持其原有的严重程度。
 
 ```swift
 // Cross-library issues from XCTest
@@ -140,29 +111,20 @@ XCTest maintain their original severity.
 }
 ```
 
-| Interoperability mode | Test failure message                            |
+| 互操作模式 | 测试失败消息 |
 | --------------------- | ----------------------------------------------- |
-| `none`                | No message                                      |
+| `none`                | 无消息                                          |
 | `limited`             | ⚠️ "Interop failure", ⚠️ Replace XCTest API ... |
 | `complete`            | ❌ "Interop failure", ⚠️ Replace XCTest API ... |
 | `strict`              | `fatalError`: Replace XCTest API ...            |
 
-### Convert test classes
+### 转换测试类
 
-XCTest groups related sets of test methods in test classes: classes that inherit
-from the [`XCTestCase`](https://developer.apple.com/documentation/xctest/xctestcase)
-class provided by the [XCTest](https://developer.apple.com/documentation/xctest) framework. The testing library doesn't require
-that test functions be instance members of types. Instead, they can be _free_ or
-_global_ functions, or can be `static` or `class` members of a type.
+XCTest 将相关的测试方法组织在测试类中：这些类继承自 [XCTest](https://developer.apple.com/documentation/xctest) 框架提供的 [`XCTestCase`](https://developer.apple.com/documentation/xctest/xctestcase) 类。测试库并不要求测试函数是类型的实例成员。相反，它们可以是*自由*函数或*全局*函数，也可以是类型的 `static` 或 `class` 成员。
 
-If you want to group your test functions together, you can do so by placing them
-in a Swift type. The testing library refers to such a type as a _suite_. These
-types do _not_ need to be classes, and they don't inherit from `XCTestCase`.
+如果你想将测试函数组织在一起，可以把它们放到一个 Swift 类型中。测试库将这样的类型称为*套件*。这些类型*不*需要是类，也不继承自 `XCTestCase`。
 
-To convert a subclass of `XCTestCase` to a suite, remove the `XCTestCase`
-conformance. It's also generally recommended that a Swift structure or actor be
-used instead of a class because it allows the Swift compiler to better-enforce
-concurrency safety:
+要将 `XCTestCase` 的子类转换为套件，请移除对 `XCTestCase` 的遵循。通常还建议使用 Swift 结构体或 actor 来代替类，因为这能让 Swift 编译器更好地保证并发安全：
 
 @Row {
   @Column {
@@ -183,16 +145,11 @@ concurrency safety:
   }
 }
 
-For more information about suites and how to declare and customize them, see
-<doc:OrganizingTests>.
+关于套件以及如何声明和自定义套件的更多信息，请参阅 <doc:OrganizingTests>。
 
-### Convert setup and teardown functions
+### 转换 setup 和 teardown 函数
 
-In XCTest, code can be scheduled to run before and after a test using the
-[`setUp()`](https://developer.apple.com/documentation/xctest/xctest/3856481-setup)
-and [`tearDown()`](https://developer.apple.com/documentation/xctest/xctest/3856482-teardown)
-family of functions. When writing tests using the testing library, implement
-`init()` and/or `deinit` instead:
+在 XCTest 中，可以使用 [`setUp()`](https://developer.apple.com/documentation/xctest/xctest/3856481-setup) 和 [`tearDown()`](https://developer.apple.com/documentation/xctest/xctest/3856482-teardown) 系列函数，安排代码在测试之前和之后运行。使用测试库编写测试时，请改为实现 `init()` 和/或 `deinit`：
 
 @Row {
   @Column {
@@ -221,9 +178,7 @@ family of functions. When writing tests using the testing library, implement
   }
 }
 
-The use of `async` and `throws` is optional. If teardown is needed, declare your
-test suite as a class or as an actor rather than as a structure and implement
-`deinit`:
+`async` 和 `throws` 的使用是可选的。如果需要执行 teardown，请将测试套件声明为类或 actor 而不是结构体，并实现 `deinit`：
 
 @Row {
   @Column {
@@ -263,14 +218,9 @@ test suite as a class or as an actor rather than as a structure and implement
   ((103616215)[rdar://103616215])
 -->
 
-### Convert test methods
+### 转换测试方法
 
-The testing library represents individual tests as functions, similar to how
-they are represented in XCTest. However, the syntax for declaring a test
-function is different. In XCTest, a test method must be a member of a test class
-and its name must start with `test`. The testing library doesn't require a test
-function to have any particular name. Instead, it identifies a test function by
-the presence of the `@Test` attribute:
+测试库将单个测试表示为函数，这与 XCTest 中的表示方式类似。然而，声明测试函数的语法有所不同。在 XCTest 中，测试方法必须是测试类的成员，并且其名称必须以 `test` 开头。测试库并不要求测试函数具有任何特定的名称。相反，它通过是否存在 `@Test` 特性来识别测试函数：
 
 @Row {
   @Column {
@@ -293,28 +243,15 @@ the presence of the `@Test` attribute:
   }
 }
 
-As with XCTest, the testing library allows test functions to be marked `async`,
-`throws`, or `async`-`throws`, and to be isolated to a global actor (for example, by using the
-`@MainActor` attribute).
+与 XCTest 一样，测试库允许将测试函数标记为 `async`、`throws` 或 `async`-`throws`，并允许将其隔离到某个全局 actor（例如通过使用 `@MainActor` 特性）。
 
-- Note: XCTest runs synchronous test methods on the main actor by default, while
-  the testing library runs all test functions on an arbitrary task. If a test
-  function must run on the main thread, isolate it to the main actor with
-  `@MainActor`, or run the thread-sensitive code inside a call to
-  [`MainActor.run(resultType:body:)`](https://developer.apple.com/documentation/swift/mainactor/run(resulttype:body:)).
+- Note: XCTest 默认在主 actor 上运行同步测试方法，而测试库会在任意任务上运行所有测试函数。如果某个测试函数必须在主线程上运行，请使用 `@MainActor` 将其隔离到主 actor，或者在对 [`MainActor.run(resultType:body:)`](https://developer.apple.com/documentation/swift/mainactor/run(resulttype:body:)) 的调用中运行对线程敏感的代码。
 
-For more information about test functions and how to declare and customize them,
-see <doc:DefiningTests>.
+关于测试函数以及如何声明和自定义测试函数的更多信息，请参阅 <doc:DefiningTests>。
 
-### Check for expected values and outcomes
+### 检查预期的值和结果
 
-XCTest uses a family of approximately 40 functions to assert test requirements.
-These functions are collectively referred to as
-[`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert).
-The testing library has two replacements, ``expect(_:_:sourceLocation:)`` and
-``require(_:_:sourceLocation:)-5l63q``. They both behave similarly to
-`XCTAssert()` except that ``require(_:_:sourceLocation:)-5l63q`` throws an
-error if its condition isn't met:
+XCTest 使用一组大约 40 个函数来断言测试要求。这些函数统称为 [`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert)。测试库提供了两个替代品：``expect(_:_:sourceLocation:)`` 和 ``require(_:_:sourceLocation:)-5l63q``。它们的行为都与 `XCTAssert()` 类似，区别在于 ``require(_:_:sourceLocation:)-5l63q`` 会在条件不满足时抛出错误：
 
 @Row {
   @Column {
@@ -343,12 +280,9 @@ error if its condition isn't met:
   }
 }
 
-### Check for optional values
+### 检查可选值
 
-XCTest also has a function, [`XCTUnwrap()`](https://developer.apple.com/documentation/xctest/3380195-xctunwrap),
-that tests if an optional value is `nil` and throws an error if it is. When
-using the testing library, you can use ``require(_:_:sourceLocation:)-6w9oo``
-with optional expressions to unwrap them:
+XCTest 还有一个函数 [`XCTUnwrap()`](https://developer.apple.com/documentation/xctest/3380195-xctunwrap)，它会检查可选值是否为 `nil`，如果是则抛出错误。使用测试库时，你可以将 ``require(_:_:sourceLocation:)-6w9oo`` 与可选表达式结合使用来解包它们：
 
 @Row {
   @Column {
@@ -373,13 +307,9 @@ with optional expressions to unwrap them:
   }
 }
 
-### Record issues
+### 记录问题
 
-XCTest has a function, [`XCTFail()`](https://developer.apple.com/documentation/xctest/1500970-xctfail),
-that causes a test to fail immediately and unconditionally. This function is
-useful when the syntax of the language prevents the use of an `XCTAssert()`
-function. To record an unconditional issue using the testing library, use the
-``Issue/record(_:severity:sourceLocation:)`` function:
+XCTest 有一个函数 [`XCTFail()`](https://developer.apple.com/documentation/xctest/1500970-xctfail)，它会使测试立即且无条件地失败。当语言的语法无法使用 `XCTAssert()` 函数时，这个函数很有用。要使用测试库记录一个无条件的问题，请使用 ``Issue/record(_:severity:sourceLocation:)`` 函数：
 
 @Row {
   @Column {
@@ -410,9 +340,7 @@ function. To record an unconditional issue using the testing library, use the
   }
 }
 
-The following table includes a list of the various
-[`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert)
-functions and their equivalents in the testing library:
+下表列出了各种 [`XCTAssert()`](https://developer.apple.com/documentation/xctest/1500669-xctassert) 函数及其在测试库中的对应写法：
 
 | XCTest | Swift Testing |
 |-|-|
@@ -434,30 +362,17 @@ functions and their equivalents in the testing library:
 | `try XCTUnwrap(x)` | `try #require(x)` |
 | `XCTFail("…")` | `Issue.record("…")` |
 
-The testing library doesn’t provide an equivalent of
-[`XCTAssertEqual(_:_:accuracy:_:file:line:)`](https://developer.apple.com/documentation/xctest/3551607-xctassertequal).
-To compare two numeric values within a specified accuracy,
-use `isApproximatelyEqual()` from [swift-numerics](https://github.com/apple/swift-numerics).
+测试库没有提供与 [`XCTAssertEqual(_:_:accuracy:_:file:line:)`](https://developer.apple.com/documentation/xctest/3551607-xctassertequal) 等价的功能。要在指定精度内比较两个数值，请使用 [swift-numerics](https://github.com/apple/swift-numerics) 中的 `isApproximatelyEqual()`。
 
-### Continue or halt after test failures
+### 在测试失败后继续或停止
 
-An instance of an `XCTestCase` subclass can set its
-[`continueAfterFailure`](https://developer.apple.com/documentation/xctest/xctestcase/1496260-continueafterfailure)
-property to `false` to cause a test to stop running after a failure occurs.
-XCTest stops an affected test by throwing an Objective-C exception at the
-time the failure occurs.
+`XCTestCase` 子类的实例可以将其 [`continueAfterFailure`](https://developer.apple.com/documentation/xctest/xctestcase/1496260-continueafterfailure) 属性设置为 `false`，使测试在发生失败后停止运行。XCTest 会在失败发生时抛出一个 Objective-C 异常，以此停止受影响的测试。
 
-- Note: `continueAfterFailure` isn't fully supported when using the
-  [swift-corelibs-xctest](https://github.com/swiftlang/swift-corelibs-xctest)
-  library on non-Apple platforms.
+- Note: 在非 Apple 平台上使用 [swift-corelibs-xctest](https://github.com/swiftlang/swift-corelibs-xctest) 库时，`continueAfterFailure` 并未得到完全支持。
 
-The behavior of an exception thrown through a Swift stack frame is undefined. If
-an exception is thrown through an `async` Swift function, it typically causes
-the process to terminate abnormally, preventing other tests from running.
+异常穿过 Swift 栈帧被抛出时的行为是未定义的。如果异常穿过一个 `async` Swift 函数被抛出，通常会导致进程异常终止，从而使其他测试无法运行。
 
-The testing library doesn't use exceptions to stop test functions. Instead, use
-the ``require(_:_:sourceLocation:)-5l63q`` macro, which throws a Swift error on
-failure:
+测试库不使用异常来停止测试函数。请改用 ``require(_:_:sourceLocation:)-5l63q`` 宏，它会在失败时抛出一个 Swift 错误：
 
 @Row {
   @Column {
@@ -481,40 +396,17 @@ failure:
   }
 }
 
-When using either `continueAfterFailure` or
-``require(_:_:sourceLocation:)-5l63q``, other tests will continue to run after
-the failed test method or test function.
+无论是使用 `continueAfterFailure` 还是 ``require(_:_:sourceLocation:)-5l63q``，在失败的测试方法或测试函数之后，其他测试都会继续运行。
 
-### Validate asynchronous behaviors
+### 验证异步行为
 
-XCTest has a class, [`XCTestExpectation`](https://developer.apple.com/documentation/xctest/xctestexpectation),
-that represents some asynchronous condition. You create an instance of
-this class (or a subclass like [`XCTKeyPathExpectation`](https://developer.apple.com/documentation/xctest/xctkeypathexpectation))
-using an initializer or a convenience method on `XCTestCase`. When the condition
-represented by an expectation occurs, the developer _fulfills_ the expectation.
-Concurrently, the developer _waits for_ the expectation to be fulfilled using an
-instance of [`XCTWaiter`](https://developer.apple.com/documentation/xctest/xctwaiter)
-or using a convenience method on `XCTestCase`.
+XCTest 有一个类 [`XCTestExpectation`](https://developer.apple.com/documentation/xctest/xctestexpectation)，用于表示某个异步条件。你可以使用构造器或 `XCTestCase` 上的便利方法，创建这个类（或其子类，如 [`XCTKeyPathExpectation`](https://developer.apple.com/documentation/xctest/xctkeypathexpectation)）的实例。当某个预期所表示的条件发生时，开发者会*满足*该预期。与此同时，开发者会使用 [`XCTWaiter`](https://developer.apple.com/documentation/xctest/xctwaiter) 的实例或 `XCTestCase` 上的便利方法，*等待*该预期被满足。
 
-Wherever possible, prefer to use Swift concurrency to validate asynchronous
-conditions. For example, if it's necessary to determine the result of an
-asynchronous Swift function, it can be awaited with `await`. For a function that
-takes a completion handler but which doesn't use `await`, a Swift
-[continuation](https://developer.apple.com/documentation/swift/withcheckedcontinuation(isolation:function:_:))
-can be used to convert the call into an `async`-compatible one.
+只要有可能，就优先使用 Swift 并发来验证异步条件。例如，如果需要确定某个异步 Swift 函数的结果，可以使用 `await` 等待它。对于接受完成处理程序但不使用 `await` 的函数，可以使用 Swift [续体](https://developer.apple.com/documentation/swift/withcheckedcontinuation(isolation:function:_:))将该调用转换为与 `async` 兼容的调用。
 
-Some tests, especially those that test asynchronously-delivered events, cannot
-be readily converted to use Swift concurrency. The testing library offers
-functionality called _confirmations_ which can be used to implement these tests.
-Instances of ``Confirmation`` are created and used within the scope of the
-functions ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-5mqz2``
-and ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il``.
+有些测试，尤其是测试异步传递的事件的测试，无法轻易地转换为使用 Swift 并发。测试库提供了一项称为*确认*的功能，可以用来实现这类测试。``Confirmation`` 的实例在函数 ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-5mqz2`` 和 ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il`` 的作用域内创建和使用。
 
-Confirmations function similarly to the expectations API of XCTest, however,
-they don't block or suspend the caller while waiting for a condition to be
-fulfilled. Instead, the requirement is expected to be _confirmed_ (the
-equivalent of _fulfilling_ an expectation) before `confirmation()` returns, and
-records an issue otherwise:
+确认的作用与 XCTest 的预期 API 类似，但它们在等待某个条件被满足时不会阻塞或挂起调用方。相反，要求应当在 `confirmation()` 返回之前被*确认*（相当于*满足*一个预期），否则就会记录一个问题：
 
 @Row {
   @Column {
@@ -551,21 +443,9 @@ records an issue otherwise:
   }
 }
 
-By default, `XCTestExpectation` expects to be fulfilled exactly once, and will
-record an issue in the current test if it is not fulfilled or if it is fulfilled
-more than once. `Confirmation` behaves the same way and expects to be confirmed
-exactly once by default. You can configure the number of times an expectation
-should be fulfilled by setting its [`expectedFulfillmentCount`](https://developer.apple.com/documentation/xctest/xctestexpectation/2806572-expectedfulfillmentcount)
-property, and you can pass a value for the `expectedCount` argument of
-``confirmation(_:expectedCount:isolation:sourceLocation:_:)-5mqz2`` for the same
-purpose.
+默认情况下，`XCTestExpectation` 期望恰好被满足一次；如果它未被满足或被满足了不止一次，就会在当前测试中记录一个问题。`Confirmation` 的行为相同，默认期望恰好被确认一次。你可以通过设置预期的 [`expectedFulfillmentCount`](https://developer.apple.com/documentation/xctest/xctestexpectation/2806572-expectedfulfillmentcount) 属性来配置它应被满足的次数；出于同样的目的，你也可以为 ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-5mqz2`` 的 `expectedCount` 参数传入一个值。
 
-`XCTestExpectation` has a property, [`assertForOverFulfill`](https://developer.apple.com/documentation/xctest/xctestexpectation/2806575-assertforoverfulfill),
-which when set to `false` allows an expectation to be fulfilled more times than
-expected without causing a test failure. When using a confirmation, you can pass
-a range to ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il`` as
-its expected count to indicate that it must be confirmed _at least_ some number
-of times:
+`XCTestExpectation` 有一个属性 [`assertForOverFulfill`](https://developer.apple.com/documentation/xctest/xctestexpectation/2806575-assertforoverfulfill)，当它被设置为 `false` 时，允许预期被满足的次数超过预期次数而不会导致测试失败。使用确认时，你可以向 ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il`` 传入一个范围作为其预期次数，以表明它必须被确认*至少*若干次：
 
 @Row {
   @Column {
@@ -611,24 +491,11 @@ of times:
   }
 }
 
-Any range expression with a lower bound (that is, whose type conforms to
-both [`RangeExpression<Int>`](https://developer.apple.com/documentation/swift/rangeexpression)
-and [`Sequence<Int>`](https://developer.apple.com/documentation/swift/sequence))
-can be used with ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il``.
-You must specify a lower bound for the number of confirmations because, without
-one, the testing library cannot tell if an issue should be recorded when there
-have been zero confirmations.
+任何具有下界的范围表达式（即其类型同时遵循 [`RangeExpression<Int>`](https://developer.apple.com/documentation/swift/rangeexpression) 和 [`Sequence<Int>`](https://developer.apple.com/documentation/swift/sequence)）都可以与 ``confirmation(_:expectedCount:isolation:sourceLocation:_:)-l3il`` 一起使用。你必须为确认次数指定一个下界，因为如果没有下界，测试库就无法判断在零次确认时是否应当记录问题。
 
-### Control whether a test runs
+### 控制测试是否运行
 
-When using XCTest, the [`XCTSkip`](https://developer.apple.com/documentation/xctest/xctskip)
-error type can be thrown to bypass the remainder of a test function. As well,
-the [`XCTSkipIf()`](https://developer.apple.com/documentation/xctest/3521325-xctskipif)
-and [`XCTSkipUnless()`](https://developer.apple.com/documentation/xctest/3521326-xctskipunless)
-functions can be used to conditionalize the same action. The testing library
-allows developers to skip a test function or an entire test suite before it
-starts running using the ``ConditionTrait`` trait type. Annotate a test suite or
-test function with an instance of this trait type to control whether it runs:
+使用 XCTest 时，可以抛出 [`XCTSkip`](https://developer.apple.com/documentation/xctest/xctskip) 错误类型来跳过测试函数的剩余部分。此外，还可以使用 [`XCTSkipIf()`](https://developer.apple.com/documentation/xctest/3521325-xctskipif) 和 [`XCTSkipUnless()`](https://developer.apple.com/documentation/xctest/3521326-xctskipunless) 函数，有条件地执行同样的操作。测试库允许开发者使用 ``ConditionTrait`` trait 类型，在测试函数或整个测试套件开始运行之前跳过它。使用该 trait 类型的实例标注测试套件或测试函数，即可控制它是否运行：
 
 @Row {
   @Column {
@@ -659,9 +526,7 @@ test function with an instance of this trait type to control whether it runs:
   }
 }
 
-If a test is running and you determine it cannot complete and should end early
-without failing, use ``Test/cancel(_:sourceLocation:)`` instead of [`XCTSkip`](https://developer.apple.com/documentation/xctest/xctskip)
-to cancel the task associated with the current test:
+如果某个测试正在运行，而你判断它无法完成、应当提前结束且不算失败，请使用 ``Test/cancel(_:sourceLocation:)`` 而不是 [`XCTSkip`](https://developer.apple.com/documentation/xctest/xctskip)，来取消与当前测试关联的任务：
 
 @Row {
   @Column {
@@ -692,9 +557,7 @@ to cancel the task associated with the current test:
   }
 }
 
-Interoperability allows ``Test/cancel(_:sourceLocation:)`` to also end XCTest
-test functions early. This lets you share cancellation logic between testing
-libraries using test helper functions:
+借助互操作性，``Test/cancel(_:sourceLocation:)`` 也可以提前结束 XCTest 测试函数。这让你可以通过测试辅助函数，在不同测试库之间共享取消逻辑：
 
 ```swift
 func skipIfEmptyRegister() throws {
@@ -718,20 +581,14 @@ func testCashRegister() throws {
 }
 ```
 
-### Annotate known issues
+### 标注已知问题
 
-A test may have a known issue that sometimes or always prevents it from passing.
-When written using XCTest, such tests can call
-[`XCTExpectFailure(_:options:failingBlock:)`](https://developer.apple.com/documentation/xctest/3727246-xctexpectfailure)
-to tell XCTest and its infrastructure that the issue shouldn't cause the test
-to fail. The testing library has an equivalent function with synchronous and
-asynchronous variants:
+测试可能存在已知问题，导致它有时或总是无法通过。使用 XCTest 编写时，此类测试可以调用 [`XCTExpectFailure(_:options:failingBlock:)`](https://developer.apple.com/documentation/xctest/3727246-xctexpectfailure)，告诉 XCTest 及其基础设施该问题不应导致测试失败。测试库提供了一个等价的函数，并有同步和异步两种变体：
 
 - ``withKnownIssue(_:isIntermittent:sourceLocation:_:)``
 - ``withKnownIssue(_:isIntermittent:isolation:sourceLocation:_:)``
 
-This function can be used to annotate a section of a test as having a known
-issue:
+这个函数可以用来将测试的某一部分标注为存在已知问题：
 
 @Row {
   @Column {
@@ -758,15 +615,9 @@ issue:
   }
 }
 
-- Note: The XCTest function [`XCTExpectFailure(_:options:)`](https://developer.apple.com/documentation/xctest/3727245-xctexpectfailure),
-  which doesn't take a closure and which affects the remainder of the test,
-  doesn't have a direct equivalent in the testing library. To mark an entire
-  test as having a known issue, wrap its body in a call to `withKnownIssue()`.
+- Note: XCTest 函数 [`XCTExpectFailure(_:options:)`](https://developer.apple.com/documentation/xctest/3727245-xctexpectfailure) 不接受闭包，并且会影响测试的剩余部分，它在测试库中没有直接的对应物。要将整个测试标记为存在已知问题，请将其主体包装在对 `withKnownIssue()` 的调用中。
 
-If a test may fail intermittently, the call to
-`XCTExpectFailure(_:options:failingBlock:)` can be marked _non-strict_. When
-using the testing library, specify that the known issue is _intermittent_
-instead:
+如果某个测试可能会间歇性地失败，可以将对 `XCTExpectFailure(_:options:failingBlock:)` 的调用标记为*非严格*的。使用测试库时，请改为指定该已知问题是*间歇性*的：
 
 @Row {
   @Column {
@@ -799,23 +650,17 @@ instead:
   }
 }
 
-Additional options can be specified when calling `XCTExpectFailure()`:
+调用 `XCTExpectFailure()` 时还可以指定其他选项：
 
-- [`isEnabled`](https://developer.apple.com/documentation/xctest/xctexpectedfailure/options/3726085-isenabled)
-  can be set to `false` to skip known-issue matching (for instance, if a
-  particular issue only occurs under certain conditions)
-- [`issueMatcher`](https://developer.apple.com/documentation/xctest/xctexpectedfailure/options/3726086-issuematcher)
-  can be set to a closure to allow marking only certain issues as known and to
-  allow other issues to be recorded as test failures
+- [`isEnabled`](https://developer.apple.com/documentation/xctest/xctexpectedfailure/options/3726085-isenabled) 可以设置为 `false`，以跳过已知问题匹配（例如，某个特定问题只在某些条件下才会出现时）
+- [`issueMatcher`](https://developer.apple.com/documentation/xctest/xctexpectedfailure/options/3726086-issuematcher) 可以设置为一个闭包，从而只将某些问题标记为已知问题，并允许其他问题被记录为测试失败
 
-The testing library includes overloads of `withKnownIssue()` that take
-additional arguments with similar behavior:
+测试库包含 `withKnownIssue()` 的若干重载，它们接受具有类似行为的额外参数：
 
 - ``withKnownIssue(_:isIntermittent:sourceLocation:_:when:matching:)``
 - ``withKnownIssue(_:isIntermittent:isolation:sourceLocation:_:when:matching:)``
 
-To conditionally enable known-issue matching or to match only certain kinds
-of issues:
+要有条件地启用已知问题匹配，或者只匹配特定类型的问题：
 
 @Row {
   @Column {
@@ -854,7 +699,7 @@ of issues:
   }
 }
 
-Interoperability allows `withKnownIssue()` to also match XCTest issues:
+借助互操作性，`withKnownIssue()` 也可以匹配 XCTest 的问题：
 
 ```swift
 @Test func `Mark an XCTest assertion failure as known`() {
@@ -864,15 +709,11 @@ Interoperability allows `withKnownIssue()` to also match XCTest issues:
 }
 ```
 
-### Run tests sequentially
+### 按顺序运行测试
 
-By default, the testing library runs all tests in a suite in parallel. The
-default behavior of XCTest is to run each test in a suite sequentially. If your
-tests use shared state such as global variables, you may see unexpected
-behavior including unreliable test outcomes when you run tests in parallel.
+默认情况下，测试库会并行运行套件中的所有测试。而 XCTest 的默认行为是按顺序运行套件中的每个测试。如果你的测试使用了全局变量之类的共享状态，那么在并行运行测试时，你可能会看到意外的行为，包括不可靠的测试结果。
 
-Annotate your test suite with ``Trait/serialized`` to run tests within that
-suite serially:
+使用 ``Trait/serialized`` 标注你的测试套件，即可让该套件中的测试串行运行：
 
 @Row {
   @Column {
@@ -912,25 +753,15 @@ suite serially:
   }
 }
 
-For more information, see <doc:Parallelization>.
+更多信息请参阅 <doc:Parallelization>。
 
-### Attach values
+### 附加值
 
-In XCTest, you can create an instance of [`XCTAttachment`](https://developer.apple.com/documentation/xctest/xctattachment)
-representing arbitrary data, files, property lists, encodable objects, images,
-and other types of information that would be useful to have available if a test
-fails. Swift Testing has an ``Attachment`` type that serves much the same
-purpose.
+在 XCTest 中，你可以创建 [`XCTAttachment`](https://developer.apple.com/documentation/xctest/xctattachment) 的实例，用来表示任意数据、文件、属性列表、可编码对象、图像，以及在测试失败时能派上用场的其他类型的信息。Swift Testing 提供了一个 ``Attachment`` 类型，用途大致相同。
 
-To attach a value from a test to the output of a test run, that value must
-conform to the ``Attachable`` protocol. The testing library provides default
-conformances for various standard library and Foundation types.
+要将测试中的某个值附加到测试运行的输出中，该值必须遵循 ``Attachable`` 协议。测试库为多种标准库和 Foundation 类型提供了默认的遵循。
 
-If you want to attach a value of another type, and that type already conforms to
-[`Encodable`](https://developer.apple.com/documentation/swift/encodable) or to
-[`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding),
-the testing library automatically provides a default implementation when you
-import Foundation:
+如果你想附加其他类型的值，而该类型已经遵循了 [`Encodable`](https://developer.apple.com/documentation/swift/encodable) 或 [`NSSecureCoding`](https://developer.apple.com/documentation/foundation/nssecurecoding)，那么当你导入 Foundation 时，测试库会自动提供默认实现：
 
 @Row {
   @Column {
@@ -966,10 +797,7 @@ import Foundation:
   }
 }
 
-If you have a type that does not (or cannot) conform to `Encodable` or
-`NSSecureCoding`, or if you want fine-grained control over how it is serialized
-when attaching it to a test, you can provide your own implementation of
-``Attachable/withUnsafeBytes(for:_:)``.
+如果你的某个类型不（或无法）遵循 `Encodable` 或 `NSSecureCoding`，或者你想在将它附加到测试时对其序列化方式进行精细控制，可以自己提供 ``Attachable/withUnsafeBytes(for:_:)`` 的实现。
 
 <!-- NOTE: not discussing attaching to activities here since there is not yet an
 equivalent interface in Swift Testing. -->

@@ -1,17 +1,19 @@
-# Blinking an LED on Nordic nRF with Zephyr
+# 使用 Zephyr 让 Nordic nRF 上的 LED 闪烁
 
 @Metadata {
     @CallToAction(url: "https://github.com/swiftlang/swift-embedded-examples/tree/main/nrfx-blink-sdk", purpose: download, label: "Open on GitHub")
     @PageImage(purpose: card, source: "nRFBlinkGuide-card", alt: "An nRF52840-DK board with its onboard LED lit.")
 }
 
-Run a Swift LED-blink program on an Arm Cortex-M nRF board using the Zephyr RTOS SDK.
+使用 Zephyr RTOS SDK，在 Arm Cortex-M nRF 开发板上运行一个让 LED 闪烁的 Swift 程序。
 
-This example demonstrates how to integrate with the Zephyr SDK using CMake and West, and how to build a Swift firmware application on top of Zephyr and its libraries. The example was tested on an nRF52840-DK board, but it also works on other Zephyr-supported boards.
+## 概述
+
+本示例演示了如何使用 CMake 和 West 与 Zephyr SDK 集成，以及如何在 Zephyr 及其库之上构建 Swift 固件应用程序。本示例已在 nRF52840-DK 开发板上测试过，但也适用于其他 Zephyr 支持的开发板。
 
 <img src="https://github.com/swiftlang/swift-embedded-examples/assets/1186214/ae3ff153-dd33-4460-8a08-4eac442bf7b0">
 
-The Swift code toggles the board's LED using Zephyr's GPIO API, driven from a `static func main()` entry point required by Zephyr's Swift integration:
+这段 Swift 代码使用 Zephyr 的 GPIO API 切换开发板的 LED，由 Zephyr 的 Swift 集成所要求的 `static func main()` 入口点驱动：
 
 ```swift
 @main
@@ -29,27 +31,27 @@ struct Main {
 }
 ```
 
-## Install Zephyr
+## 安装 Zephyr
 
-Download and install [Zephyr](https://docs.zephyrproject.org/latest/), and make sure you are set up for development with it by following the [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html). In particular, you'll need:
+下载并安装 [Zephyr](https://docs.zephyrproject.org/latest/)，并按照 [Zephyr 入门指南](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)确保你已经做好了使用它进行开发的准备。具体来说，你需要：
 
-- CMake, Ninja, and other build tools.
-- The West build system.
-- A Python virtual environment for Zephyr.
-- The Zephyr SDK/toolchain.
-- Host flash/debug tools for the board you're using. For example, the nRF52840-DK board needs the [nRF Util](https://www.nordicsemi.com/Products/Development-tools/nRF-Util).
+- CMake、Ninja 及其他构建工具。
+- West 构建系统。
+- 一个用于 Zephyr 的 Python 虚拟环境。
+- Zephyr SDK/工具链。
+- 适用于你所用开发板的主机端烧录/调试工具。例如，nRF52840-DK 开发板需要 [nRF Util](https://www.nordicsemi.com/Products/Development-tools/nRF-Util)。
 
-Before adding Swift, confirm that your setup can build the standard C/C++ sample projects. A good test is building and running the "simple/blink" example from Zephyr.
+在加入 Swift 之前，请先确认你的环境能够构建标准的 C/C++ 示例项目。一个不错的测试方法是构建并运行 Zephyr 中的“simple/blink”示例。
 
-See <doc:IntegrateWithZephyr> for more details on how Swift integrates with Zephyr's CMake and West build system.
+关于 Swift 如何与 Zephyr 的 CMake 和 West 构建系统集成的更多细节，请参阅 <doc:IntegrateWithZephyr>。
 
-## Install Swift
+## 安装 Swift
 
-Follow the instructions in <doc:InstallEmbeddedSwift> to install the latest Swift development snapshot with Embedded Swift support. Confirm the installation by running `swift --version` and ensure that it reports a "6.2-dev" or newer development snapshot.
+按照 <doc:InstallEmbeddedSwift> 中的说明安装支持嵌入式 Swift 的最新 Swift 开发快照。运行 `swift --version` 来确认安装是否成功，并确保它报告的是“6.2-dev”或更新的开发快照。
 
-## Build the project
+## 构建项目
 
-Activate the Zephyr virtual environment, then build the program, specifying the target board with the `-DBOARD=...` CMake setting:
+激活 Zephyr 虚拟环境，然后构建程序，并通过 `-DBOARD=...` CMake 设置指定目标开发板：
 
 ```shell
 $ cd nrfx-blink-sdk
@@ -58,11 +60,11 @@ $ source ~/zephyrproject/.venv/bin/activate
 (.venv) cmake --build build
 ```
 
-## Run on a device
+## 在设备上运行
 
-Connect the nRF52840-DK board to your Mac using a USB cable connected to the J-Link connector on the board.
+用 USB 线连接开发板上的 J-Link 接口，将 nRF52840-DK 开发板连接到你的 Mac。
 
-Use the `nrfutil device` command to upload the firmware and run it:
+使用 `nrfutil device` 命令上传并运行固件：
 
 ```shell
 (.venv) nrfutil device program --firmware build/zephyr/zephyr.hex
@@ -70,4 +72,4 @@ Use the `nrfutil device` command to upload the firmware and run it:
 (.venv) nrfutil device reset
 ```
 
-The green LED blinks in a pattern.
+绿色 LED 会按某种模式闪烁。

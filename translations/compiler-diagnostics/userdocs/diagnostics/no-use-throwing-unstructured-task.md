@@ -1,12 +1,10 @@
-# Unused throwing unstructured task creation (NoUseUnstructuredThrowingTask)
+# 未使用的抛出型非结构化任务创建（NoUseUnstructuredThrowingTask）
 
-## Overview
+## 概述
 
-Creating a throwing unstructured `Task` without storing or discarding its result means any error thrown 
-by the task body will be silently ignored. Resolve this warning by explicitly storing or discarding the 
-task reference.
+创建一个会抛出错误的非结构化 `Task`，却既不存储也不丢弃它的结果，意味着任务体抛出的任何错误都会被悄无声息地忽略。要消除这条警告，请显式地存储或丢弃这个任务引用。
 
-For example:
+例如：
 
 ```swift
 func example() {
@@ -14,7 +12,7 @@ func example() {
 }
 ```
 
-Building this code produces a warning about the unused unstructured task:
+构建这段代码会产生一条关于未使用的非结构化任务的警告：
 
 ```
 | func example() {
@@ -24,22 +22,22 @@ Building this code produces a warning about the unused unstructured task:
 | }
 ```
 
-By storing the task reference and awaiting it, you won't miss the error thrown by the task operation because awaiting `task.value` will be forced to acknowledge the thrown error with `try`:
+通过存储任务引用并等待它，你就不会错过任务操作抛出的错误，因为等待 `task.value` 时会被强制使用 `try` 来处理抛出的错误：
 
 ```swift
 let task = Task { throw MyError() }
 try await task.value
 ```
 
-Alternatively, ignore the thrown error explicitly:
+或者，显式地忽略抛出的错误：
 
 ```swift
 _ = Task { throw MyError() }
 ```
 
-### Cancelling unstructured tasks
+### 取消非结构化任务
 
-Another reason to keep references to unstructured tasks is to be able to cancel them explicitly:
+保留非结构化任务引用的另一个原因是可以显式地取消它们：
 
 ```swift
 let task = Task { try Task.sleep(for: .seconds(10)) }

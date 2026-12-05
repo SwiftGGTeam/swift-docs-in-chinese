@@ -1,18 +1,18 @@
 # ``docc/Steps``
 
-Defines a set of tasks the reader performs on a tutorial page.
+定义读者在教程页面上执行的一组任务。
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
 }
 
-## Overview
+## 概述
 
-Use the `Steps` directive to define a set of tasks the reader performs on a tutorial page.
+使用 `Steps` 指令定义读者在教程页面上执行的一组任务。
 
-![A screenshot showing three steps on a tutorial page.](3)
+![教程页面上三个步骤的屏幕截图。](3)
 
-Each individual step contains instructional text along with either a code listing, an image , or a video.
+每个步骤都包含说明文本，以及一段代码清单、一张图片或一段视频。
 
 ```
 @Tutorial(time: 30) {
@@ -58,21 +58,21 @@ Each individual step contains instructional text along with either a code listin
 }
 ````
 
-### Contained Elements
+### 包含的元素
 
-A set of steps can contain one or more of the following items:
+一组步骤可以包含以下一个或多个项目：
 
-- term ``Step``: An individual task the reader performs. **(optional)**
+- term ``Step``: 读者执行的单个任务。（**可选**）
 
-### Containing Elements
+### 容器元素
 
-The following items can include a set of steps:
+以下项目可以包含一组步骤：
 
 - ``Section``
 
 ## Topics
 
-### Adding Individual Steps
+### 添加单个步骤
 
 - ``Step``
 

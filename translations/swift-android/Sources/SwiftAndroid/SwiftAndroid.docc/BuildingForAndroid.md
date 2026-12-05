@@ -1,18 +1,18 @@
-# Building for Android
+# 为 Android 构建
 
-Cross-compile Swift code and package it into Android applications
+交叉编译 Swift 代码，并将其打包到 Android 应用中
 
-## Overview
+## 概述
 
-Swift on Android uses cross-compilation: you build on a macOS or Linux host, and the compiler produces native ARM or x86_64 binaries targeting Android.
+Android 上的 Swift 采用交叉编译：你在 macOS 或 Linux 主机上构建，编译器生成面向 Android 的原生 ARM 或 x86_64 二进制文件。
 
 ```shell
 $ swift build --swift-sdk aarch64-unknown-linux-android28
 ```
 
-## Conditional compilation
+## 条件编译
 
-Use `#if os(Android)` to conditionalize code for Android:
+使用 `#if os(Android)` 为 Android 编写条件编译代码：
 
 ```swift
 #if os(Android)
@@ -24,7 +24,7 @@ import Darwin
 
 ## Foundation
 
-Foundation networking types require a separate import on non-Apple platforms:
+在非 Apple 平台上，Foundation 的网络类型需要单独导入：
 
 ```swift
 import Foundation
@@ -33,9 +33,9 @@ import FoundationNetworking
 #endif
 ```
 
-## JNI integration
+## JNI 集成
 
-Export Swift functions for JNI using `@_cdecl`:
+使用 `@_cdecl` 将 Swift 函数导出给 JNI：
 
 ```swift
 @_cdecl("Java_com_example_MyClass_hello")

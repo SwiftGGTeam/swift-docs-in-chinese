@@ -1,23 +1,24 @@
-# Blinking an LED on the Raspberry Pi Pico with the Pico SDK
+# 使用 Pico SDK 让 Raspberry Pi Pico 上的 LED 闪烁
 
 @Metadata {
     @PageImage(purpose: card, source: "RPiPicoGuide-card", alt: "A Raspberry Pi Pico board.")
 }
 
-Target a Raspberry Pi Pico as an embedded device that runs a simple Swift program.
+以 Raspberry Pi Pico 为目标嵌入式设备，在其上运行一个简单的 Swift 程序。
 
-In this guide we'll be targeting a Raspberry Pi Pico as the embedded device that our Swift application will run on. If you don't physically have one, don't worry! You can still run the application in an online emulator.
+## 概述
 
-## Installing Swift
+在本指南中，我们将以 Raspberry Pi Pico 作为运行 Swift 应用程序的嵌入式设备。如果你手头没有实物也不用担心！你仍然可以在在线模拟器中运行这个应用程序。
 
-To install Swift for embedded development, follow the instructions in <doc:InstallEmbeddedSwift>, which guides you through using `swiftly` to install the latest development snapshot with Embedded Swift support.
+## 安装 Swift
 
-To test that you have Swift installed, run `swift --version` from your shell or terminal app. It should say "6.2-dev" or similar, confirming you have a "Development Snapshot" toolchain.
+要安装用于嵌入式开发的 Swift，请按照 <doc:InstallEmbeddedSwift> 中的说明操作，它会指导你使用 `swiftly` 安装支持嵌入式 Swift 的最新开发快照。
 
-## Installing dependencies for embedded development
+要测试 Swift 是否已安装，请在 shell 或终端应用中运行 `swift --version`。输出中应当包含“6.2-dev”或类似内容，这表明你安装的是“开发快照”工具链。
 
-Install the Raspberry Pi Pico SDK, and the Arm Embedded Toolchain by following the [Getting Started With Pico guide](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf) (specifically the "Manually Configure your environment" section in Appendix C).
-Export three environment variables to match your setup and hardware:
+## 安装嵌入式开发所需的依赖
+
+按照[《Getting Started With Pico》指南](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf)（特别是附录 C 中的“Manually Configure your environment”一节）安装 Raspberry Pi Pico SDK 和 Arm 嵌入式工具链。根据你的环境和硬件导出以下三个环境变量：
 
 ```shell
 $ export PICO_BOARD=pico
@@ -25,11 +26,11 @@ $ export PICO_SDK_PATH=...       # location to your Pico SDK
 $ export PICO_TOOLCHAIN_PATH=... # location to the Arm Embedded Toolchain
 ```
 
-If you have the Wi-Fi enabled Pico W / Pico 2W board instead of the regular Pico, note that you will need a slightly different setup described in the [Pico W example project](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-picow-blink-sdk), and just specifying `PICO_BOARD=pico_w` is not going to work.
+如果你使用的是支持 Wi-Fi 的 Pico W / Pico 2W 开发板，而不是普通的 Pico，请注意你需要一套略有不同的设置，具体见 [Pico W 示例项目](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-picow-blink-sdk)，仅仅指定 `PICO_BOARD=pico_w` 是行不通的。
 
-Install [CMake 3.29](https://cmake.org/) or newer.
+安装 [CMake 3.29](https://cmake.org/) 或更高版本。
 
-To test that you have all the necessary parts installed, you can run the following commands in a terminal:
+要测试是否已安装所有必需的组件，你可以在终端中运行以下命令：
 
 ```shell
 $ swift --version
@@ -48,10 +49,9 @@ arm-none-eabi/                                     lib/
 bin/                                               libexec/
 ```
 
-## Building a "blinky" embedded app
+## 构建一个“闪灯”嵌入式应用
 
-The standard "Hello, World" in embedded development is a program that repeatedly blinks an LED. Let's build one. A more fleshed out setup supporting all Pico boards can be found in [swift-embedded-examples](https://github.com/swiftlang/swift-embedded-examples/blob/main/rpi-pico-blink-sdk/README.md), but we're going to show below that all you need is just three small files.
-Let's create a new empty directory and prepare a simple structure for a CMake-based project that can be used on top of the Pico SDK:
+嵌入式开发中的标准“Hello, World”就是一个让 LED 反复闪烁的程序。我们来构建一个。在 [swift-embedded-examples](https://github.com/swiftlang/swift-embedded-examples/blob/main/rpi-pico-blink-sdk/README.md) 中可以找到一套更完善、支持所有 Pico 开发板的设置，不过下面我们要展示的是，你只需要三个小文件就够了。我们先创建一个新的空目录，并为一个可以在 Pico SDK 之上使用的、基于 CMake 的项目准备一个简单的结构：
 
 ```
 embedded-swift-tutorial
@@ -60,7 +60,7 @@ embedded-swift-tutorial
 └── Main.swift
 ```
 
-The Main.swift and BridgingHeader.h files can initially have the following basic content:
+Main.swift 和 BridgingHeader.h 文件最初可以包含以下基本内容：
 
 ```swift
 // Main.swift
@@ -80,7 +80,7 @@ while true {
 #include "pico/stdlib.h"
 ```
 
-To build on top of the Pico SDK's CMake support, we need a bit more CMake logic in the CMakeLists.txt file:
+为了在 Pico SDK 的 CMake 支持之上进行构建，我们需要在 CMakeLists.txt 文件中添加一些额外的 CMake 逻辑：
 
 ```cmake
 # CMakeLists.txt
@@ -120,14 +120,14 @@ target_link_libraries(blinky pico_stdlib hardware_uart hardware_gpio)
 pico_add_extra_outputs(blinky)
 ```
 
-Now we're ready to configure and build this firmware for the Pico. Run the following commands:
+现在我们已经准备好为 Pico 配置并构建这个固件了。运行以下命令：
 
 ```shell
 $ cmake -B build -G Ninja .    # configure step
 $ cmake --build build          # build step
 ```
 
-The build should succeed and produce the firmware in several formats (ELF, HEX, UF2), including some information dump files (DIS, ELF.MAP):
+构建应当会成功，并生成多种格式（ELF、HEX、UF2）的固件，还包括一些信息转储文件（DIS、ELF.MAP）：
 
 ```shell
 $ ls -al build/blinky*
@@ -139,13 +139,13 @@ $ ls -al build/blinky*
 -rw-r--r--  1 kuba  staff    16K Jan  1 12:00 build/blinky.uf2
 ```
 
-## Running the firmware on a device
+## 在设备上运行固件
 
-If you have a Raspberry Pi Pico, we're now going to upload the built firmware and run it. If you don't have one, skip to the next section and run the exact same firmware file **in an emulator instead**.
+如果你有一块 Raspberry Pi Pico，现在我们就来上传构建好的固件并运行它。如果你没有，请跳到下一节，**改为在模拟器中**运行完全相同的固件文件。
 
-Connect the Raspberry Pi Pico board using a USB cable to your Mac, and make sure it's in the USB Mass Storage firmware upload mode. This is normally the case if you have never uploaded any firmware yet – the Pico boots to the firmware upload mode if its memory doesn't contain any valid firmware. Once a valid firmware is uploaded, the device will run that firmware after plugging in. To go back to the firmware upload mode, *hold the BOOTSEL button while plugging in the board*.
+用 USB 线将 Raspberry Pi Pico 开发板连接到你的 Mac，并确保它处于 USB 大容量存储固件上传模式。如果你还从未上传过任何固件，通常就处于这种模式——如果 Pico 的存储器中不包含任何有效固件，它就会启动到固件上传模式。一旦上传了有效的固件，设备在插入后就会运行该固件。要回到固件上传模式，*请在插入开发板的同时按住 BOOTSEL 按钮*。
 
-The Pico should then show up as a mounted volume in /Volumes (as RPI-RP2 in this case):
+随后 Pico 应当会以已挂载卷的形式出现在 /Volumes 中（此处名为 RPI-RP2）：
 
 ```shell
 $ ls -al /Volumes
@@ -153,20 +153,20 @@ lrwxr-xr-x   1 root  wheel     1B Jan  1 12:00 Macintosh HD@ -> /
 drwx------   1 kuba  staff    16K Dec 31  1969 RPI-RP2/
 ```
 
-Copy the UF2 file to this volume:
+将 UF2 文件复制到这个卷中：
 
 ```shell
 $ cp build/blinky.uf2 /Volumes/RPI-RP2
 ```
 
-This will make the Pico automatically install the firmware, reboot itself, and run the firmware.
+这样 Pico 就会自动安装固件、重新启动并运行该固件。
 
-The green LED should now be blinking repeatedly. Hooray! Our first Embedded Swift program is running on an embedded device!
+绿色 LED 现在应当会反复闪烁。好极了！我们的第一个嵌入式 Swift 程序在嵌入式设备上运行起来了！
 
-## Running the firmware in an emulator
+## 在模拟器中运行固件
 
-If you don't have a physical Pico, or if you want to iterate quickly, [Wokwi](https://wokwi.com/) is free online emulator of various embedded microcontrollers, including a Raspberry Pi Pico. It executes the same firmware binary that you would normally upload to a physical device, and emulates one instruction at a time.
+如果你没有实体的 Pico，或者想要快速迭代，可以使用 [Wokwi](https://wokwi.com/)，它是一个免费的在线模拟器，可以模拟包括 Raspberry Pi Pico 在内的多种嵌入式微控制器。它执行的固件二进制文件与你通常上传到实体设备上的完全相同，并且逐条指令地进行模拟。
 
-Open a [new Pico project in Wokwi](https://wokwi.com/projects/new/pi-pico). Click on the editor pane, but instead of writing C code, press F1 and choose "Upload Firmware and Start Simulation". Then select the UF2 file that our build process produced.
+打开一个 [Wokwi 中的新 Pico 项目](https://wokwi.com/projects/new/pi-pico)。点击编辑器面板，但不要编写 C 代码，而是按下 F1 并选择“Upload Firmware and Start Simulation”。然后选择我们的构建过程生成的 UF2 文件。
 
-Once you upload the UF2 file to Wokwi, the simulation will start, and the LED should begin blinking repeatedly. Hooray! Our first Embedded Swift program is running in an emulator!
+将 UF2 文件上传到 Wokwi 后，模拟就会开始，LED 应当会开始反复闪烁。好极了！我们的第一个嵌入式 Swift 程序在模拟器中运行起来了！

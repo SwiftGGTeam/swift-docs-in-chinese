@@ -1,18 +1,20 @@
-# Extension Settings
+# 扩展设置
 
-Configure the behavior of the Swift extension.
+配置 Swift 扩展的行为。
 
-> 💡 Tip: The Settings Editor is common to all VS Code extensions. See the [documentation about personalizing VS Code](https://code.visualstudio.com/docs/getstarted/personalize-vscode) for a more in-depth overview.
+## 概述
 
-The Swift extension comes with a number of settings you can use to control how it works. Detailed descriptions of each setting are provided in the extension settings page.
+> 💡 Tip: 设置编辑器是所有 VS Code 扩展通用的。更深入的概述请参阅[关于个性化设置 VS Code 的文档](https://code.visualstudio.com/docs/getstarted/personalize-vscode)。
 
-This document outlines useful configuration options not covered by the settings descriptions in the extension settings page.
+Swift 扩展提供了许多设置，你可以用它们来控制扩展的工作方式。扩展设置页面中提供了每项设置的详细说明。
 
-## Workspace Setup
+本文档概述了一些实用的配置选项，这些选项在扩展设置页面的设置说明中没有涉及。
 
-### Multiple packages in workspace folder
+## 工作区设置
 
-If the workspace folder you open in VS Code contains multiple Swift packages:
+### 工作区文件夹中的多个包
+
+如果你在 VS Code 中打开的工作区文件夹包含多个 Swift 包：
 ```
 <workspace folder>
     /proj1
@@ -24,14 +26,14 @@ If the workspace folder you open in VS Code contains multiple Swift packages:
             /Package.swift
 ```
 
-You can enable the `searchSubfoldersForPackages` setting so the Swift extension can initializing all these projects.
+你可以启用 `searchSubfoldersForPackages` 设置，让 Swift 扩展初始化所有这些项目。
 ```json
 {
   "swift.searchSubfoldersForPackages": true,
 }
 ```
 
-Additionally you can exclude individual packages from initializing:
+此外，你还可以排除某些包，不对其进行初始化：
 ```json
 {
   "swift.excludePathsFromActivation": {
@@ -42,11 +44,11 @@ Additionally you can exclude individual packages from initializing:
 }
 ```
 
-### Multi-root Workspaces
+### 多根工作区
 
-As an alternative to opening [a single workspace folder with multiple packages in it](#multiple-packages-in-workspace-folder), VS Code has a concept of [multi-root workspaces](https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces) which the Swift extension supports.
+除了打开[一个包含多个包的工作区文件夹](#工作区文件夹中的多个包)之外，VS Code 还有[多根工作区](https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces)的概念，Swift 扩展也支持这种方式。
 
-Ex. myProj.code-workspace
+例如 myProj.code-workspace
 ```json
 {
 	"folders": [
@@ -66,11 +68,11 @@ Ex. myProj.code-workspace
 }
 ```
 
-## Command Plugins
+## 命令插件
 
-Swift packages can define [command plugins](https://github.com/swiftlang/swift-package-manager/blob/main/Documentation/Plugins.md) that can perform arbitrary tasks. For example, the [swift-format](https://github.com/swiftlang/swift-format) package exposes a `format-source-code` command which will use swift-format to format source code in a folder. These plugin commands can be invoked from VS Code using `> Swift: Run Command Plugin`.
+Swift 包可以定义能执行任意任务的[命令插件](https://github.com/swiftlang/swift-package-manager/blob/main/Documentation/Plugins.md)。例如，[swift-format](https://github.com/swiftlang/swift-format) 包公开了一个 `format-source-code` 命令，它会使用 swift-format 来格式化某个文件夹中的源代码。在 VS Code 中可以使用 `> Swift: Run Command Plugin` 调用这些插件命令。
 
-A plugin may require permissions to perform tasks like writing to the file system or using the network. If a plugin command requires one of these permissions, you will be prompted in the integrated terminal to accept them. If you trust the command and wish to apply permissions on every command execution, you can configure the [`swift.pluginPermissions`](vscode://settings/swift.pluginPermissions) setting in your `settings.json`.
+插件可能需要一些权限来执行任务，例如写入文件系统或使用网络。如果某个插件命令需要其中某项权限，集成终端中会提示你接受。如果你信任该命令，并希望在每次执行命令时都应用这些权限，可以在 `settings.json` 中配置 [`swift.pluginPermissions`](vscode://settings/swift.pluginPermissions) 设置。
 
 ```json
 {
@@ -85,9 +87,9 @@ A plugin may require permissions to perform tasks like writing to the file syste
 }
 ```
 
-A key of `PluginName:command` will set permissions for a specific command. A key of `PluginName` will set permissions for all commands in the plugin. If you'd like the same permissions to be applied to all plugins use `*` as the plugin name. Precedence order is determined by specificity, where more specific names take priority. The name `*` is the least specific and `PluginName:command` is the most specific.
+键为 `PluginName:command` 时，会为特定命令设置权限。键为 `PluginName` 时，会为该插件中的所有命令设置权限。如果你希望对所有插件应用相同的权限，请使用 `*` 作为插件名称。优先级由具体程度决定，越具体的名称优先级越高。名称 `*` 最不具体，`PluginName:command` 最具体。
 
-Alternatively, you can define a task in your tasks.json and define permissions directly on the task. This will create a new entry in the list shown by `> Swift: Run Command Plugin`.
+另外，你也可以在 tasks.json 中定义一个任务，并直接在该任务上定义权限。这会在 `> Swift: Run Command Plugin` 显示的列表中新增一个条目。
 
 ```json
 {
@@ -105,7 +107,7 @@ Alternatively, you can define a task in your tasks.json and define permissions d
 }
 ```
 
-If you'd like to provide specific arguments to your plugin command invocation you can  use the `swift.pluginArguments` setting. Defining an array for this setting applies the same arguments to all plugin command invocations.
+如果你想为插件命令的调用提供特定的参数，可以使用 `swift.pluginArguments` 设置。为此设置定义一个数组，会将相同的参数应用于所有插件命令的调用。
 
 ```json
 {
@@ -113,7 +115,7 @@ If you'd like to provide specific arguments to your plugin command invocation yo
 }
 ```
 
-Alternatively you can specify which specific command the arguments should apply to using `PluginName:command`. A key of `PluginName` will use the arguments for all commands in the plugin. If you'd like the same arguments to be used for all plugins use `*` as the plugin name.
+另外，你也可以使用 `PluginName:command` 指定这些参数应当应用于哪个具体命令。键为 `PluginName` 时，会对该插件中的所有命令使用这些参数。如果你希望所有插件都使用相同的参数，请使用 `*` 作为插件名称。
 
 ```json
 {
@@ -125,21 +127,21 @@ Alternatively you can specify which specific command the arguments should apply 
 
 ## SourceKit-LSP
 
-[SourceKit-LSP](https://github.com/apple/sourcekit-lsp) is the language server used by the Swift extension to provide symbol completion, jump to definition, etc. It is developed by Apple to provide Swift and C language support for any editor that supports the Language Server Protocol.
+[SourceKit-LSP](https://github.com/apple/sourcekit-lsp) 是 Swift 扩展所使用的语言服务器，用于提供符号补全、跳转到定义等功能。它由 Apple 开发，为任何支持语言服务器协议（Language Server Protocol）的编辑器提供 Swift 和 C 语言支持。
 
-### Background Indexing
+### 后台索引
 
-Background Indexing was added as an experimental feature in Swift toolchain version 6.0 and then enabled by default in 6.1. This feature removes the need to do a build before getting code completion and diagnostics.
+后台索引在 Swift 工具链 6.0 版本中作为实验性功能加入，随后在 6.1 中默认启用。有了这个功能，你无需先进行构建就能获得代码补全和诊断信息。
 
-On startup, SourceKit-LSP will read your project information from your `Package.swift` and begin indexing your project automatically. All indexing results are cached in the `.build/index-build` folder within your workspace.
+启动时，SourceKit-LSP 会从你的 `Package.swift` 中读取项目信息，并自动开始为项目建立索引。所有索引结果都缓存在工作区内的 `.build/index-build` 文件夹中。
 
-You can enable or disable this feature with the [`swift.sourcekit-lsp.backgroundIndexing`](vscode://settings/swift.sourcekit-lsp.backgroundIndexing) setting.
+你可以通过 [`swift.sourcekit-lsp.backgroundIndexing`](vscode://settings/swift.sourcekit-lsp.backgroundIndexing) 设置来启用或禁用此功能。
 
-### Support for 'Expand Macro'
+### 支持“Expand Macro”
 
-If you are using a nightly (`main`) toolchain you can enable support for the "Peek Macro" Quick Action, accessible through the light bulb icon when the cursor is on a macro.
+如果你使用的是 nightly（`main`）工具链，可以启用对“Peek Macro”快速操作的支持。当光标位于宏上时，可以通过灯泡图标使用该操作。
 
-To enable support, set the following Sourcekit-LSP server arguments in your settings.json, or add two new entries to the [`swift.sourcekit-lsp.serverArguments`](vscode://settings/swift.sourcekit-lsp.serverArguments) setting.
+要启用该支持，请在 settings.json 中设置以下 Sourcekit-LSP 服务器参数，或者在 [`swift.sourcekit-lsp.serverArguments`](vscode://settings/swift.sourcekit-lsp.serverArguments) 设置中添加两个新条目。
 
 ```json
 "swift.sourcekit-lsp.serverArguments": [
@@ -148,10 +150,10 @@ To enable support, set the following Sourcekit-LSP server arguments in your sett
 ]
 ```
 
-## Windows Development
+## Windows 开发
 
-### Specifying a Visual Studio installation
+### 指定 Visual Studio 安装
 
-Swift depends on a number of developer tools when running on Windows, including the C++ toolchain and the Windows SDK. Typically these are installed with [Visual Studio](https://visualstudio.microsoft.com/).
+在 Windows 上运行时，Swift 依赖许多开发者工具，包括 C++ 工具链和 Windows SDK。这些工具通常随 [Visual Studio](https://visualstudio.microsoft.com/) 一起安装。
 
-If you have multiple versions of Visual Studio installed you can specify the path to the desired version by setting a `VCToolsInstallDir` environment variable using the [`swift.swiftEnvironmentVariables`](vscode://settings/swift.swiftEnvironmentVariables) setting.
+如果你安装了多个版本的 Visual Studio，可以使用 [`swift.swiftEnvironmentVariables`](vscode://settings/swift.swiftEnvironmentVariables) 设置来设置 `VCToolsInstallDir` 环境变量，从而指定所需版本的路径。
