@@ -5,12 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-_site}"
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"; rm -f PackageManagerDocs.docc/header.html MigrationGuide.docc/header.html' EXIT
+trap 'rm -rf "$WORK"; rm -f PackageManagerDocs.docc/header.html MigrationGuide.docc/header.html PackageManagerDocs.docc/footer.html MigrationGuide.docc/footer.html' EXIT
 
 # 注意：模块名和 Info.plist 中的 CFBundleDisplayName 决定 URL 路径，必须保持英文，
 # 与 docs.swift.org 的路径一致；中文标题写在各文档根页面的 @DisplayName / 一级标题里。
 build() { # <catalog> <模块名> <bundle id>
   cp templates/header.html "$1/header.html"
+  cp templates/footer.html "$1/footer.html"
   local symbols=()
   # SwiftPM 文档的根页面是空模块 ``PackageManagerDocs``，上游构建时有它的符号图；这里提供一个空的符号图
   [ -d "symbols/$2" ] && symbols=(--additional-symbol-graph-dir "symbols/$2")
