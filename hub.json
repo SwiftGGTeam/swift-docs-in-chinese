@@ -1,6 +1,6 @@
 {
   "title": "Swift 文档",
-  "note": "与 docs.swift.org/latest/documentation/ 的分组和顺序保持一致。local 为本站 DocC 文档的路径；其他条目链接到已有的中文页面，没有中文版的链接到英文原版并在标题后标注「英文」。",
+  "note": "与 docs.swift.org/latest/documentation/ 的首页和侧边栏保持一致（分组、条目、顺序）。local 为本站 DocC 文档；其余条目链接到已有的中文页面，没有中文版的链接到英文原版并标注「英文」。nav 是侧边栏中的名称（与官方侧边栏一致），navOnly 的条目只出现在侧边栏。",
   "sections": [
     {
       "title": null,
@@ -8,12 +8,14 @@
         {
           "title": "Swift 编程语言（6.4）",
           "url": "https://doc.swiftgg.team/documentation/the-swift-programming-language/",
-          "abstract": "用一门现代的通用编程语言，编写安全、快速、富有表现力的代码。"
+          "abstract": "用一门现代的通用编程语言，编写安全、快速、富有表现力的代码。",
+          "nav": "Swift 编程语言"
         },
         {
           "title": "API 设计指南",
           "url": "https://swift.swiftgg.team/documentation/api-design-guidelines/",
-          "abstract": "通过有效的命名和一致的约定，设计在使用处清晰明了的 Swift API。"
+          "abstract": "通过有效的命名和一致的约定，设计在使用处清晰明了的 Swift API。",
+          "nav": "API 设计指南"
         }
       ]
     },
@@ -23,17 +25,25 @@
         {
           "title": "标准库（英文）",
           "url": "https://docs.swift.org/latest/documentation/swift",
-          "abstract": "浏览 Swift 标准库提供的基本类型。"
+          "abstract": "浏览 Swift 标准库提供的基本类型。",
+          "nav": "标准库（英文）"
         },
         {
           "title": "Swift Testing（英文）",
           "url": "https://docs.swift.org/latest/documentation/testing",
-          "abstract": "为你的 Swift 包和 Xcode 项目创建并运行测试。"
+          "abstract": "为你的 Swift 包和 Xcode 项目创建并运行测试。",
+          "nav": "Testing（英文）"
+        },
+        {
+          "navOnly": true,
+          "nav": "Foundation",
+          "url": "https://developer.apple.com/cn/documentation/foundation"
         },
         {
           "title": "项目库（英文）",
           "url": "https://docs.swift.org/latest/documentation/libraries",
-          "abstract": "由 Swift 项目维护的官方库。"
+          "abstract": "由 Swift 项目维护的官方库。",
+          "nav": "Swift 项目库（英文）"
         }
       ]
     },
@@ -43,12 +53,14 @@
         {
           "title": "Swiftly（英文）",
           "url": "https://docs.swift.org/latest/documentation/swiftlydocs",
-          "abstract": "安装和管理你的 Swift 编程语言工具链。"
+          "abstract": "安装和管理你的 Swift 编程语言工具链。",
+          "nav": "安装器（Swiftly）（英文）"
         },
         {
           "title": "VS Code 的 Swift 扩展（英文）",
           "url": "https://docs.swift.org/latest/documentation/userdocs",
-          "abstract": "在 Visual Studio Code 中提供 Swift 语言支持。"
+          "abstract": "在 Visual Studio Code 中提供 Swift 语言支持。",
+          "nav": "IDE 集成（英文）"
         },
         {
           "local": "doc://org.swift.swiftpm/documentation/PackageManagerDocs"
@@ -56,7 +68,8 @@
         {
           "title": "DocC（英文）",
           "url": "https://docs.swift.org/latest/documentation/docc",
-          "abstract": "为你的 Swift 框架或包生成丰富的 API 参考文档和交互式教程。"
+          "abstract": "为你的 Swift 框架或包生成丰富的 API 参考文档和交互式教程。",
+          "nav": "文档（DocC）（英文）"
         }
       ]
     },
@@ -101,7 +114,13 @@
         {
           "title": "Swift Java（英文）",
           "url": "https://docs.swift.org/latest/documentation/swiftjavadocumentation",
-          "abstract": "Swift-Java 项目让 Swift 与 Java 能够互操作。"
+          "abstract": "Swift-Java 项目让 Swift 与 Java 能够互操作。",
+          "nav": "Swift 与 Java（英文）"
+        },
+        {
+          "navOnly": true,
+          "nav": "Swift 与 C++",
+          "url": "https://swift.swiftgg.team/documentation/cxx-interop/"
         }
       ]
     },
@@ -111,7 +130,8 @@
         {
           "title": "Swift 编译器诊断（英文）",
           "url": "https://docs.swift.org/latest/documentation/diagnostics",
-          "abstract": "介绍编译器产生的诊断信息，以及控制这些诊断的设置。"
+          "abstract": "介绍编译器产生的诊断信息，以及控制这些诊断的设置。",
+          "nav": "编译器诊断（英文）"
         },
         {
           "local": "doc://org.swift.migration.6/documentation/MigrationGuide"

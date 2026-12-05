@@ -11,7 +11,7 @@
 | Swift 包管理器（SwiftPM） | [docs.swiftgg.team/documentation/packagemanagerdocs](https://docs.swiftgg.team/documentation/packagemanagerdocs/) | [docs.swift.org](https://docs.swift.org/latest/documentation/packagemanagerdocs/) |
 | 迁移到 Swift 6 | [docs.swiftgg.team/documentation/migrationguide](https://docs.swiftgg.team/documentation/migrationguide/) | [swift.org](https://www.swift.org/migration/documentation/migrationguide/) |
 
-文档首页（`/documentation/`）的分组和顺序与 [docs.swift.org](https://docs.swift.org/latest/documentation/) 一致，由 [`hub.json`](hub.json) 生成：已有中文版的条目链接到中文页面，还没有中文版的链接到英文原版并标注「英文」。翻译完一份新文档后，把它加入构建脚本，并把 `hub.json` 中对应的条目改为 `local`。
+文档首页（`/documentation/`）和侧边栏的分组、条目和顺序与 [docs.swift.org](https://docs.swift.org/latest/documentation/) 一致，由 [`hub.json`](hub.json) 生成：已有中文版的条目链接到中文页面，还没有中文版的链接到英文原版并标注「英文」。翻译完一份新文档后，把它加入构建脚本，并把 `hub.json` 中对应的条目改为 `local`。
 
 URL 路径与英文原版保持一致：把 `docs.swift.org/latest` 换成 `docs.swiftgg.team` 就能找到对应的中文页面。
 
