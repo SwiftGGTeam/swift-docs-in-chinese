@@ -1,37 +1,30 @@
-# Getting Started
+# 入门
 
-Learn to create and use Swift packages.
+了解如何创建和使用 Swift 包。
 
-## Overview
+## 概述
 
-To provide a more complete look at what the Swift Package Manager can do, the following example consists of three interdependent packages, which you can explore:
+为了更全面地展示 Swift 包管理器的功能，下面的示例由三个相互依赖的包组成，你可以逐一探索：
 
-- [PlayingCard](https://github.com/apple/example-package-playingcard) - Defines PlayingCard, Suit, and Rank types.
-- [DeckOfPlayingCards](https://github.com/apple/example-package-deckofplayingcards) - Defines a Deck type that shuffles and deals an array of PlayingCard values.
-- [Dealer](https://github.com/apple/example-package-dealer) - Defines an executable that creates a DeckOfPlayingCards, shuffles it, and deals the first 10 cards.
+- [PlayingCard](https://github.com/apple/example-package-playingcard)——定义了 PlayingCard、Suit 和 Rank 类型。
+- [DeckOfPlayingCards](https://github.com/apple/example-package-deckofplayingcards)——定义了一个 Deck 类型，用于对 PlayingCard 值数组进行洗牌和发牌。
+- [Dealer](https://github.com/apple/example-package-dealer)——定义了一个可执行文件，它会创建一个 DeckOfPlayingCards，洗牌，然后发出前 10 张牌。
 
-This guide shows you how to create a library that uses another library as a dependency, use the Package Manager to build and test your code, and show you how you might release your own package.
+本指南将向你展示如何创建一个将另一个库作为依赖的库，如何使用包管理器构建和测试代码，以及如何发布你自己的包。
 
-### Creating a library package
+### 创建库包
 
-This example starts with using an existing package that represents a playing card in a standard 52-card deck.
-The package, [PlayingCard](https://github.com/apple/example-package-playingcard), is available through git and provides a library (`PlayingCard`) that this guide uses and expands upon.
+本示例首先使用一个现有的包，它表示标准 52 张一副扑克牌中的一张牌。这个名为 [PlayingCard](https://github.com/apple/example-package-playingcard) 的包可以通过 git 获取，它提供了一个库（`PlayingCard`），本指南会使用并扩展这个库。
 
-This example creates the library `DeckOfPlayingCards` that provides a type that represents a deck of cards and common interactions with the deck, including shuffling, counting, and dealing. 
-To start a new library, first make an empty directory, and within it run the `swift package init` command to initialize a new package:
-
+本示例将创建 `DeckOfPlayingCards` 库，它提供一个表示一副牌的类型，以及与这副牌的常见交互，包括洗牌、计数和发牌。要新建一个库，首先创建一个空目录，然后在其中运行 `swift package init` 命令来初始化一个新包：
 ```bash
 mkdir DeckOfPlayingCards
 cd DeckOfPlayingCards
 swift package init
 ```
+包管理器创建的默认模板是库，你可以通过 `--type` 参数来控制模板类型。包的名称默认为你所创建目录的名称，可以通过 `swift package init` 命令的 `--name` 参数来覆盖。关于该命令选项的完整细节，请参阅 [swift package init 文档](https://docs.swift.org/latest/documentation/packagemanagerdocs/packageinit)。
 
-The default template that Package Manager creates is a library, which you can control with the `--type` parameter.
-The name of the package defaults to the name of the directory you created, and can be overridden with the `--name` parameter to the `swift package init` command.
-For the complete details on options for this command, see the [swift package init documentation](https://docs.swift.org/latest/documentation/packagemanagerdocs/packageinit).
-
-The template generates a structure of files in the directory that follow the defaults for a Swift package:
-
+该模板会在目录中生成一个遵循 Swift 包默认约定的文件结构：
 ```bash
 DeckOfPlayingCards
 ├── .gitignore
@@ -43,10 +36,7 @@ DeckOfPlayingCards
     └── DeckOfPlayingCardsTests
         └── DeckOfPlayingCardsTests.swift
 ```
-
-The template provides a directory to host a single module that is exposed as a library at `Sources/DeckOfPlayingcards`, and a matching directory to host the tests.
-The default package structure provides a library that consists of a single target, both of which are named the same as the package: `DeckOfPlayingCards`, and a test target where you can add tests as you develop your code.
-
+该模板在 `Sources/DeckOfPlayingcards` 提供了一个目录，用于存放以库的形式公开的单个模块，并提供了一个对应的目录用于存放测试。默认的包结构提供了一个由单个 target 组成的库，二者都与包同名，即 `DeckOfPlayingCards`；另外还有一个测试 target，你可以在开发代码的过程中向其中添加测试。
 ```swift
 let package = Package(
     name: "DeckOfPlayingCards",
@@ -70,24 +60,15 @@ let package = Package(
     ]
 )
 ```
+### 添加依赖
 
-### Adding a dependency
-
-To add the dependency on the library that provides a PlayingCard so that this example can use it, use the `add-dependency` command, providing the location where the package is hosted. 
-
+为了让本示例能够使用提供 PlayingCard 的库，需要添加对它的依赖。使用 `add-dependency` 命令，并提供该包的托管位置：
 ```bash
 swift package add-dependency https://github.com/apple/example-package-playingcard --from 3.0.0
 ```
+包中的每个依赖都会指定一个源 URL 和版本要求。源 URL 是当前用户可以访问的 URL，它指向一个 Git 仓库。包管理器使用遵循语义化版本（SemVer）约定的版本要求，来确定要检出哪个 Git 标签并用它来构建该依赖。
 
-Each dependency within a package specifies a source URL and version requirements.
-The source URL is a URL accessible to the current user that resolves to a Git repository.
-The package manager uses the version requirements, which follow Semantic Versioning (SemVer) conventions, to determine which Git tag to check out and use to build the dependency.
-
-The above example uses the parameter `--from 3.0.0`, to indicate the version requirements for the dependency.
-The `from` constrains the dependency chosen to a minimum of `3.0.0` and extending up to the highest minor and patch release available from the git repository.
-Package Manager uses tags, interpreting them as semantic versions, to determine the versions available.
-The command updated the `Package.swift` manifest file, adding the `dependencies` section:
-
+上面的示例使用参数 `--from 3.0.0` 来表示该依赖的版本要求。`from` 将所选依赖的版本限制为最低 `3.0.0`，最高可以到 git 仓库中可用的最新次版本和修订版本。包管理器使用标签并将其解释为语义化版本，以此确定可用的版本。该命令更新了 `Package.swift` 清单文件，添加了 `dependencies` 部分：
 ```swift
 let package = Package(
     name: "DeckOfPlayingCards",
@@ -102,29 +83,19 @@ let package = Package(
     ]
 )
 ```
-
-Adding the dependency makes it available to the package, but doesn't include it by default into the targets within the package.
-For example, if you are attempting to build the package using `swift build`, the build would succeed, but provide the warning:
-
+添加依赖会使其对包可用，但默认情况下并不会将其包含到包中的 target 里。例如，如果你尝试使用 `swift build` 构建包，构建会成功，但会给出以下警告：
 ```bash
 warning: 'deckofplayingcards': dependency 'example-package-playingcard' is not used by any target
 ```
+如果你尝试在源代码中使用该库，例如 `import PlayingCard`，编译器会报告 `No such module 'PlayingCard'`。
 
-If you attempted to use the library in the source, for example `import PlayingCard`, the compiler reports `No such module 'PlayingCard'`.
+当你运行 swift build 命令时，包管理器会下载所有依赖，编译它们，并根据 Package.swift 清单将它们链接到包模块。你可以在项目根目录的 `.build/checkouts` 目录中看到下载的源代码，在项目根目录的 `.build` 目录中看到中间构建产物。
 
-When you run the swift build command, the Package Manager downloads all of the dependencies, compiles them, and links them to the package module based on the Package.swift manifest.
-You can see the downloaded sources in the `.build/checkouts` directory at the root of your project, and intermediate build products in the `.build` directory at the root of your project.
-
-You also need to include the dependency on the target where you want to use the library.
-Use the command `add-target-dependency` to add the dependency to the target in this package.
-
+你还需要在要使用该库的 target 上添加对它的依赖。使用 `add-target-dependency` 命令将该依赖添加到此包的 target 中。
 ```bash
 swift package add-target-dependency PlayingCard DeckOfPlayingCards --package example-package-playingcard
 ```
-
-This allows DeckOfPlayingCards to access the public members of its dependent modules with import statements.
-The above command updates the `Package.swift` manifest so that the DeckOfPlayingCards target now references the dependency:
-
+这样 DeckOfPlayingCards 就可以通过 import 语句访问其所依赖模块的公共成员。上述命令会更新 `Package.swift` 清单，使 DeckOfPlayingCards target 现在引用该依赖：
 ```swift
 .target(
     name: "DeckOfPlayingCards",
@@ -133,14 +104,11 @@ The above command updates the `Package.swift` manifest so that the DeckOfPlaying
     ]
 ),
 ```
- 
-With this update in place, when you run `swift build` the package compiles without warnings.
+完成此更新后，运行 `swift build` 时，包的编译就不会再出现警告。
 
-### Implement the library
+### 实现库
 
-The template provides an empty file for the source for your package. Remove the content, add `import PlayingCard`, and your implementation.
-The following code provides an example implementation:
-
+模板为包的源代码提供了一个空文件。删除其中的内容，添加 `import PlayingCard` 以及你的实现。以下代码提供了一个示例实现：
 ```swift
 import PlayingCard
 
@@ -196,10 +164,7 @@ extension Deck: ExpressibleByArrayLiteral {
   }
 }
 ```
-
-Use `swift build` to build the package, and `swift test` to run all the tests associated with the package.
-The default template also includes the structure that uses [swift-testing](https://swiftpackageindex.com/swiftlang/swift-testing/documentation/testing) by default, including an empty but functional single test:
-
+使用 `swift build` 构建包，使用 `swift test` 运行与包关联的所有测试。默认模板还包含了默认使用 [swift-testing](https://swiftpackageindex.com/swiftlang/swift-testing/documentation/testing) 的结构，其中有一个空的但可以正常运行的测试：
 ```bash
 [1/1] Planning build
 Building for debugging...
@@ -215,11 +180,9 @@ Test Suite 'All tests' passed at 2025-10-09 13:12:08.095.
 ✔ Test example() passed after 0.001 seconds.
 ✔ Test run with 1 test in 0 suites passed after 0.001 seconds.
 ```
+### 为包添加测试
 
-### Add tests for your package
-
-Extend the tests to work with the code in your library. Update the contents of `Tests/DeckOfPlayingCardsTests/DeckOfPlayingCardsTests.swift`:
-
+扩展测试，让它们使用库中的代码。更新 `Tests/DeckOfPlayingCardsTests/DeckOfPlayingCardsTests.swift` 的内容：
 ```swift
 import DeckOfPlayingCards
 import PlayingCard
@@ -281,9 +244,7 @@ struct DeckTests {
   }
 }
 ```
-
-Then when you run the tests again, you see each of the tests and their results:
-
+然后再次运行测试时，你会看到每个测试及其结果：
 ```bash
 Building for debugging...
 [6/6] Linking DeckOfPlayingCardsPackageTests
@@ -308,33 +269,25 @@ Test Suite 'All tests' passed at 2025-10-09 13:16:44.052.
 ✔ Suite DeckTests passed after 0.001 seconds.
 ✔ Test run with 5 tests in 1 suite passed after 0.001 seconds.
 ```
+> DeckOfPlayingCards 示例包的完整代码可以在 [https://github.com/apple/example-package-deckofplayingcards](https://github.com/apple/example-package-deckofplayingcards) 找到。
 
-> The complete code for the DeckOfPlayingCards example package can be found at [https://github.com/apple/example-package-deckofplayingcards](https://github.com/apple/example-package-deckofplayingcards).
+### 共享你的包
 
-### Share your package
+你可以在本地的其他 Swift 包中使用这个包，也可以通过 git 托管服务商共享这个包。当你想发布自己的包时，请创建一个与语义化版本的主版本、次版本和修订版本相匹配的 git 标签，并将该标签推送到你的 git 托管服务商。例如，要为包标记语义化版本 `0.1`（表示这是最初的次版本发布），请使用标签 `0.1.0`。
 
-You can use this package from other Swift packages locally, or share the package through a git hosting provider.
-When you want to release your own package, create a git tag that matches the major, minor, and patch versions of a semantic version and push the tag to your git hosting provider.
-For example, to tag the package with the semantic version `0.1`, which indicates that it's an initial minor release, use the tag `0.1.0`.
+关于共享包的更多信息，请参阅[发布 Swift 包](https://docs.swift.org/latest/documentation/packagemanagerdocs/releasingpublishingapackage)。
 
-For more information about sharing packages, see [Releasing and publishing a Swift package](https://docs.swift.org/latest/documentation/packagemanagerdocs/releasingpublishingapackage).
+### 解析传递依赖
 
-### Resolving transitive dependencies
-
-The Package Manager resolves dependencies for the package you're using and all of its transitive dependencies.
-Another example package, `Dealer`, illustrates how this works by using the example of the package this guide created.
-You can explore the example package online at [https://github.com/swiftlang/example-package-dealer/](https://github.com/swiftlang/example-package-dealer/), or download it locally to explore:
-
+包管理器会解析你所使用的包的依赖及其所有传递依赖。另一个示例包 `Dealer` 以本指南创建的包为例，说明了其工作原理。你可以在 [https://github.com/swiftlang/example-package-dealer/](https://github.com/swiftlang/example-package-dealer/) 在线浏览该示例包，也可以将其下载到本地进行探索：
 ```bash
 git clone https://github.com/swiftlang/example-package-dealer.git
 cd example-package-dealer
 ```
+dealer 包还额外依赖了 [Swift Argument Parser](https://github.com/apple/swift-argument-parser)，这是一个帮助命令行应用程序解析参数的包。
 
-The dealer package includes an additional dependency to [Swift Argument Parser](https://github.com/apple/swift-argument-parser), a package that helps parse arguments for command-line applications.
 
-
-To see the package resolution and choices, run the command `swift package resolve`.
-
+要查看包的解析过程和所做的选择，请运行 `swift package resolve` 命令。
 ```bash
 Fetching https://github.com/swiftlang/example-package-deckofplayingcards.git
 Fetching https://github.com/apple/swift-argument-parser.git from cache
@@ -355,12 +308,9 @@ Working copy of https://github.com/apple/example-package-playingcard.git resolve
 Creating working copy for https://github.com/swiftlang/example-package-deckofplayingcards.git
 Working copy of https://github.com/swiftlang/example-package-deckofplayingcards.git resolved at 4.0.0
 ```
+当你运行 `swift build` 或 `swift test` 时，这个过程会自动进行，从而让依赖可供你的项目使用。与前面的包一样，你可以使用 `swift build` 构建这个包，并使用 `swift test` 命令运行包的测试并查看结果。
 
-This process happens automatically when you run `swift build` or `swift test`, making the dependencies available for your project.
-As with the previous package, you can build this package with `swift build`, and run and see the tests for the package using the command `swift test`.
-
-As the dealer package provides a command-line executable, you can also run the executable built by the package using `swift run`:
-
+由于 dealer 包提供了一个命令行可执行文件，你还可以使用 `swift run` 运行该包构建出的可执行文件：
 ```bash
 [1/1] Planning build
 Building for debugging...
@@ -382,20 +332,14 @@ ARGUMENTS:
 OPTIONS:
   -h, --help              Show help information.
 ```
-
-Specify the name of the executable along with any required arguments to try it out, for example `swift run dealer 5`:
-
+指定可执行文件的名称以及所需的参数来试用它，例如 `swift run dealer 5`：
 ```bash
 Building for debugging...
 [1/1] Write swift-version-2C315BDEC41BFF30.txt
 Build of product 'dealer' complete! (0.07s)
 ♢ J    ♢ 3    ♢ 7    ♣︎ 5    ♡ 7
 ```
-
-The build product from the package is also available in the `.build` directory by default, where you can also execute the tool directly.
-For example, the debug build (the default) for the dealer package is available at `.build/debug/dealer`.
-You can invoke that from the terminal: `.build/debug/dealer 5`
-
+默认情况下，包的构建产物也位于 `.build` 目录中，你也可以在那里直接执行该工具。例如，dealer 包的调试构建（默认）位于 `.build/debug/dealer`。你可以在终端中调用它：`.build/debug/dealer 5`
 ```bash
 ♠︎ 6    ♡ 4    ♣︎ 4    ♡ A    ♡ K
 ```

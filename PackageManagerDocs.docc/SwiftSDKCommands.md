@@ -1,6 +1,6 @@
 # swift sdk
 
-Perform operations on Swift SDKs.
+对 Swift SDK 执行操作。
 
 @Metadata {
     @PageImage(purpose: icon, source: command-icon)
@@ -9,31 +9,27 @@ Perform operations on Swift SDKs.
 
 ## Overview
 
-By default, Swift Package Manager compiles code for the host platform on which you run it.
-Swift 6.1 introduced SDKs (through
-[SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md))
-to support cross-compilation.
+默认情况下，Swift 包管理器会为运行它的主机平台编译代码。Swift 6.1 引入了 SDK（通过 [SE-0387](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0387-cross-compilation-destinations.md)）来支持交叉编译。
 
-SDKs are tightly coupled with the toolchain used to create them.
-Supported SDKs are distributed by the Swift project with links on the [installation page](https://www.swift.org/install/) for macOS and Linux, and included in the distribution for Windows.
+SDK 与创建它们所用的工具链紧密耦合。受支持的 SDK 由 Swift 项目分发：macOS 和 Linux 的 SDK 可通过[安装页面](https://www.swift.org/install/)上的链接获取，Windows 的 SDK 则包含在发行版中。
 
-Additionally, the Swift project provides the tooling repository [swift-sdk-generator](https://github.com/swiftlang/swift-sdk-generator) that you can use to create a custom SDK for your preferred platform.
+此外，Swift 项目还提供了工具仓库 [swift-sdk-generator](https://github.com/swiftlang/swift-sdk-generator)，你可以用它为自己选择的平台创建自定义 SDK。
 
 ## Topics 
 
-### Installing an SDK
+### 安装 SDK
 - <doc:SDKInstall>
 
-### Listing SDKs
+### 列出 SDK
 - <doc:SDKList>
 
-### Removing an SDK
+### 移除 SDK
 - <doc:SDKRemove>
 
-### Configuring an SDK
+### 配置 SDK
 - <doc:SDKConfigure>
 
-### Deprecated Commands
+### 已弃用的命令
 - <doc:SDKConfigurationSet>
 - <doc:SDKConfigurationShow>
 - <doc:SDKConfigurationReset>

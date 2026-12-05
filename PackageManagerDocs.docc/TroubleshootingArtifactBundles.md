@@ -1,39 +1,35 @@
-# Troubleshooting artifact bundles
+# artifact bundle 故障排除
 
-Diagnose and fix common problems when you create or use an artifact bundle.
+诊断并修复创建或使用 artifact bundle 时的常见问题。
 
-## Overview
+## 概述
 
-Most artifact bundle problems come from one of four places: the archive, the manifest, the platform match, or the module map.
-This article lists the symptoms you see for each, and how to confirm the cause.
-For the manifest schema, read <doc:ArtifactBundleReference>.
+大多数 artifact bundle 问题都来自以下四个方面之一：归档文件、清单、平台匹配或模块映射。本文列出了每种情况下你会看到的症状，以及如何确认原因。有关清单的结构，请阅读 <doc:ArtifactBundleReference>。
 
-## Archive errors
+## 归档文件错误
 
-### Error: "invalid archive returned from"
+### 错误：“invalid archive returned from”
 
-Swift Package Manager validates a downloaded archive before it computes the checksum.
-If validation fails, it reports an error like this:
+Swift 包管理器会在计算校验和之前验证下载的归档文件。如果验证失败，它会报告类似下面的错误：
 
 ```
 error: invalid archive returned from 'https://example.com/MyLibrary.artifactbundle.zip' which is required by binary target 'MyLibrary'
 ```
 
-**Cause**: The downloaded file isn't a valid archive.
-Common reasons include a wrong URL, a release that requires authentication, or a download that returned an HTML error page.
+**原因**：下载的文件不是有效的归档文件。常见原因包括 URL 错误、发布版本需要认证，或者下载返回的是 HTML 错误页面。
 
-**Solution**: Download the file yourself and inspect it:
+**解决方法**：自己下载该文件并检查：
 
 ```bash
 curl -L -o MyLibrary.artifactbundle.zip "https://example.com/MyLibrary.artifactbundle.zip"
 unzip -l MyLibrary.artifactbundle.zip
 ```
 
-If `unzip` can't read the file, fix the URL or the access settings on the release.
+如果 `unzip` 无法读取该文件，请修正 URL 或发布版本的访问设置。
 
-### Check the archive layout
+### 检查归档文件的结构
 
-Put the `.artifactbundle` directory at the top of the archive:
+将 `.artifactbundle` 目录放在归档文件的顶层：
 
 ```
 MyLibrary.artifactbundle.zip
@@ -42,11 +38,9 @@ MyLibrary.artifactbundle.zip
     └── ...
 ```
 
-Swift Package Manager also accepts an archive with one extra top-level directory, such as `build/MyLibrary.artifactbundle/`.
-It removes that directory when it extracts the archive.
-Archives with more than one top-level directory don't get this treatment.
+Swift 包管理器也接受多出一层顶层目录的归档文件，例如 `build/MyLibrary.artifactbundle/`。它会在解压归档文件时移除这一层目录。有多个顶层目录的归档文件则不会得到这种处理。
 
-To create the archive from the right place, run `zip` in the directory that contains the bundle:
+要在正确的位置创建归档文件，请在包含该 bundle 的目录中运行 `zip`：
 
 ```bash
 cd /path/to/parent
@@ -54,95 +48,88 @@ zip -r MyLibrary.artifactbundle.zip MyLibrary.artifactbundle/
 unzip -l MyLibrary.artifactbundle.zip
 ```
 
-## Platform errors
+## 平台错误
 
-### Warning: "did not contain a matching variant"
+### 警告：“did not contain a matching variant”
 
-If no variant in the bundle matches the platform you're building for, Swift Package Manager skips the artifact.
-The Swift Build build system reports a warning like this:
+如果 bundle 中没有任何变体与你要构建的平台匹配，Swift 包管理器会跳过该 artifact。Swift Build 构建系统会报告类似下面的警告：
 
 ```
 warning: /path/to/MyLibrary.artifactbundle ignoring 'MyLibrary' because the artifact bundle did not contain a matching variant
 ```
 
-The warning isn't the end of the problem.
-The build goes on without the library, and it then fails with errors about a missing header or an unresolved module:
+问题并不止于这条警告。构建会在缺少该库的情况下继续进行，随后因找不到头文件或无法解析模块而失败：
 
 ```
 error: 'mylibrary.h' file not found
 error: unable to resolve module dependency: 'MyLibrary'
 ```
 
-**Cause**: No variant lists a triple that matches the build.
+**原因**：没有任何变体列出与本次构建匹配的三元组。
 
-**Solution**:
+**解决方法**：
 
-1. Find the triple you're building for:
+1. 找出你要构建的目标三元组：
 
    ```bash
    swift -print-target-info | jq -r '.target.triple'
    ```
 
-2. List the triples in the manifest:
+2. 列出清单中的三元组：
 
    ```bash
    jq '.artifacts[].variants[].supportedTriples' MyLibrary.artifactbundle/info.json
    ```
 
-3. Add a variant for the missing platform, or add the triple to an existing variant.
+3. 为缺失的平台添加一个变体，或者将该三元组添加到已有的变体中。
 
-Swift Package Manager ignores the OS version when it compares triples.
-A variant for `arm64-apple-macosx` matches a build for `arm64-apple-macosx15.0`.
+Swift 包管理器在比较三元组时会忽略操作系统版本。`arm64-apple-macosx` 的变体可以匹配 `arm64-apple-macosx15.0` 的构建。
 
-### Error: "not a mach-o file" or "file not found" when `supportedTriples` is missing
+### 缺少 `supportedTriples` 时出现错误：“not a mach-o file”或“file not found”
 
-A static library variant that omits `supportedTriples` doesn't match any platform.
-Swift Package Manager doesn't warn about it.
-The symptoms depend on the build system:
+省略了 `supportedTriples` 的静态库变体不会匹配任何平台，而且 Swift 包管理器不会对此发出警告。具体症状取决于所用的构建系统：
 
-- With the Swift Build system, the linker can fail on archives for other platforms:
+- 使用 Swift Build 构建系统时，链接器可能会在处理其他平台的归档文件时失败：
 
   ```
   ld: archive member '/' not a mach-o file in '.../MyLibrary.artifactbundle/mylib/libMyLib-linux-x86_64.a'
   ```
 
-- With the native build system, the build fails on the first header the library provides:
+- 使用原生构建系统时，构建会在遇到该库提供的第一个头文件时失败：
 
   ```
   fatal error: 'mylibrary.h' file not found
   ```
 
-**Solution**: Add `supportedTriples` to every variant.
+**解决方法**：为每个变体添加 `supportedTriples`。
 
-### Error: "version `GLIBC_X.XX` not found"
+### 错误：“version `GLIBC_X.XX` not found”
 
 ```
 ./myapp: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found
 ```
 
-**Cause**: You built the library on a system with a newer glibc than the system that runs the program.
+**原因**：你构建该库所用系统的 glibc 版本比运行程序的系统更新。
 
-**Solution**: Rebuild the library in an environment with the oldest glibc you want to support.
-A container image for an older Linux distribution is one way to do this.
+**解决方法**：在使用你想支持的最旧 glibc 版本的环境中重新构建该库。使用较旧 Linux 发行版的容器镜像是一种实现方式。
 
-To see which glibc versions your library requires, list its symbols:
+要查看你的库需要哪些 glibc 版本，可以列出它的符号：
 
 ```bash
 objdump -T libmylib.a | grep GLIBC_
 ```
 
-## Checksum errors
+## 校验和错误
 
-### Error: "checksum of downloaded artifact does not match"
+### 错误：“checksum of downloaded artifact does not match”
 
 ```
 error: checksum of downloaded artifact of binary target 'MyLibrary' (abc123...) does not match checksum specified by the manifest (def456...)
 ```
 
-**Cause**: The checksum in `Package.swift` doesn't match the archive at the URL.
-This often happens after you upload a rebuilt archive without updating the manifest.
+**原因**：`Package.swift` 中的校验和与该 URL 上的归档文件不匹配。这通常发生在你上传了重新构建的归档文件，却没有更新清单的时候。
 
-**Solution**: Compute the checksum of the archive you uploaded, and update `Package.swift`:
+**解决方法**：计算你所上传归档文件的校验和，并更新 `Package.swift`：
 
 ```bash
 swift package compute-checksum MyLibrary.artifactbundle.zip
@@ -156,9 +143,9 @@ swift package compute-checksum MyLibrary.artifactbundle.zip
 )
 ```
 
-## Linking errors
+## 链接错误
 
-### Error: "Undefined symbols" during linking
+### 链接时出现错误：“Undefined symbols”
 
 ```
 error: Undefined symbols for architecture arm64:
@@ -166,45 +153,41 @@ error: Undefined symbols for architecture arm64:
       _my_function in libMyLib.a
 ```
 
-**Cause**: The static library depends on code from another library, and that code isn't in the bundle.
+**原因**：该静态库依赖另一个库中的代码，而这些代码不在 bundle 中。
 
-**Solution**: Check which symbols the library expects other code to provide:
+**解决方法**：检查该库期望由其他代码提供哪些符号：
 
 ```bash
 nm -u libmylib.a
 ```
 
-Symbols from the system libraries are fine.
-Symbols from third-party libraries mean you need to include that code in your static library, or add the other library to your bundle.
+来自系统库的符号没有问题。如果有来自第三方库的符号，就意味着你需要将这些代码包含到你的静态库中，或者将另一个库添加到你的 bundle 中。
 
-## Module and import errors
+## 模块和导入错误
 
-### Error: "No such module"
+### 错误：“No such module”
 
 ```
 error: no such module 'MyLibrary'
 ```
 
-**Cause**: The module name in the module map doesn't match the name in the Swift `import` statement.
+**原因**：模块映射中的模块名与 Swift `import` 语句中的名称不匹配。
 
-**Solution**: Check the module declaration in the module map:
+**解决方法**：检查模块映射中的模块声明：
 
 ```bash
 cat MyLibrary.artifactbundle/include/module.modulemap
 ```
 
-The name after `module` is the name Swift code imports.
-Also confirm that the manifest's `moduleMapPath` points at this file, and that `headerPaths` lists the directory that holds the headers.
-To learn more, read <doc:DebuggingModuleMaps>.
+`module` 后面的名称就是 Swift 代码要导入的名称。同时确认清单中的 `moduleMapPath` 指向这个文件，并且 `headerPaths` 列出了存放头文件的目录。要了解更多信息，请阅读 <doc:DebuggingModuleMaps>。
 
-## Cache issues
+## 缓存问题
 
-### Changes to a bundle aren't picked up
+### 对 bundle 的修改未生效
 
-Swift Package Manager caches downloaded artifacts.
-If you republish a bundle at the same URL, a build might keep using the old copy.
+Swift 包管理器会缓存下载的 artifact。如果你在同一个 URL 上重新发布 bundle，构建可能会继续使用旧的副本。
 
-Work through these steps in order, and stop when the problem is fixed:
+请按顺序执行以下步骤，问题解决后即可停止：
 
 ```bash
 # Remove build products, and keep downloaded artifacts
@@ -217,8 +200,7 @@ swift package reset
 swift package update
 ```
 
-If none of these work, remove the shared cache.
-On macOS, it's in `~/Library/Caches/org.swift.swiftpm`:
+如果这些都不起作用，请删除共享缓存。在 macOS 上，它位于 `~/Library/Caches/org.swift.swiftpm`：
 
 ```bash
 rm -rf ~/Library/Caches/org.swift.swiftpm
@@ -226,17 +208,17 @@ rm -rf .build
 swift package resolve
 ```
 
-Better still, publish each change under a new version and URL, so the checksum and the URL always agree.
+更好的做法是，每次修改都以新的版本和 URL 发布，这样校验和与 URL 始终保持一致。
 
-## Validate a bundle
+## 验证 bundle
 
-### Check the bundle structure
+### 检查 bundle 的结构
 
 ```bash
 tree MyLibrary.artifactbundle
 ```
 
-A static library bundle looks like this:
+静态库 bundle 的结构如下：
 
 ```
 MyLibrary.artifactbundle/
@@ -248,7 +230,7 @@ MyLibrary.artifactbundle/
     └── module.modulemap
 ```
 
-### Check the manifest
+### 检查清单
 
 ```bash
 # Confirm the file is valid JSON
@@ -259,7 +241,7 @@ jq '.schemaVersion' MyLibrary.artifactbundle/info.json
 jq '.artifacts | keys' MyLibrary.artifactbundle/info.json
 ```
 
-### Check the symbols in a static library
+### 检查静态库中的符号
 
 ```bash
 # List the exported symbols
@@ -269,9 +251,9 @@ nm -g MyLibrary.artifactbundle/mylib/libMyLib-linux-x86_64.a
 nm -u MyLibrary.artifactbundle/mylib/libMyLib-linux-x86_64.a
 ```
 
-### Test the bundle in a package
+### 在包中测试 bundle
 
-Create a package that depends on the bundle by path:
+创建一个通过路径依赖该 bundle 的包：
 
 ```swift
 // Package.swift
@@ -298,7 +280,7 @@ let result = myLibraryFunction()
 print("Result: \(result)")
 ```
 
-Build and run it on each platform you support:
+在你支持的每个平台上构建并运行它：
 
 ```bash
 swift build

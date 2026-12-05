@@ -1,6 +1,6 @@
 # swift package
 
-Subcommands to update and inspect your Swift package.
+用于更新和查看 Swift 包的子命令。
 
 @Metadata {
     @PageImage(purpose: icon, source: command-icon)
@@ -8,20 +8,20 @@ Subcommands to update and inspect your Swift package.
 
 ## Overview
 
-Overview of package manager commands here...
+包管理器命令概述……
 
 <!-- reference content for the CLI commands `swift package ...` -->
 
 ## Topics 
 
-### Creating packages
+### 创建包
 - <doc:PackageInit>
 
-### Updating and resolving dependencies
+### 更新和解析依赖
 - <doc:PackageUpdate>
 - <doc:PackageResolve>
 
-### Editing packages
+### 编辑包
 - <doc:PackageAddDependency>
 - <doc:PackageAddProduct>
 - <doc:PackageAddTarget>
@@ -31,13 +31,13 @@ Overview of package manager commands here...
 - <doc:PackageUnedit>
 - <doc:PackageMigrate>
 
-### Using package manager plugins
+### 使用包管理器插件
 - <doc:PackagePlugin>
 - <doc:PackageDiagnoseAPIBreakingChange>
 <!-- ref to swift-format -->
 <!-- ref to swift-docc-plugin -->
 
-### Inspecting packages
+### 查看包
 - <doc:PackageDescribe>
 - <doc:PackageShowDependencies>
 - <doc:PackageShowExecutables>
@@ -46,34 +46,34 @@ Overview of package manager commands here...
 - <doc:PackageDumpPackage>
 - <doc:PackageDumpSymbolGraph>
 
-### Cleaning builds and caches
+### 清理构建产物和缓存
 - <doc:PackageClean>
 - <doc:PackageReset>
 - <doc:PackagePurgeCache>
 
-### Configuring the build cache
+### 配置构建缓存
 - <doc:PackageBuildCacheConfigure>
 - <doc:PackageBuildCacheGetConfiguration>
 - <doc:PackageBuildCacheResetConfiguration>
 - <doc:PackageBuildCacheInfo>
 - <doc:PackageBuildCacheClean>
 
-### Archiving packages
+### 归档包
 - <doc:PackageArchiveSource>
 - <doc:PackageComputeChecksum>
 
-### Integrating Package Manager into your shell
+### 将包管理器集成到 shell 中
 - <doc:PackageCompletionTool>
 
-### Configuring Mirrors
+### 配置镜像
 - <doc:PackageConfigSetMirror>
 - <doc:PackageConfigUnsetMirror>
 - <doc:PackageConfigGetMirror>
 
-### Generating SBOMs
+### 生成 SBOM
 - <doc:PackageGenerateSBOM>
 
-### Experimental commands
+### 实验性命令
 - <doc:PackageExperimentalInstall>
 - <doc:PackageExperimentalUninstall>
 

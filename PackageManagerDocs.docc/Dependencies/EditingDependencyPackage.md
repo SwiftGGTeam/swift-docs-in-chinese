@@ -1,80 +1,67 @@
-# Editing a remote dependency used in a Swift package
+# 编辑 Swift 包所使用的远程依赖
 
-Temporarily switch a remote dependency to local in order to edit the dependency.
+临时将远程依赖切换为本地依赖，以便编辑该依赖。
 
-## Overview
+## 概述
 
-Swift package manager supports editing dependencies, when your work requires making a change to one of your dependencies (for example, to fix a bug, or add a new API).
-The package manager moves the dependency into a location under the `Packages/` directory where it can be edited.
+当你的工作需要修改某个依赖时（例如修复 bug 或添加新 API），Swift 包管理器支持编辑依赖。包管理器会将该依赖移动到 `Packages/` 目录下的某个位置，你可以在那里编辑它。
 
-For the packages which are in the editable state, `swift build` uses the exact sources in this directory to build, regardless of their state, Git repository status, tags, or the tag desired by dependency resolution.
-In other words, this _just builds_ against the sources that are present.
-When an editable package is present, it is used to satisfy all instances of that package in the dependency graph.
-It is possible to edit all, some, or none of the packages in a dependency graph, without restriction.
+对于处于可编辑状态的包，`swift build` 会直接使用该目录中的源代码进行构建，而不管它们的状态、Git 仓库状态、标签或依赖解析所需的标签如何。换句话说，它*只是*基于现有的源代码进行构建。当存在可编辑的包时，依赖图中该包的所有实例都会使用它。你可以不受限制地编辑依赖图中的全部、部分包，或者不编辑任何包。
 
-Editable packages are best used to do experimentation with dependency code, or to create and submit a patch in the dependency owner's repository (upstream).
-There are two ways to put a package in editable state, using <doc:PackageEdit>.
-The first example creates a branch called `bugFix` from the currently resolved version and puts the dependency `PlayingCard` in the `Packages/` directory:
+可编辑的包最适合用来对依赖代码进行试验，或者创建补丁并提交到依赖所有者的仓库（上游）。使用 <doc:PackageEdit> 可以通过两种方式将包置于可编辑状态。第一个示例从当前已解析的版本创建一个名为 `bugFix` 的分支，并将依赖 `PlayingCard` 放入 `Packages/` 目录：
 
 ```bash
 $ swift package edit PlayingCard --branch bugFix
 ```
 
-The second is similar, except that the Package Manager leaves the dependency at a detached HEAD at the commit you specified.
+第二种方式与之类似，不同之处在于包管理器会让该依赖停留在你指定的提交上，处于分离 HEAD（detached HEAD）状态。
 
 ```bash
 $ swift package edit PlayingCard --revision 969c6a9
 ```
 
-> Note: If the branch or revision option is not provided, the Package Manager uses the currently resolved version on a detached HEAD.
+> Note: 如果没有提供分支或修订选项，包管理器会在分离 HEAD 状态下使用当前已解析的版本。
 
-Once a package is in an editable state, you can navigate to the directory `Packages/PlayingCard` to make changes, build and then push the changes or open a pull request to the upstream repository.
+包进入可编辑状态后，你可以进入目录 `Packages/PlayingCard` 进行修改、构建，然后推送修改或向上游仓库发起拉取请求（pull request）。
 
-You can end editing a package with <doc:PackageUnedit>.
+你可以使用 <doc:PackageUnedit> 结束对包的编辑。
 
 
 ```bash
 $ swift package unedit PlayingCard
 ```
 
-This removes the edited dependency from `Packages/` and restores the originally resolved version.
+这会将被编辑的依赖从 `Packages/` 中移除，并恢复原先解析的版本。
 
-This command fails if you have uncommitted changes or changes which are not pushed to the remote repository.
-If you want to discard these changes and unedit, use the `--force` option:
+如果你有未提交的修改，或者有尚未推送到远程仓库的修改，这个命令会失败。如果你想丢弃这些修改并结束编辑，请使用 `--force` 选项：
 
 ```bash
 $ swift package unedit PlayingCard --force
 ```
 
-### Top of Tree Development
+### 基于最新代码开发
 
-This feature allows overriding a dependency with a local checkout on the filesystem.
-This checkout is completely unmanaged by the package manager and is used as-is.
-The only requirement is that the package name in the overridden checkout shouldn't change.
-This is useful when developing multiple packages in tandem, or when working on packages alongside an
-application.
+这个功能允许你使用文件系统上的本地检出（checkout）来覆盖某个依赖。这个检出完全不受包管理器管理，会被原样使用。唯一的要求是，被覆盖的检出中的包名称不应改变。当你同时开发多个包，或者在开发应用的同时开发包时，这个功能非常有用。
 
-The command to attach (or create) a local checkout is:
+关联（或创建）本地检出的命令是：
 
 ```bash
 $ swift package edit <package name> \
     --path <path/to/dependency>
 ```
 
-For example, if `PlayingCard` depends on `swift-collections` and you have a checkout of `swift-collections` at
-`/workspace/swift-collections`:
+例如，如果 `PlayingCard` 依赖 `swift-collections`，而你在 `/workspace/swift-collections` 有一个 `swift-collections` 的检出：
 
 ```bash
 $ swift package edit swift-collections \
     --path /workspace/swift-collections
 ```
 
-A checkout of `swift-collections` is created if it doesn't exist at the path you specified.
-If a checkout exists, package manager validates the package name at the given path and attaches to it.
+如果你指定的路径下不存在 `swift-collections` 的检出，则会创建一个。如果检出已存在，包管理器会验证给定路径下的包名称并关联到它。
 
-The package manager also creates a symlink in the `Packages/` directory to the checkout path.
+包管理器还会在 `Packages/` 目录中创建一个指向该检出路径的符号链接。
 
-Use <doc:PackageUnedit> command to stop using the local checkout:
+使用 <doc:PackageUnedit> 命令停止使用本地检出：
 
 ```bash
 $ swift package unedit swift-collections

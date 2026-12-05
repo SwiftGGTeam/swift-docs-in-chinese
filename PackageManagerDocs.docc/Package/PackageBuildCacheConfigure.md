@@ -4,7 +4,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-Configure build cache options.
+配置构建缓存选项。
 
 ```
 package build-cache configure [--enable-caching]
@@ -19,64 +19,64 @@ package build-cache configure [--enable-caching]
 
 - term **--enable-caching**:
 
-*Enable or disable the build cache.*
+*启用或禁用构建缓存。*
 
 
 - term **--disable-caching**:
 
-*Enable or disable the build cache.*
+*启用或禁用构建缓存。*
 
 
 - term **--path=\<path\>**:
 
-*The path to the build cache.*
+*构建缓存的路径。*
 
 
 - term **--size-limit=\<size-limit\>**:
 
-*Limit the build cache size, either as an absolute size (e.g. '10G') or as a percentage of available disk space (e.g. '50%').*
+*限制构建缓存的大小，可以是绝对大小（例如 '10G'），也可以是可用磁盘空间的百分比（例如 '50%'）。*
 
 
 - term **--enable-diagnostic-remarks**:
 
-*Enable or disable diagnostic remarks about build cache hits and misses.*
+*启用或禁用关于构建缓存命中和未命中的诊断备注。*
 
 
 - term **--disable-diagnostic-remarks**:
 
-*Enable or disable diagnostic remarks about build cache hits and misses.*
+*启用或禁用关于构建缓存命中和未命中的诊断备注。*
 
 
 - term **--experimental-plugin-path=\<experimental-plugin-path\>**:
 
-*The path to an LLVM-compatible build cache plugin.*
+*兼容 LLVM 的构建缓存插件的路径。*
 
 
 - term **--experimental-remote-service-path=\<experimental-remote-service-path\>**:
 
-*The path to a remote build cache service.*
+*远程构建缓存服务的路径。*
 
 
 - term **--enable-prefix-mapping**:
 
-*Enable or disable prefix mapping, allowing copies of a package at different paths to share cached outputs.*
+*启用或禁用前缀映射，允许位于不同路径的同一个包的副本共享缓存的输出。*
 
 
 - term **--disable-prefix-mapping**:
 
-*Enable or disable prefix mapping, allowing copies of a package at different paths to share cached outputs.*
+*启用或禁用前缀映射，允许位于不同路径的同一个包的副本共享缓存的输出。*
 
 
 - term **--global**:
 
-*Apply to the shared global configuration instead of the local package configuration.*
+*应用于共享的全局配置，而不是本地包配置。*
 
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*

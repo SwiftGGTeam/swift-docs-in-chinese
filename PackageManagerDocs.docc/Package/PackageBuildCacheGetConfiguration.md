@@ -4,7 +4,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-Print the effective build cache configuration.
+打印当前生效的构建缓存配置。
 
 ```
 package build-cache get-configuration [--version] [--help]
@@ -12,9 +12,9 @@ package build-cache get-configuration [--version] [--help]
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*

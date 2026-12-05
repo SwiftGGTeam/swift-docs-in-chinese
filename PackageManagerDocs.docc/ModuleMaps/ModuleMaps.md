@@ -1,38 +1,34 @@
-# Creating Module Maps
+# 创建模块映射
 
-Define how C and C++ headers are exposed to Swift for system library targets, precompiled libraries, or C Language targets.
+为系统库 target、预编译库或 C 语言 target 定义如何将 C 和 C++ 头文件暴露给 Swift。
 
-## Overview
+## 概述
 
-Module maps bridge C and C++ libraries with Swift code.
-They define how the Clang module system organizes headers so Swift can import them.
-When you wrap a C library for use in Swift Package Manager, you create a module map that describes the library's public interface.
+模块映射在 C 和 C++ 库与 Swift 代码之间架起桥梁。它们定义了 Clang 模块系统如何组织头文件，以便 Swift 能够导入它们。当你封装一个 C 库以便在 Swift 包管理器中使用时，你需要创建一个描述该库公共接口的模块映射。
 
-Create a module map when you:
+在以下情况下创建模块映射：
 
-- Wrap a C or C++ library for Swift Package Manager.
-- Define a system library target that references pre-installed libraries.
-- Package a binary library in an artifact bundle.
-- Need to control which headers Swift can import.
+- 为 Swift 包管理器封装 C 或 C++ 库。
+- 定义引用预装库的系统库 target。
+- 将二进制库打包到 artifact bundle 中。
+- 需要控制 Swift 可以导入哪些头文件。
 
-Swift Package Manager automatically configures the build system when it finds your module map:
+当 Swift 包管理器找到你的模块映射时，它会自动配置构建系统：
 
-- Adds the module map to compiler search paths.
-- Configures header include directories.
-- Links binary libraries specified in the module map.
-- Selects platform-specific variants from artifact bundles.
+- 将模块映射添加到编译器搜索路径中。
+- 配置头文件包含目录。
+- 链接模块映射中指定的二进制库。
+- 从 artifact bundle 中选择特定于平台的变体。
 
-You don't need to manually configure compiler flags or search paths.
+你无需手动配置编译器标志或搜索路径。
 
-This article shows you how to create module maps for libraries you're wrapping.
-For complete syntax details, see <doc:ModuleMapReference>.
-To diagnose import failures and compilation errors, see <doc:DebuggingModuleMaps>.
+本文介绍如何为你要封装的库创建模块映射。完整的语法细节请参阅 <doc:ModuleMapReference>。要诊断导入失败和编译错误，请参阅 <doc:DebuggingModuleMaps>。
 
-### Create a basic module map
+### 创建基本的模块映射
 
-To show how to create a module map, this example starts with a simple module map that exposes a single header.
+为了演示如何创建模块映射，本示例从一个只暴露单个头文件的简单模块映射开始。
 
-Create a file named `module.modulemap` in your library's include directory:
+在库的 include 目录中创建一个名为 `module.modulemap` 的文件：
 
 ```
 module MyLibrary {
@@ -41,33 +37,27 @@ module MyLibrary {
 }
 ```
 
-This module map defines a module named `MyLibrary` that includes one header file.
-The `export *` directive makes all symbols from the header available to code that imports the module.
+这个模块映射定义了一个名为 `MyLibrary` 的模块，它包含一个头文件。`export *` 指令让导入该模块的代码可以使用头文件中的所有符号。
 
-#### Use relative paths for headers
+#### 为头文件使用相对路径
 
-Specify header paths relative to the module map file's location.
-If your module map is in `include/module.modulemap`, the header directive `header "MyLibrary.h"` looks for `include/MyLibrary.h`.
+指定相对于模块映射文件所在位置的头文件路径。如果你的模块映射位于 `include/module.modulemap`，那么头文件指令 `header "MyLibrary.h"` 会查找 `include/MyLibrary.h`。
 
-Don't use absolute paths or parent directory references (`../`) when referencing headers.
-Relative paths ensure your module map works across different systems and build configurations.
+引用头文件时，不要使用绝对路径或父目录引用（`../`）。相对路径可以确保你的模块映射在不同的系统和构建配置中都能正常工作。
 
-#### Match the module name to your artifact
+#### 让模块名称与 artifact 匹配
 
-The module name in your module map must match the artifact name in Swift Package Manager.
-If your Package.swift defines a binary target named `MyLibrary`, your module map must declare `module MyLibrary`.
+模块映射中的模块名称必须与 Swift 包管理器中的 artifact 名称一致。如果你的 Package.swift 定义了一个名为 `MyLibrary` 的二进制 target，那么你的模块映射必须声明 `module MyLibrary`。
 
-When you use the functions exposed in a module map in Swift, you get access to them using `import`.
-For the example above, use the following to access the C functions you exposed in the module map:
+在 Swift 中使用模块映射所暴露的函数时，需要通过 `import` 来访问它们。对于上面的示例，使用下面的代码来访问你在模块映射中暴露的 C 函数：
 
 ```swift
 import MyLibrary
 ```
 
-### Create a module map for C++
+### 为 C++ 创建模块映射
 
-C++ libraries require an additional directive to enable C++ language support.
-Add the `requires cplusplus` directive to your module map:
+C++ 库需要一条额外的指令来启用 C++ 语言支持。请在模块映射中添加 `requires cplusplus` 指令：
 
 ```
 module MyCppLibrary {
@@ -77,9 +67,9 @@ module MyCppLibrary {
 }
 ```
 
-Without this directive, the compiler treats the header as C code and produces errors when it encounters C++ syntax.
+如果没有这条指令，编译器会将头文件视为 C 代码，并在遇到 C++ 语法时产生错误。
 
-You can require a specific C++ standard version:
+你可以要求使用特定的 C++ 标准版本：
 
 ```
 module ModernCppLibrary {
@@ -89,14 +79,13 @@ module ModernCppLibrary {
 }
 ```
 
-Use `cplusplus11` for C++11 or later.
-The compiler rejects the module if the build doesn't enable the required C++ standard.
+对于 C++11 或更高版本，使用 `cplusplus11`。如果构建没有启用所要求的 C++ 标准，编译器会拒绝该模块。
 
-### Organize multiple headers with umbrella headers
+### 使用伞头文件组织多个头文件
 
-When your library has multiple headers, use an umbrella header to include them all.
+当你的库有多个头文件时，使用一个伞头文件（umbrella header）将它们全部包含进来。
 
-Create a main header file that includes your other headers:
+创建一个包含其他头文件的主头文件：
 
 ```c
 // MyLibrary.h
@@ -110,7 +99,7 @@ Create a main header file that includes your other headers:
 #endif
 ```
 
-Then reference it in your module map with the `umbrella header` directive:
+然后在模块映射中使用 `umbrella header` 指令引用它：
 
 ```
 module MyLibrary {
@@ -119,14 +108,13 @@ module MyLibrary {
 }
 ```
 
-The umbrella header pattern is common for libraries with multiple public headers.
-It provides a single include point for all functionality and clearly defines the public API.
+伞头文件模式在拥有多个公共头文件的库中很常见。它为所有功能提供了单一的包含入口，并清晰地定义了公共 API。
 
-### Mark system libraries
+### 标记系统库
 
 <!-- REVIEWER QUESTION - Is this commonly used, or should we leave this to reference content? -->
 
-When wrapping system libraries (libraries that are built in or pre-installed on the system), add the `[system]` attribute:
+封装系统库（系统内置或预装的库）时，请添加 `[system]` 属性：
 
 ```
 module SystemLib [system] {
@@ -136,16 +124,15 @@ module SystemLib [system] {
 }
 ```
 
-The `[system]` attribute ensures consistent behavior between local builds and client builds.
-It affects how Swift imports certain Objective-C types, particularly `NSUInteger`, which maps to `Int` for system modules and `UInt` for non-system modules.
+`[system]` 属性可以确保本地构建与客户端构建之间的行为一致。它会影响 Swift 导入某些 Objective-C 类型的方式，尤其是 `NSUInteger`：对于系统模块，它映射为 `Int`；对于非系统模块，它映射为 `UInt`。
 
 <!-- REVIEWER QUESTION - Is this section relevant outside of Apple exposing internal libraries? -->
 
-### Link binary libraries
+### 链接二进制库
 
 <!-- REVIEWER QUESTION - Is this commonly used, or should we leave this to reference content? -->
 
-Use the `link` directive to specify libraries the linker should include:
+使用 `link` 指令指定链接器应包含的库：
 
 ```
 module ZLib [system] {
@@ -155,29 +142,25 @@ module ZLib [system] {
 }
 ```
 
-Swift Package Manager passes this information to the linker automatically.
-You specify the library name without the `lib` prefix or file extension.
-For example write `"z"` for `libz.a` or `libz.dylib`.
+Swift 包管理器会自动将这些信息传递给链接器。指定库名称时不要带 `lib` 前缀或文件扩展名。例如，对于 `libz.a` 或 `libz.dylib`，写作 `"z"`。
 
 <!-- REVIEWER QUESTION - keep the example that shows dylib or drop it? -->
 
-### Add a module map to a system library target
+### 为系统库 target 添加模块映射
 
-Create a system library target when you wrap a library that users install separately on their systems.
-The common convention for exposing system libraries is to prefix the name of the library with `C`.
-This allows you to create a Swift module with the name of the C library that provides a more idiomatic Swift interface. 
+当你封装一个需要用户在系统上单独安装的库时，请创建一个系统库 target。暴露系统库的常见惯例是在库名称前加上前缀 `C`。这样你就可以用该 C 库的名称创建一个 Swift 模块，提供更符合 Swift 习惯的接口。
 
-#### Create the target directory
+#### 创建 target 目录
 
-Make a directory for your system library target in your package's root:
+在包的根目录中为系统库 target 创建一个目录：
 
 ```bash
 mkdir -p SystemLibraries/CSystemLib
 ```
 
-#### Create the module map file
+#### 创建模块映射文件
 
-Add a `module.modulemap` file in the target directory:
+在 target 目录中添加一个 `module.modulemap` 文件：
 
 ```
 module CSystemLib [system] {
@@ -187,20 +170,20 @@ module CSystemLib [system] {
 }
 ```
 
-#### Create a shim header
+#### 创建垫片头文件
 
-Add a shim header that includes the actual system header:
+添加一个垫片（shim）头文件，用来包含实际的系统头文件：
 
 ```c
 // shim.h
 #include <systemlib.h>
 ```
 
-The shim header allows the compiler to find the actual header through search paths, avoiding hardcoded absolute paths that break portability.
+垫片头文件让编译器可以通过搜索路径找到实际的头文件，从而避免使用会破坏可移植性的硬编码绝对路径。
 
-#### Declare the target
+#### 声明 target
 
-Add a system library target to your Package.swift:
+在 Package.swift 中添加一个系统库 target：
 
 ```swift
 .systemLibrary(
@@ -213,11 +196,9 @@ Add a system library target to your Package.swift:
 )
 ```
 
-Users who build your package need to install the library first.
-The package manager uses `pkg-config` to locate the library and configure search paths.
+构建你的包的用户需要先安装该库。包管理器使用 `pkg-config` 来定位该库并配置搜索路径。
 
 ## Topics
 
 - <doc:ModuleMapReference>
 - <doc:DebuggingModuleMaps>
-

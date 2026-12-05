@@ -1,56 +1,37 @@
-# Introducing Packages
+# 包简介
 
-Learn to create and use a Swift package.
+了解如何创建和使用 Swift 包。
 
-## Overview
+## 概述
 
-A package consists of a `Package.swift` manifest file along with source files, resources, and other assets. 
-The manifest file, or package manifest, defines the package's name and its contents using the [PackageDescription](https://developer.apple.com/documentation/packagedescription) module.
+包由一个 `Package.swift` 清单文件以及源文件、资源和其他素材组成。清单文件（也称包清单）使用 [PackageDescription](https://developer.apple.com/cn/documentation/packagedescription) 模块来定义包的名称及其内容。
 
-Each package declares [Products](https://docs.swift.org/latest/documentation/packagedescription/product), a list of what the package produces.
-Types of products include libraries, executables, and plugins:
+每个包都会声明[产品](https://docs.swift.org/latest/documentation/packagedescription/product)，即该包所产出内容的列表。产品的类型包括库、可执行文件和插件：
 
-- A library defines one or more modules that can be imported by other code.
-- An executable is a program that can be run by the operating system.
-- A plugin is executable code that the Swift Package Manager may use to provide additional commands or build capabilities.
+- 库定义了一个或多个可供其他代码导入的模块。
+- 可执行文件是可以由操作系统运行的程序。
+- 插件是一段可执行代码，Swift 包管理器可以用它来提供额外的命令或构建能力。
 
-A package may declare [Dependencies](https://docs.swift.org/latest/documentation/packagedescription/package/dependency), that provide products from other Swift packages.
-A dependency may also be defined to a system library or binary (non-source) artifact.
+包可以声明[依赖](https://docs.swift.org/latest/documentation/packagedescription/package/dependency)，这些依赖提供来自其他 Swift 包的产品。依赖也可以指向系统库或二进制（非源代码）产物。
 
-Each product is made up of one or more [Targets](https://docs.swift.org/latest/documentation/packagedescription/target), the basic building block of a Swift package.
-Each target specifies an module, may declare one or more dependencies on other targets within the same package and on products vended by the package’s dependencies.
-A target may define a library, a test suite, an executable, an macro, a binary file, and so on.
+每个产品由一个或多个 [target](https://docs.swift.org/latest/documentation/packagedescription/target) 组成，target 是 Swift 包的基本构建单元。每个 target 指定一个模块，并且可以声明一个或多个依赖，这些依赖可以是同一个包中的其他 target，也可以是包的依赖所提供的产品。target 可以定义库、测试套件、可执行文件、宏、二进制文件等。
 
-### About Modules
+### 关于模块
 
-A Swift package organizes code into _modules_, a unit of code distribution.
-A module specifies a namespace and enforces access controls on which parts of the code can be used outside of that module.
-Each target you define in a Swift package is a module.
+Swift 包将代码组织为*模块*，模块是代码分发的单元。模块指定了一个命名空间，并对代码中哪些部分可以在该模块之外使用施加访问控制。你在 Swift 包中定义的每个 target 都是一个模块。
 
-When you expose a library from a package, you expose the public API from your targets that make up that library for other packages to use.
-When you import a library in Swift, you're importing the modules that make up that library to use from your code, regardless of what language was used to create that module.
-A Swift package can also host C, C++, or Objective-C code as modules.
-Like Swift, these are also units of code distribution, but unlike Swift you expose the API that by hand-authoring a module-defining file (`module.modulemap`) that references a header or collection of headers with the API to expose.
+当你从包中公开一个库时，就是将组成该库的 target 中的公共 API 公开给其他包使用。当你在 Swift 中导入一个库时，就是导入组成该库的模块以便在你的代码中使用，无论这些模块是用哪种语言创建的。Swift 包也可以将 C、C++ 或 Objective-C 代码作为模块来承载。与 Swift 一样，它们也是代码分发的单元；但与 Swift 不同的是，你需要手动编写一个定义模块的文件（`module.modulemap`），在其中引用包含要公开的 API 的一个或一组头文件，以此来公开 API。
 
-A program may have all of its code in a single module, or it may import other modules as _dependencies_.
-Aside from the handful of system-provided modules, such as Darwin on macOS or Glibc on Linux, most dependencies require code to be downloaded and built in order to be used.
+一个程序可以将所有代码放在单个模块中，也可以导入其他模块作为*依赖*。除了少数系统提供的模块（例如 macOS 上的 Darwin 或 Linux 上的 Glibc）之外，大多数依赖都需要下载并构建代码才能使用。
 
-Extracting code that solves a particular problem into a separate module allows for that code to be reused in other situations. 
-For example, a module that provides functionality for making network requests could be shared between a photo sharing app and a program that displays the weather forecast. 
-And if a new module comes along that does a better job, it can be swapped in easily, with minimal change. 
-By embracing modularity, you can focus on the interesting aspects of the problem at hand, rather than getting bogged down solving problems you encounter along the way.
+将解决某个特定问题的代码提取到单独的模块中，可以让这些代码在其他场景中得到复用。例如，提供网络请求功能的模块可以在照片分享 App 和显示天气预报的程序之间共享。而如果出现了一个更好的新模块，也可以轻松地将其替换进来，只需极少的改动。通过拥抱模块化，你可以专注于手头问题中真正有趣的部分，而不会被一路上遇到的各种问题拖累。
 
-As a rule of thumb: more modules are probably better than fewer modules. 
-The package manager is designed to make creating both packages and apps with multiple modules as easy as possible.
+根据经验，模块多一些通常比少一些要好。包管理器的设计目标就是让创建包含多个模块的包和 App 尽可能简单。
 
-### About Dependencies
+### 关于依赖
 
-Modern development is accelerated by the use of external dependencies (for better and worse). 
-This is great for allowing you to get more done in less time, but adding dependencies to a project has an associated coordination cost.
+使用外部依赖加快了现代开发的速度（这有好处也有坏处）。它可以让你在更短的时间内完成更多工作，但向项目添加依赖也伴随着相应的协调成本。
 
-In addition to downloading and building the source code for a dependency, that dependency's own dependencies must be downloaded and built as well, and so on, until the entire dependency graph is satisfied. 
-To complicate matters further, a dependency may specify version requirements, which may have to be reconciled with the version requirements of other modules with the same dependency.
+除了下载并构建某个依赖的源代码之外，还必须下载并构建该依赖自身的依赖，依此类推，直到整个依赖图都得到满足。更复杂的是，依赖可能会指定版本要求，而这些要求可能需要与具有相同依赖的其他模块的版本要求进行协调。
 
-The role of the package manager is to automate the process of downloading and building all of the dependencies for a project, and minimize the coordination costs associated with code reuse.
-A good package manager should be designed from the start to minimize the risk of failing to resolve dependencies, and where this is not possible, to mitigate it and provide tooling so that the user can solve the scenario with a minimum of trouble.
-Read <doc:AddingDependencies> for more information on adding dependencies, and <doc:ResolvingPackageVersions> for how the package manager resolves and records dependencies.
+包管理器的作用是将下载和构建项目所有依赖的过程自动化，并尽量降低与代码复用相关的协调成本。一个好的包管理器应当从一开始就被设计为尽量降低依赖解析失败的风险；在无法避免的情况下，则应缓解这种风险，并提供工具让用户以最少的麻烦解决问题。关于添加依赖的更多信息，请阅读 <doc:AddingDependencies>；关于包管理器如何解析和记录依赖，请阅读 <doc:ResolvingPackageVersions>。

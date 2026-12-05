@@ -1,20 +1,18 @@
-# Enable a build plugin
+# 启用构建插件
 
 @Metadata {
     @Available("Swift", introduced: "5.6")
 }
 
-Extend the package manager with a build plugin from another package.
+使用来自其他包的构建插件扩展包管理器。
 
-## Overview
+## 概述
 
-A package plugin is available to the package that defines it, and if there is a corresponding plugin product, it is also available to any other package that has a direct dependency on the package that defines it.
+包插件可供定义它的包使用；如果存在对应的插件产品，那么任何直接依赖于定义该插件的包的其他包也都可以使用它。
 
-### Add a dependency
+### 添加依赖
 
-To use a plugin defined in another package, add a package dependency on the package that defines the plugin.
-For example, to use the [swift-openapi-generator](https://github.com/apple/swift-openapi-generator), add
-the following dependency:
+要使用在其他包中定义的插件，请添加对定义该插件的包的依赖。例如，要使用 [swift-openapi-generator](https://github.com/apple/swift-openapi-generator)，请添加以下依赖：
 
 ```swift
 let package = Package(
@@ -31,12 +29,11 @@ let package = Package(
 ```
 
 
-This plugin can generate models and stubs for clients and servers from an OpenAPI definition file.
+这个插件可以根据 OpenAPI 定义文件为客户端和服务端生成模型和桩代码。
 
-### Identify the targets to enable
+### 确定要启用插件的 target
 
-Add the plugin to each target to which it should apply.
-For example, the following example enables the OpenAPI generator plugin on the executable target:
+将插件添加到每个需要应用它的 target 上。例如，下面的示例在可执行 target 上启用了 OpenAPI 生成器插件：
 
 ```swift
 let package = Package(
@@ -56,5 +53,4 @@ let package = Package(
     ]
 )
 ```
-When package manager builds the executable target, it calls the plugin and passes it a simplified version of the package model for the target to which it is applied.
-Any build commands returned by the plugin are be incorporated into the build graph and run at the appropriate time during the build.
+包管理器在构建该可执行 target 时，会调用插件，并向其传入所应用 target 的简化版包模型。插件返回的所有构建命令都会被纳入构建图，并在构建过程中的适当时机运行。

@@ -1,97 +1,79 @@
-# Package Security
+# 包安全
 
-Learn about the security features that the package manager implements.
+了解包管理器实现的安全特性。
 
-## Trust on First Use
+## 首次使用时信任
 
-The package manager records **fingerprints** of downloaded package versions so that
-it can perform [trust-on-first-use](https://en.wikipedia.org/wiki/Trust_on_first_use)
-(TOFU). 
-That is, when a package version is downloaded for the first time, the package manager trusts that 
-it has downloaded the correct contents and requires subsequent downloads of the same 
-package version to have the same fingerprint. 
-If the fingerprint changes, it might be an indicator that the package has been
-compromised and the package manager either warns or returns an error.
+包管理器会记录所下载包版本的**指纹**，以便实现[首次使用时信任](https://en.wikipedia.org/wiki/Trust_on_first_use)（TOFU）。也就是说，当某个包版本第一次被下载时，包管理器相信它下载到的内容是正确的，并要求之后下载的同一包版本具有相同的指纹。如果指纹发生变化，可能意味着该包已遭到篡改，包管理器会发出警告或返回错误。
 
-Depending on where a package version is downloaded from, a different value is
-used as its fingerprint:
-                             
-| Package Version Origin | Fingerprint |
+根据包版本的下载来源不同，用作其指纹的值也不同：
+
+| 包版本来源 | 指纹 |
 | ---------------------- | ----------- |
-| Git repository         | Git hash of the revision |
-| Package registry       | Checksum of the source archive |
+| Git 仓库         | 该修订版本的 Git 哈希 |
+| 包注册中心       | 源代码归档文件的校验和 |
 
-The package manager keeps version fingerprints for each package in a single file
-under the `~/.swiftpm/security/fingerprints` directory.
-  - For a Git repository package, the fingerprint filename takes the form of `{PACKAGE_NAME}-{REPOSITORY_URL_HASH}.json` (such as `LinkedList-5ddbcf15.json`).
-  - For a registry package, the fingerprint filename takes the form of `{PACKAGE_ID}.json` (such as `mona.LinkedList.json`).
+包管理器把每个包的版本指纹保存在 `~/.swiftpm/security/fingerprints` 目录下的单个文件中。
+  - 对于 Git 仓库中的包，指纹文件名的形式为 `{PACKAGE_NAME}-{REPOSITORY_URL_HASH}.json`（例如 `LinkedList-5ddbcf15.json`）。
+  - 对于包注册中心中的包，指纹文件名的形式为 `{PACKAGE_ID}.json`（例如 `mona.LinkedList.json`）。
 
-For packages retrieved from a registry, the package manager expects all registries to provide consistent fingerprints for packages they host.
-If the archive is downloaded for the first time, the package manager [fetches metadata of the package release](<doc:RegistryServerSpecification#4.2.-Fetch-information-about-a-package-release>) to obtain the expected checksum.
-Otherwise, the package manager compares the checksum with that in local storage (`~/.swiftpm/security/fingerprints/`), saved from previous download.
+对于从包注册中心获取的包，包管理器要求所有包注册中心为其托管的包提供一致的指纹。如果归档文件是第一次下载，包管理器会[获取该包发布版本的元数据](<doc:RegistryServerSpecification#4.2.-获取包发布版本的信息>)，以得到预期的校验和。否则，包管理器会将校验和与之前下载时保存在本地存储（`~/.swiftpm/security/fingerprints/`）中的值进行比较。
 
-If registries have conflicting fingerprints, the package manager reports an error.
-You can reduce the error to a warning by setting the [build](<doc:SwiftBuild>) option `--resolver-fingerprint-checking` to `warn` (default is `strict`).
+如果各个包注册中心提供的指纹相互冲突，包管理器会报告错误。你可以把 [build](<doc:SwiftBuild>) 选项 `--resolver-fingerprint-checking` 设为 `warn`（默认值为 `strict`），将该错误降级为警告。
 
-### Package signing
+### 包签名
 
-#### Signed packages from a registry
+#### 来自包注册中心的签名包
 
-A registry may support or require signing.
-To sign a package release, package authors set either the `signing-identity` (for reading from operating system's identity store such as Keychain in macOS), or `private-key-path` and `cert-chain-paths` (for reading from files) options of the [`swift package-registry publish`](<doc:PackageRegistryPublish>) subcommand so the package manager can locate the signing key and certificate.
+包注册中心可以支持或要求签名。要为包发布版本签名，包作者需要为 [`swift package-registry publish`](<doc:PackageRegistryPublish>) 子命令设置 `signing-identity` 选项（用于从操作系统的身份存储中读取，例如 macOS 中的钥匙串），或者设置 `private-key-path` 和 `cert-chain-paths` 选项（用于从文件中读取），以便包管理器找到签名密钥和证书。
 
-If the certificate chain's root and intermediates are known by the package manager, the package author would only needs to provide the leaf signing certificate in `cert-chain-paths`. 
+如果包管理器已知证书链的根证书和中间证书，包作者只需要在 `cert-chain-paths` 中提供叶签名证书。
 
-Otherwise, the package author should be provide the entire certificate chain as `cert-chain-paths` so that all of the certificates are included in the signature, making it possible for the package manager to reconstruct the certificate chain for validation later. 
-This is applicable to `signing-identity` as well. That is, you can use `signing-identity` in combination with `cert-chain-paths` to provide the entire certificate chain.
+否则，包作者应当以 `cert-chain-paths` 的形式提供完整的证书链，使所有证书都包含在签名中，这样包管理器之后才能重建证书链进行验证。这同样适用于 `signing-identity`。也就是说，你可以把 `signing-identity` 与 `cert-chain-paths` 结合使用，来提供完整的证书链。
 
-If the root of the signing certificate is not in the package manager's default trust store, the package author is responsible for telling package users to include the root certificate in their local [trust roots](<doc:PackageSecurity#Trusted-vs.-untrusted-certificate>) directory, otherwise [signature validation](<doc:Validating-signed-packages>) may fail upon download because the signing certificate is not trusted.
+如果签名证书的根证书不在包管理器的默认信任存储中，包作者有责任告知包的使用者把该根证书加入他们本地的[信任根](<doc:PackageSecurity#受信任与不受信任的证书>)目录，否则下载时[签名验证](<doc:验证已签名的包>)可能会因为签名证书不受信任而失败。
 
-For more information on signed registry packages, see <doc:UsingSwiftPackageRegistry#Publishing-to-Registry>.
+关于签名的包注册中心包的更多信息，请参阅 <doc:UsingSwiftPackageRegistry#发布到注册中心>。
 
-##### Validating signed packages
+##### 验证已签名的包
 
-The package manager determines if a downloaded archive is signed by checking for presence of the `X-Swift-Package-Signature-Format` and `X-Swift-Package-Signature` headers in the HTTP response.
+包管理器通过检查 HTTP 响应中是否存在 `X-Swift-Package-Signature-Format` 和 `X-Swift-Package-Signature` 头部，来判断下载的归档文件是否已签名。
 
-It then performs a series of validations based on user's [security configuration](<doc:UsingSwiftPackageRegistry#Security-configuration>).
-- If the archive is unsigned, the package manager will error/prompt/warn/allow based on the `signing.onUnsigned` configuration. 
-- If the archive is signed, the package manage validates the signature and the signing certificate chain.
+然后，它会根据用户的[安全配置](<doc:UsingSwiftPackageRegistry#安全配置>)执行一系列验证。
+- 如果归档文件未签名，包管理器会根据 `signing.onUnsigned` 配置报错、提示、警告或允许。
+- 如果归档文件已签名，包管理器会验证签名以及签名证书链。
 
-###### Trusted vs. untrusted certificate
+###### 受信任与不受信任的证书
 
-A certificate is trusted if it is chained to any root in the package manager's trust store, which consists of:
-- The package manager's default trust store, if `signing.includeDefaultTrustedRootCertificates` is `true`.
-- Custom root(s) in the configured trusted roots directory at `signing.trustedRootCertificatesPath`. Certificates must be DER-encoded.
+如果一个证书能链接到包管理器信任存储中的任意根证书，它就是受信任的。信任存储包括：
+- 包管理器的默认信任存储（如果 `signing.includeDefaultTrustedRootCertificates` 为 `true`）。
+- 在 `signing.trustedRootCertificatesPath` 配置的受信任根目录中的自定义根证书。证书必须采用 DER 编码。
 
-Otherwise, a certificate is untrusted and handled according to the `signing.onUntrustedCertificate` configuration. 
-If a user opts to continue with the untrusted certificate, the package manager proceeds as if it were an unsigned package.
+否则，该证书就是不受信任的，并按照 `signing.onUntrustedCertificate` 配置进行处理。如果用户选择在证书不受信任的情况下继续，包管理器会把它当作未签名的包来处理。
 
-###### Certificate policies
+###### 证书策略
 
-The package manager requires all certificates used for package signing to have the "code signing" extended key usage extension. They must also satisfy the core policies from [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280), as implemented by [swift-certificates](https://github.com/apple/swift-certificates). 
+包管理器要求所有用于包签名的证书都带有“代码签名”（code signing）扩展密钥用法扩展。它们还必须满足 [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280) 中的核心策略，具体由 [swift-certificates](https://github.com/apple/swift-certificates) 实现。
 
-Users can configure certificate expiry and revocation check through the `signing.validationChecks.certificateExpiration` and `signing.validationChecks.certificateRevocation` configuration, respectively. Note that revocation check implicitly requires expiry check.
-   
-An invalid signing certificate would result in the package manager rejecting the archive when downloading from a registry, or the package collection.
+用户可以分别通过 `signing.validationChecks.certificateExpiration` 和 `signing.validationChecks.certificateRevocation` 配置来设置证书过期检查和吊销检查。注意，吊销检查隐式地要求进行过期检查。
 
-#### Signed package collections
+如果签名证书无效，包管理器在从包注册中心或包集合下载时会拒绝该归档文件。
 
-Package collection publishers may [sign a collection to protect its contents](<doc:PackageCollections#Protecting-package-collections>) from tampering. 
-If a collection is signed, the package manager checks that the signature is valid before importing it; or returns an error if any of these fails:
-- The file's contents, signature excluded, must match what was used to generate the signature. 
-In other words, this checks to see if the collection was altered after it was signed.
-- The signing certificate must meet all the [requirements](<doc:#Requirements-on-signing-certificate>).
+#### 已签名的包集合
 
-Since signing a package collection is optional, the package manager prompts users for confirmation before they can add an [unsigned collection](<doc:PackageCollectionAdd#Unsigned-package-collections>).
+包集合的发布者可以[对集合签名以保护其内容](<doc:PackageCollections#保护包集合>)不被篡改。如果集合已签名，包管理器会在导入之前检查签名是否有效；如果以下任何一项检查失败，则返回错误：
+- 文件内容（不含签名）必须与生成签名时所用的内容一致。换句话说，这项检查用于确认集合在签名之后是否被修改过。
+- 签名证书必须满足所有[要求](<doc:#签名证书的要求>)。
 
- [`package-collection-sign`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionSigner) helps publishers sign their package collections. 
- To generate a signature you need to provide:
- - The package collection file to be signed.
- - A DER-encoded code signing certificate.
- - The PEM-encoded certificate's private key.
- - The certificate's chain in its entirety.
+由于对包集合签名是可选的，包管理器会在用户添加[未签名的集合](<doc:PackageCollectionAdd#未签名的包集合>)之前提示用户确认。
 
- A signed package collection has an extra `signature` object:
+ [`package-collection-sign`](https://github.com/apple/swift-package-collection-generator/tree/main/Sources/PackageCollectionSigner) 可以帮助发布者为包集合签名。要生成签名，你需要提供：
+ - 要签名的包集合文件。
+ - 一个 DER 编码的代码签名证书。
+ - 该证书的 PEM 编码私钥。
+ - 该证书的完整证书链。
+
+ 签名后的包集合会多出一个 `signature` 对象：
 
  ```json
  {
@@ -112,36 +94,30 @@ Since signing a package collection is optional, the package manager prompts user
  }
  ```
 
- - The package manager uses the signature string (represented by `"<SIGNATURE>"`) is used to verify the contents of the collection file haven't been tampered with after it was signed. The package manager signs the collection when a user [adds the collection](<doc:PackageCollectionAdd>) to their configured list of collections. It includes the certificate's public key and chain.
- - `certificate` contains details extracted from the signing certificate. `subject.commonName` should be consistent with the name of the publisher so that it's recognizable by users. The root of the certificate must be [installed and trusted on users' machines](<doc:PackageCollectionAdd#Trusted-root-certificates>).
+ - 包管理器使用签名字符串（以 `"<SIGNATURE>"` 表示）来验证集合文件的内容在签名之后未被篡改。当用户把集合[添加](<doc:PackageCollectionAdd>)到其配置的集合列表中时，包管理器会对集合进行签名。签名中包含证书的公钥和证书链。
+ - `certificate` 包含从签名证书中提取的详细信息。`subject.commonName` 应与发布者的名称一致，以便用户识别。证书的根证书必须[安装在用户的机器上并受信任](<doc:PackageCollectionAdd#受信任的根证书>)。
 
-For more information on adding signed package collections, see <doc:PackageCollectionAdd#Signed-package-collections>. 
+关于添加已签名的包集合的更多信息，请参阅 <doc:PackageCollectionAdd#已签名的包集合>。
 
-###### Requirements on signing certificate
+###### 签名证书的要求
 
-Certificates used for signing package collections must meet the following requirements, which are checked and enforced during signature generation (publishers) and verification (Swift Package Manager users):
-- The timestamp at which signing/verification is done must fall within the signing certificate's validity period.
-- The certificate's "Extended Key Usage" extension must include "Code Signing".
-- The certificate must use either 256-bit EC (recommended for enhanced security) or 2048-bit RSA key.
-- The certificate must not be revoked. The certificate authority must support OCSP, which means the certificate must have the "Certificate Authority Information Access" extension that includes OCSP as a method, specifying the responder's URL.
-- The certificate chain is valid and root certificate must be trusted.
+用于为包集合签名的证书必须满足以下要求，这些要求会在生成签名（发布者）和验证签名（Swift 包管理器用户）时进行检查和强制执行：
+- 执行签名或验证的时间点必须在签名证书的有效期内。
+- 证书的“扩展密钥用法”（Extended Key Usage）扩展必须包含“代码签名”（Code Signing）。
+- 证书必须使用 256 位 EC 密钥（为增强安全性而推荐）或 2048 位 RSA 密钥。
+- 证书不得被吊销。证书颁发机构必须支持 OCSP，这意味着证书必须带有“证书颁发机构信息访问”（Certificate Authority Information Access）扩展，其中包含 OCSP 方法，并指定响应程序的 URL。
+- 证书链有效，并且根证书必须受信任。
 
-Non-expired, non-revoked Swift Package Collection certificates from [developer.apple.com](https://developer.apple.com) satisfy all of the criteria above.
+来自 [developer.apple.com](https://developer.apple.com) 的、未过期且未被吊销的 Swift Package Collection 证书满足上述所有条件。
 
-###### Trusted root certificates
+###### 受信任的根证书
 
-Since generating a collection signature requires a certificate, part of the signature check involves validating the certificate and its chain and making sure that the root certificate is trusted.
+由于生成集合签名需要证书，签名检查的一部分就是验证证书及其证书链，并确保根证书受信任。
 
-On Apple platforms, all root certificates that come preinstalled with the OS are automatically trusted.
-Users may include additional certificates to trust by placing them in the `~/.swiftpm/config/trust-root-certs` directory. 
+在 Apple 平台上，操作系统预装的所有根证书都会自动受信任。用户可以把额外需要信任的证书放到 `~/.swiftpm/config/trust-root-certs` 目录中。
 
-On non-Apple platforms, there are no trusted root certificates by default other than those shipped with the [certificate-pinning configuration](<doc:PackageCollections#Protecting-package-collections>).
-Only those found in `~/.swiftpm/config/trust-root-certs` are trusted.
-This means that the signature check will always fail unless the `trust-root-certs` directory is set up.
+在非 Apple 平台上，除了随[证书固定配置](<doc:PackageCollections#保护包集合>)一起提供的证书之外，默认没有任何受信任的根证书。只有位于 `~/.swiftpm/config/trust-root-certs` 中的证书才受信任。这意味着除非设置了 `trust-root-certs` 目录，否则签名检查总会失败。
 
-Users can explicitly specify they trust a publisher and any collections they publish, by obtaining that publisher's root certificate and saving it to `~/.swiftpm/config/trust-root-certs`.
-The root certificates must be DER-encoded.
-Since the package manager trusts all certificate chains under a root, depending on what roots are installed, some publishers may already be trusted implicitly and users don't need to explicitly specify each one. 
+用户可以获取某个发布者的根证书并将其保存到 `~/.swiftpm/config/trust-root-certs`，以明确表示信任该发布者及其发布的所有集合。根证书必须采用 DER 编码。由于包管理器信任某个根证书下的所有证书链，因此根据所安装的根证书不同，有些发布者可能已经被隐式信任，用户无需逐一明确指定。
 
-With the `package-collection-sign` tool, the root certificate provided as input for signing a collection is automatically trusted. 
-When a package manager user tries to add the collection, however, the root certificate must either be preinstalled with the OS (Apple platforms only) or found in the `~/.swiftpm/config/trust-root-certs` directory (all platforms) or shipped with the [certificate-pinning configuration](<doc:PackageCollections#Protecting-package-collections>), otherwise the [signature check](<doc:PackageCollectionAdd#Signed-package-collections>) fails. Collection publishers should make the DER-encoded root certificate(s) that they use downloadable so that users can adjust their setup if needed.
+使用 `package-collection-sign` 工具时，作为签名集合输入的根证书会被自动信任。然而，当包管理器用户尝试添加该集合时，根证书必须预装在操作系统中（仅限 Apple 平台），或者位于 `~/.swiftpm/config/trust-root-certs` 目录中（所有平台），或者随[证书固定配置](<doc:PackageCollections#保护包集合>)一起提供，否则[签名检查](<doc:PackageCollectionAdd#已签名的包集合>)会失败。集合发布者应当提供其所用的 DER 编码根证书的下载，以便用户在需要时调整自己的设置。

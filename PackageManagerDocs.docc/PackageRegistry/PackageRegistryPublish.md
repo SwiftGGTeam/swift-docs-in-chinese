@@ -5,39 +5,37 @@
     @Available("Swift", introduced: "5.9")
 }
 
-Publish to a registry.
+发布到注册中心。
 
-## Overview
+## 概述
 
-This command creates a source archive for the package release, optionally signs it, and finally [publishes the package release](<doc:RegistryServerSpecification#4.6.-Create-a-package-release>) to the registry.
+此命令会为包版本创建源代码归档，可选地对其签名，最后将[包版本发布](<doc:RegistryServerSpecification#4.6.-创建包发布版本>)到注册中心。
 
-If authentication is required for package publication, package authors should [configure registry login](<doc:UsingSwiftPackageRegistry#Registry-authentication>) before running `publish`.
+如果发布包需要认证，包作者应在运行 `publish` 之前[配置注册中心登录](<doc:UsingSwiftPackageRegistry#注册中心认证>)。
 
-### Publisher TOFU
+### 发布者 TOFU
 
-Some certificates allow the package manager to extract additional information about the signing identity. For packages signed with these certificates, package manager performs publisher TOFU (trust-on-first-use) to ensure the signer remains the same across all versions of the package. 
+某些证书允许包管理器提取有关签名身份的额外信息。对于使用这类证书签名的包，包管理器会执行发布者 TOFU（trust-on-first-use，首次使用时信任），以确保该包所有版本的签名者保持一致。
 
-The `--resolver-signing-entity-checking` option controls whether a publisher mismatch should result in a warning (`warn`) or error (`strict`). Data used by publisher TOFU is saved to `~/.swiftpm/security/signing-entities/`.
+`--resolver-signing-entity-checking` 选项控制发布者不匹配时产生警告（`warn`）还是错误（`strict`）。发布者 TOFU 使用的数据保存在 `~/.swiftpm/security/signing-entities/` 中。
 
-For more details on trust-on-first-use, see <doc:PackageSecurity#Trust-on-First-Use>.
+有关首次使用时信任的更多信息，请参阅 <doc:PackageSecurity#首次使用时信任>。
 
-#### Package release metadata
+#### 包版本元数据
 
-Package authors can specify a custom location of the package release metadata file by setting the `--metadata-path` option of the `publish` subcommand.
-Otherwise, package manager looks for a file named `package-metadata.json` in the package directory.
+包作者可以通过设置 `publish` 子命令的 `--metadata-path` 选项，为包版本元数据文件指定自定义位置。否则，包管理器会在包目录中查找名为 `package-metadata.json` 的文件。
 
-Contents of the metadata file must conform to the [JSON schema](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0391-package-registry-publish.md#package-release-metadata-standards) defined in SE-0391.
+元数据文件的内容必须符合 SE-0391 中定义的 [JSON schema](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0391-package-registry-publish.md#package-release-metadata-standards)。
 
-Refer to the [registry specification](<doc:RegistryServerSpecification#4.2.2.-Package-release-metadata-standards>) for any additional requirements.
+其他要求请参阅[注册中心规范](<doc:RegistryServerSpecification#4.2.2.-包发布版本元数据标准>)。
 
-#### Package signing
+#### 包签名
  
-If a registry requires signing, package authors need to sign the package release by either setting the `signing-identity` (for reading from operating system's identity store such as Keychain in macOS), or `private-key-path` and `cert-chain-paths` (for reading from files) options of the `publish` subcommand. 
-This allows Package manager to locate the signing key and certificate.
+如果注册中心要求签名，包作者需要对包版本进行签名，方法是设置 `publish` 子命令的 `signing-identity` 选项（从操作系统的身份存储读取，例如 macOS 中的钥匙串），或者 `private-key-path` 和 `cert-chain-paths` 选项（从文件读取）。这样包管理器就能找到签名密钥和证书。
 
-For more information on package signing, see <doc:PackageSecurity#Signed-packages-from-a-registry>. 
+有关包签名的更多信息，请参阅 <doc:PackageSecurity#来自包注册中心的签名包>。
 
-### Usage
+### 用法
 
 ```
 package-registry publish [--package-path=<package-path>]
@@ -91,48 +89,47 @@ package-registry publish [--package-path=<package-path>]
 
 - term **--package-path=\<package-path\>**:
 
-*Specify the package path to operate on (default current directory). This changes the working directory before any other operation.*
+*指定要操作的包路径（默认为当前目录）。这会在执行任何其他操作之前更改工作目录。*
 
 
 - term **--cache-path=\<cache-path\>**:
 
-*Specify the shared cache directory path.*
+*指定共享缓存目录的路径。*
 
 
 - term **--config-path=\<config-path\>**:
 
-*Specify the shared configuration directory path.*
+*指定共享配置目录的路径。*
 
 
 - term **--security-path=\<security-path\>**:
 
-*Specify the shared security directory path.*
+*指定共享安全目录的路径。*
 
 
 - term **--scratch-path=\<scratch-path\>**:
 
-*Specify a custom scratch directory path. (default .build)*
+*指定自定义的暂存目录路径。（默认为 .build）*
 
 
 - term **--swift-sdks-path=\<swift-sdks-path\>**:
 
-*Path to the directory containing installed Swift SDKs.*
+*包含已安装 Swift SDK 的目录路径。*
 
 
 - term **--toolset=\<toolset\>**:
 
-*Specify a toolset JSON file to use when building for the target platform. Use the option multiple times to specify more than one toolset. Toolsets will be merged in the order they're specified into a single final toolset for the current build.*
+*指定为目标平台构建时使用的工具集 JSON 文件。多次使用该选项可以指定多个工具集。这些工具集会按照指定的顺序合并为当前构建所用的单个最终工具集。*
 
 
 - term **--pkg-config-path=\<pkg-config-path\>**:
 
-*Specify alternative path to search for pkg-config `.pc` files. Use the option multiple times to
-specify more than one path.*
+*指定搜索 pkg-config `.pc` 文件的备用路径。多次使用该选项可以指定多个路径。*
 
 
 - term **--enable-dependency-cache|disable-dependency-cache**:
 
-*Use a shared cache when fetching dependencies.*
+*获取依赖时使用共享缓存。*
 
 
 - term **--enable-build-manifest-caching|disable-build-manifest-caching**:
@@ -140,58 +137,57 @@ specify more than one path.*
 
 - term **--manifest-cache=\<manifest-cache\>**:
 
-*Caching mode of Package.swift manifests. Valid values are: (shared: shared cache, local: package's build directory, none: disabled)*
+*Package.swift 清单的缓存模式。有效值为：（shared：共享缓存；local：包的构建目录；none：禁用）*
 
 
 - term **--enable-experimental-prebuilts|disable-experimental-prebuilts**:
 
-*Whether to use prebuilt swift-syntax libraries for macros.*
+*是否为宏使用预构建的 swift-syntax 库。*
 
 
 - term **--verbose**:
 
-*Increase verbosity to include informational output.*
+*提高输出的详细程度，包含信息性输出。*
 
 
 - term **--very-verbose|vv**:
 
-*Increase verbosity to include debug output.*
+*提高输出的详细程度，包含调试输出。*
 
 
 - term **--quiet**:
 
-*Decrease verbosity to only include error output.*
+*降低输出的详细程度，仅包含错误输出。*
 
 
 - term **--color-diagnostics|no-color-diagnostics**:
 
-*Enables or disables color diagnostics when printing to a TTY. 
-By default, color diagnostics are enabled when connected to a TTY and disabled otherwise.*
+*在输出到 TTY 时启用或禁用彩色诊断信息。默认情况下，连接到 TTY 时启用彩色诊断信息，否则禁用。*
 
 
 - term **--disable-sandbox**:
 
-*Disable using the sandbox when executing subprocesses.*
+*执行子进程时不使用沙盒。*
 
 
 - term **--netrc**:
 
-*Use netrc file even in cases where other credential stores are preferred.*
+*即使在优先使用其他凭据存储的情况下，也使用 netrc 文件。*
 
 
 - term **--enable-netrc|disable-netrc**:
 
-*Load credentials from a netrc file.*
+*从 netrc 文件加载凭据。*
 
 
 - term **--netrc-file=\<netrc-file\>**:
 
-*Specify the netrc file path.*
+*指定 netrc 文件路径。*
 
 
 - term **--enable-keychain|disable-keychain**:
 
-*Search credentials in macOS keychain.*
+*在 macOS 钥匙串中搜索凭据。*
 
 
 - term **--resolver-fingerprint-checking=\<resolver-fingerprint-checking\>**:
@@ -202,7 +198,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--enable-signature-validation|disable-signature-validation**:
 
-*Validate signature of a signed package release downloaded from registry.*
+*验证从注册中心下载的已签名包版本的签名。*
 
 
 - term **--enable-prefetching|disable-prefetching**:
@@ -210,57 +206,57 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file**:
 
-*Only use versions from the Package.resolved file and fail resolution if it is out-of-date.*
+*仅使用 Package.resolved 文件中的版本；如果该文件已过期，则解析失败。*
 
 
 - term **--skip-update**:
 
-*Skip updating dependencies from their remote during a resolution.*
+*在解析期间跳过从远程仓库更新依赖。*
 
 
 - term **--disable-scm-to-registry-transformation**:
 
-*Disable source control to registry transformation.*
+*禁用从源代码控制到注册中心的转换。*
 
 
 - term **--use-registry-identity-for-scm**:
 
-*Look up source control dependencies in the registry and use their registry identity when possible to help deduplicate across the two origins.*
+*在包注册中心中查找源代码控制依赖，并尽可能使用它们在注册中心中的标识，以帮助在这两种来源之间去重。*
 
 
 - term **--replace-scm-with-registry**:
 
-*Look up source control dependencies in the registry and use the registry to retrieve them instead of source control when possible.*
+*在注册中心中查找源代码控制依赖，并尽可能通过注册中心而不是源代码控制来获取它们。*
 
 
 - term **--default-registry-url=\<default-registry-url\>**:
 
-*Default registry URL to use, instead of the registries.json configuration file.*
+*要使用的默认包注册中心 URL，代替 registries.json 配置文件中的设置。*
 
 
 - term **--configuration=\<configuration\>**:
 
-*Build with configuration*
+*使用指定的构建配置进行构建*
 
 
 - term **--=\<Xcc\>**:
 
-*Pass flag through to all C compiler invocations.*
+*将标志传递给所有 C 编译器调用。*
 
 
 - term **--=\<Xswiftc\>**:
 
-*Pass flag through to all Swift compiler invocations.*
+*将标志传递给所有 Swift 编译器调用。*
 
 
 - term **--=\<Xlinker\>**:
 
-*Pass flag through to all linker invocations.*
+*将标志传递给所有链接器调用。*
 
 
 - term **--=\<Xcxx\>**:
 
-*Pass flag through to all C++ compiler invocations.*
+*将标志传递给所有 C++ 编译器调用。*
 
 
 - term **--triple=\<triple\>**:
@@ -274,17 +270,17 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--swift-sdk=\<swift-sdk\>**:
 
-*Filter for selecting a specific Swift SDK to build with.*
+*用于选择构建时所用的特定 Swift SDK 的过滤条件。*
 
 
 - term **--sanitize=\<sanitize\>**:
 
-*Turn on runtime checks for erroneous behavior, possible values: address, thread, undefined, scudo.*
+*开启针对错误行为的运行时检查，可选值：address、thread、undefined、scudo。*
 
 
 - term **--auto-index-store|enable-index-store|disable-index-store**:
 
-*Enable or disable indexing-while-building feature.*
+*启用或禁用边构建边索引功能。*
 
 
 - term **--enable-parseable-module-interfaces**:
@@ -292,7 +288,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--jobs=\<jobs\>**:
 
-*The number of jobs to spawn in parallel during the build process.*
+*构建过程中并行启动的任务数。*
 
 
 - term **--use-integrated-swift-driver**:
@@ -300,7 +296,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--explicit-target-dependency-import-check=\<explicit-target-dependency-import-check\>**:
 
-*A flag that indicates this build should check whether targets only import their explicitly-declared dependencies.*
+*一个标志，表示此次构建应检查各 target 是否只导入了其显式声明的依赖。*
 
 
 - term **--build-system=\<build-system\>**:
@@ -308,76 +304,76 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--=\<debug-info-format\>**:
 
-*The Debug Information Format to use.*
+*要使用的调试信息格式。*
 
 
 - term **--enable-dead-strip|disable-dead-strip**:
 
-*Disable/enable dead code stripping by the linker.*
+*禁用/启用链接器的死代码剥离。*
 
 
 - term **--disable-local-rpath**:
 
-*Disable adding $ORIGIN/@loader_path to the rpath by default.*
+*禁止默认将 $ORIGIN/@loader_path 添加到 rpath 中。*
 
 
 - term **package-id**:
 
-*The package identifier.*
+*包标识符。*
 
 
 - term **package-version**:
 
-*The package release version being created.*
+*要创建的包发布版本。*
 
 
 - term **--url|registry-url=\<url\>**:
 
-*The registry URL.*
+*注册中心的 URL。*
 
 
 - term **--scratch-directory=\<scratch-directory\>**:
 
-*The path of the directory where working file(s) will be written.*
+*写入工作文件的目录的路径。*
 
 
 - term **--metadata-path=\<metadata-path\>**:
 
-*The path to the package metadata JSON file if it is not 'package-metadata.json' in the package directory.*
+*包元数据 JSON 文件的路径（当它不是包目录中的 'package-metadata.json' 时使用）。*
 
 
 - term **--signing-identity=\<signing-identity\>**:
 
-*The label of the signing identity to be retrieved from the system's identity store if supported.*
+*要从系统身份存储（如果支持）中获取的签名身份的标签。*
 
 
 - term **--private-key-path=\<private-key-path\>**:
 
-*The path to the certificate's PKCS#8 private key (DER-encoded).*
+*证书的 PKCS#8 私钥（DER 编码）的路径。*
 
 
 - term **--cert-chain-paths=\<cert-chain-paths\>**:
 
-*Path(s) to the signing certificate (DER-encoded) and optionally the rest of the certificate chain. Certificates should be ordered with the leaf first and the root last.*
+*签名证书（DER 编码）以及可选的证书链其余部分的路径。证书应按叶证书在前、根证书在后的顺序排列。*
 
 
 - term **--allow-insecure-http**:
 
-*Allow using a non-HTTPS registry URL.*
+*允许使用非 HTTPS 的注册中心 URL。*
 
 
 - term **--dry-run**:
 
-*Dry run only; prepare the archive and sign it but do not publish to the registry.*
+*仅试运行：准备归档并签名，但不发布到注册中心。*
 
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*
 
 

@@ -1,43 +1,31 @@
-# Resolving and updating dependencies
+# 解析和更新依赖
 
-Coordinate and constrain dependencies for your package.
+协调并约束包的依赖。
 
-## Overview
+## 概述
 
-The package manager records the result of dependency resolution in a file named `Package.resolved` at the top-level of the package.
-When this file is present and you are resolving dependencies for the top-level (leaf) package of a dependency tree, the package manager uses the `Package.resolved` file as a cache of versions of the dependencies.
-The Package.resolved file does not pin dependency versions for packages used as libraries, or are otherwise included as a dependency for another Swift project.
-If the package is being resolved as a dependency from another package, its own `Package.resolved` file is ignored during that resolution.
+包管理器会把依赖解析的结果记录在包顶层一个名为 `Package.resolved` 的文件中。当这个文件存在，并且你正在为依赖树的顶层（叶子）包解析依赖时，包管理器会把 `Package.resolved` 文件用作依赖版本的缓存。对于作为库使用、或以其他方式作为另一个 Swift 项目的依赖而被引入的包，Package.resolved 文件不会锁定其依赖版本。如果一个包是作为另一个包的依赖被解析的，那么在这次解析中会忽略它自己的 `Package.resolved` 文件。
 
-Most SwiftPM commands implicitly invoke dependency resolution before running, and cancel with an error if dependencies cannot be resolved.
+大多数 SwiftPM 命令在运行前都会隐式地执行依赖解析，如果依赖无法解析，就会报错并取消执行。
 
-### Resolving Dependencies
+### 解析依赖
 
-Run <doc:PackageResolve> to resolve the dependencies, taking into account the current version constraints in the `Package.swift` manifest and a `Package.resolved` resolved versions file.
-For packages with a `Package.resolved` file, the `resolve` command resolves to those versions as long as they are still eligible.
-If you want to explicitly use the dependencies written into `Package.resolved`, use the `--force-resolved-versions` when invoking `swift resolve`.
-For example, to force the dependencies to align with the versions defined in `Package.resolved`, use:
+运行 <doc:PackageResolve> 来解析依赖，解析时会考虑 `Package.swift` 清单中当前的版本约束，以及 `Package.resolved` 这个已解析版本文件。对于带有 `Package.resolved` 文件的包，只要其中记录的版本仍然符合条件，`resolve` 命令就会解析到这些版本。如果你想明确使用 `Package.resolved` 中写入的依赖，请在调用 `swift resolve` 时使用 `--force-resolved-versions`。例如，要强制依赖与 `Package.resolved` 中定义的版本保持一致，请使用：
 
 ```bash
 swift package resolve --force-resolved-versions
 ```
 
-If the resolved version's file changes (for example, because a teammate shared an update through source control), the next `resolve` command attempts to update the package dependencies to match that file.
-In most cases, the resolve command performs no changes unless the `Package.swift` manifest or `Package.resolved` file has changed.
+如果已解析版本文件发生了变化（例如队友通过源代码管理共享了一次更新），下一次 `resolve` 命令会尝试更新包的依赖，使其与该文件一致。大多数情况下，除非 `Package.swift` 清单或 `Package.resolved` 文件发生了变化，否则 resolve 命令不会做任何更改。
 
-### Updating the dependencies
+### 更新依赖
 
-Run <doc:PackageUpdate> to update a package's dependencies to the latest eligible versions, which also updates the `Package.resolved` file.
+运行 <doc:PackageUpdate> 可以把包的依赖更新到符合条件的最新版本，这也会同时更新 `Package.resolved` 文件。
 
-### Coordinating versions of dependencies for your package
+### 协调包的依赖版本
 
-You can use `Package.resolved` to coordinate the versions of dependencies it uses for a leaf Swift project - one that isn't being used as a dependency.
-For example, you can keep a `Package.resolved` file in source control, or resolve it locally and pass it to a container image build process, in order to ensure another build uses the same versions of dependencies.
+对于叶子 Swift 项目（即不被用作依赖的项目），你可以使用 `Package.resolved` 来协调它所使用的依赖版本。例如，你可以把 `Package.resolved` 文件保存在源代码管理中，或者在本地解析后将其传给容器镜像的构建流程，以确保另一次构建使用相同版本的依赖。
 
-The `Package.resolved` only helps to resolve dependencies to the specific versions it defines for leaf projects.
-It does not provide any dependency pinning for libraries or packages that are used as dependencies for other Swift projects.
-For example, if your package presents a library and has `Package.resolved` checked in, those versions are ignored by the package that depends on your library, and the latest eligible versions are chosen.
-For more information on constraining dependency versions, see <doc:AddingDependencies>.
+`Package.resolved` 只能帮助叶子项目把依赖解析到它所定义的特定版本。对于被其他 Swift 项目用作依赖的库或包，它不提供任何依赖版本锁定。例如，如果你的包提供了一个库，并且签入了 `Package.resolved`，那么依赖你的库的包会忽略这些版本，转而选择符合条件的最新版本。关于约束依赖版本的更多信息，请参阅 <doc:AddingDependencies>。
 
-If a `Package.resolved` doesn't exist, each user or build system separately resolves dependency versions, only updating when they run <doc:PackageUpdate>, and new users start with the latest eligible version of each dependency.
-If the `Package.resolved` file does exist, any command that requires dependencies (for example, <doc:SwiftBuild> or <doc:SwiftRun>) attempts to resolve the versions of dependencies recorded in the file.
+如果 `Package.resolved` 不存在，每个用户或构建系统都会各自解析依赖版本，只有在运行 <doc:PackageUpdate> 时才会更新，而新用户会从每个依赖符合条件的最新版本开始。如果 `Package.resolved` 文件存在，任何需要依赖的命令（例如 <doc:SwiftBuild> 或 <doc:SwiftRun>）都会尝试解析到该文件中记录的依赖版本。

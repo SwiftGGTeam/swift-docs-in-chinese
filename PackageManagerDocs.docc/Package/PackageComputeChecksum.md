@@ -4,7 +4,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-Compute the checksum for a binary artifact.
+计算二进制产物的校验和。
 
 ```
 package compute-checksum [--package-path=<package-path>]
@@ -51,48 +51,47 @@ package compute-checksum [--package-path=<package-path>]
 
 - term **--package-path=\<package-path\>**:
 
-*Specify the package path to operate on (default current directory). This changes the working directory before any other operation.*
+*指定要操作的包路径（默认为当前目录）。这会在执行任何其他操作之前更改工作目录。*
 
 
 - term **--cache-path=\<cache-path\>**:
 
-*Specify the shared cache directory path.*
+*指定共享缓存目录的路径。*
 
 
 - term **--config-path=\<config-path\>**:
 
-*Specify the shared configuration directory path.*
+*指定共享配置目录的路径。*
 
 
 - term **--security-path=\<security-path\>**:
 
-*Specify the shared security directory path.*
+*指定共享安全目录的路径。*
 
 
 - term **--scratch-path=\<scratch-path\>**:
 
-*Specify a custom scratch directory path. (default .build)*
+*指定自定义的暂存目录路径。（默认为 .build）*
 
 
 - term **--swift-sdks-path=\<swift-sdks-path\>**:
 
-*Path to the directory containing installed Swift SDKs.*
+*包含已安装 Swift SDK 的目录路径。*
 
 
 - term **--toolset=\<toolset\>**:
 
-*Specify a toolset JSON file to use when building for the target platform. Use the option multiple times to specify more than one toolset. Toolsets will be merged in the order they're specified into a single final toolset for the current build.*
+*指定为目标平台构建时使用的工具集 JSON 文件。多次使用该选项可以指定多个工具集。这些工具集会按照指定的顺序合并为当前构建所用的单个最终工具集。*
 
 
 - term **--pkg-config-path=\<pkg-config-path\>**:
 
-*Specify alternative path to search for pkg-config `.pc` files. Use the option multiple times to
-specify more than one path.*
+*指定搜索 pkg-config `.pc` 文件的备用路径。多次使用该选项可以指定多个路径。*
 
 
 - term **--enable-dependency-cache|disable-dependency-cache**:
 
-*Use a shared cache when fetching dependencies.*
+*获取依赖时使用共享缓存。*
 
 
 - term **--enable-build-manifest-caching|disable-build-manifest-caching**:
@@ -100,58 +99,57 @@ specify more than one path.*
 
 - term **--manifest-cache=\<manifest-cache\>**:
 
-*Caching mode of Package.swift manifests. Valid values are: (shared: shared cache, local: package's build directory, none: disabled)*
+*Package.swift 清单的缓存模式。有效值为：（shared：共享缓存；local：包的构建目录；none：禁用）*
 
 
 - term **--enable-experimental-prebuilts|disable-experimental-prebuilts**:
 
-*Whether to use prebuilt swift-syntax libraries for macros.*
+*是否为宏使用预构建的 swift-syntax 库。*
 
 
 - term **--verbose**:
 
-*Increase verbosity to include informational output.*
+*提高输出的详细程度，包含信息性输出。*
 
 
 - term **--very-verbose|vv**:
 
-*Increase verbosity to include debug output.*
+*提高输出的详细程度，包含调试输出。*
 
 
 - term **--quiet**:
 
-*Decrease verbosity to only include error output.*
+*降低输出的详细程度，仅包含错误输出。*
 
 
 - term **--color-diagnostics|no-color-diagnostics**:
 
-*Enables or disables color diagnostics when printing to a TTY. 
-By default, color diagnostics are enabled when connected to a TTY and disabled otherwise.*
+*在输出到 TTY 时启用或禁用彩色诊断信息。默认情况下，连接到 TTY 时启用彩色诊断信息，否则禁用。*
 
 
 - term **--disable-sandbox**:
 
-*Disable using the sandbox when executing subprocesses.*
+*执行子进程时不使用沙盒。*
 
 
 - term **--netrc**:
 
-*Use netrc file even in cases where other credential stores are preferred.*
+*即使在优先使用其他凭据存储的情况下，也使用 netrc 文件。*
 
 
 - term **--enable-netrc|disable-netrc**:
 
-*Load credentials from a netrc file.*
+*从 netrc 文件加载凭据。*
 
 
 - term **--netrc-file=\<netrc-file\>**:
 
-*Specify the netrc file path.*
+*指定 netrc 文件路径。*
 
 
 - term **--enable-keychain|disable-keychain**:
 
-*Search credentials in macOS keychain.*
+*在 macOS 钥匙串中搜索凭据。*
 
 
 - term **--resolver-fingerprint-checking=\<resolver-fingerprint-checking\>**:
@@ -162,7 +160,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--enable-signature-validation|disable-signature-validation**:
 
-*Validate signature of a signed package release downloaded from registry.*
+*验证从注册中心下载的已签名包版本的签名。*
 
 
 - term **--enable-prefetching|disable-prefetching**:
@@ -170,57 +168,57 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file**:
 
-*Only use versions from the Package.resolved file and fail resolution if it is out-of-date.*
+*仅使用 Package.resolved 文件中的版本；如果该文件已过期，则解析失败。*
 
 
 - term **--skip-update**:
 
-*Skip updating dependencies from their remote during a resolution.*
+*在解析期间跳过从远程仓库更新依赖。*
 
 
 - term **--disable-scm-to-registry-transformation**:
 
-*Disable source control to registry transformation.*
+*禁用从源代码控制到注册中心的转换。*
 
 
 - term **--use-registry-identity-for-scm**:
 
-*Look up source control dependencies in the registry and use their registry identity when possible to help deduplicate across the two origins.*
+*在包注册中心中查找源代码控制依赖，并尽可能使用它们在注册中心中的标识，以帮助在这两种来源之间去重。*
 
 
 - term **--replace-scm-with-registry**:
 
-*Look up source control dependencies in the registry and use the registry to retrieve them instead of source control when possible.*
+*在注册中心中查找源代码控制依赖，并尽可能通过注册中心而不是源代码控制来获取它们。*
 
 
 - term **--default-registry-url=\<default-registry-url\>**:
 
-*Default registry URL to use, instead of the registries.json configuration file.*
+*要使用的默认包注册中心 URL，代替 registries.json 配置文件中的设置。*
 
 
 - term **--configuration=\<configuration\>**:
 
-*Build with configuration*
+*使用指定的构建配置进行构建*
 
 
 - term **--=\<Xcc\>**:
 
-*Pass flag through to all C compiler invocations.*
+*将标志传递给所有 C 编译器调用。*
 
 
 - term **--=\<Xswiftc\>**:
 
-*Pass flag through to all Swift compiler invocations.*
+*将标志传递给所有 Swift 编译器调用。*
 
 
 - term **--=\<Xlinker\>**:
 
-*Pass flag through to all linker invocations.*
+*将标志传递给所有链接器调用。*
 
 
 - term **--=\<Xcxx\>**:
 
-*Pass flag through to all C++ compiler invocations.*
+*将标志传递给所有 C++ 编译器调用。*
 
 
 - term **--triple=\<triple\>**:
@@ -234,17 +232,17 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--swift-sdk=\<swift-sdk\>**:
 
-*Filter for selecting a specific Swift SDK to build with.*
+*用于选择构建时所用的特定 Swift SDK 的过滤条件。*
 
 
 - term **--sanitize=\<sanitize\>**:
 
-*Turn on runtime checks for erroneous behavior, possible values: address, thread, undefined, scudo.*
+*开启针对错误行为的运行时检查，可选值：address、thread、undefined、scudo。*
 
 
 - term **--auto-index-store|enable-index-store|disable-index-store**:
 
-*Enable or disable indexing-while-building feature.*
+*启用或禁用边构建边索引功能。*
 
 
 - term **--enable-parseable-module-interfaces**:
@@ -252,7 +250,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--jobs=\<jobs\>**:
 
-*The number of jobs to spawn in parallel during the build process.*
+*构建过程中并行启动的任务数。*
 
 
 - term **--use-integrated-swift-driver**:
@@ -260,7 +258,7 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--explicit-target-dependency-import-check=\<explicit-target-dependency-import-check\>**:
 
-*A flag that indicates this build should check whether targets only import their explicitly-declared dependencies.*
+*一个标志，表示此次构建应检查各 target 是否只导入了其显式声明的依赖。*
 
 
 - term **--build-system=\<build-system\>**:
@@ -268,30 +266,30 @@ By default, color diagnostics are enabled when connected to a TTY and disabled o
 
 - term **--=\<debug-info-format\>**:
 
-*The Debug Information Format to use.*
+*要使用的调试信息格式。*
 
 
 - term **--enable-dead-strip|disable-dead-strip**:
 
-*Disable/enable dead code stripping by the linker.*
+*禁用/启用链接器的死代码剥离。*
 
 
 - term **--disable-local-rpath**:
 
-*Disable adding $ORIGIN/@loader_path to the rpath by default.*
+*禁止默认将 $ORIGIN/@loader_path 添加到 rpath 中。*
 
 
 - term **path**:
 
-*The absolute or relative path to the binary artifact.*
+*二进制产物的绝对路径或相对路径。*
 
 
 - term **--version**:
 
-*Show the version.*
+*显示版本。*
 
 
 - term **--help**:
 
-*Show help information.*
+*显示帮助信息。*
 

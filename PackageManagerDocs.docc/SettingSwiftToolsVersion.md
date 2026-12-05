@@ -1,29 +1,23 @@
-# Setting the Swift tools version
+# 设置 Swift 工具版本
 
-Define the minimum version of the swift compiler required for your package.
+定义包所需的 Swift 编译器最低版本。
 
-## Overview
+## 概述
 
-The tools version declares the minimum version of the Swift compiler required to
-use the package, as well as how to parse the `Package.swift` manifest.
-When you create a new package using <doc:PackageInit>, the minimum version is set automatically to the current version.
-The version is specified with the comment `// swift-tools-version:` and the version for the Swift compiler.
-This comment conventionally appears on the first line of the manifest, and must do so when the specified version is earlier than 6.0; from Swift 6.0 onward it may instead appear on a later line, for example after leading comments.
-The version is a semantic version, with the exception that a patch version is inferred to be `0` if you don't specify it.
+工具版本声明了使用该包所需的 Swift 编译器最低版本，以及解析 `Package.swift` 清单的方式。当你使用 <doc:PackageInit> 创建新包时，最低版本会自动设为当前版本。版本通过注释 `// swift-tools-version:` 加上 Swift 编译器的版本来指定。按照惯例，这条注释位于清单的第一行；当指定的版本早于 6.0 时，它必须位于第一行。从 Swift 6.0 起，它也可以出现在后面的行中，例如位于开头的注释之后。版本采用语义化版本，唯一的例外是：如果你没有指定修订号，则推断为 `0`。
 
-For example, the following line asserts the package requires the Swift compiler version 6.1 or later:
+例如，下面这行声明了该包需要 Swift 编译器 6.1 或更高版本：
 
 ```swift
 // swift-tools-version:6.1
 ```
 
-### Resolving dependencies with different tools versions
+### 解析具有不同工具版本的依赖
 
-When resolving package dependencies, if the tools version of a dependency is greater than the version in use, that version of the dependency is ineligible and dependency resolution continues with evaluating the next-best version.
+解析包的依赖时，如果某个依赖版本的工具版本高于当前使用的版本，那么该依赖版本不符合条件，依赖解析会继续评估下一个最合适的版本。
 
-If no tools version of a dependency, which otherwise meets the package version requirements, supports the version of the Swift tools in use, the package manager presents a dependency resolution error.
-For more information on providing package manifests for specific Swift versions, see <doc:SwiftVersionSpecificPackaging>.
+如果某个依赖在其他方面满足包的版本要求，但它没有任何一个工具版本支持当前使用的 Swift 工具版本，包管理器就会报告依赖解析错误。关于为特定 Swift 版本提供包清单的更多信息，请参阅 <doc:SwiftVersionSpecificPackaging>。
 
-### Adjusting the tools version.
+### 调整工具版本
 
-Edit the `Package.swift` to adjust the version, or use <doc:PackageToolsVersion> to report or set the the tools version.
+编辑 `Package.swift` 来调整版本，或者使用 <doc:PackageToolsVersion> 来查看或设置工具版本。

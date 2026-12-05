@@ -1,17 +1,12 @@
-# Library Evolution
+# 库演进
 
-Annotate library APIs for concurrency while preserving source and ABI
-compatibility.
+在为库 API 添加并发注解的同时，保持源码兼容性和 ABI 兼容性。
 
-Concurrency annotations such as `@MainActor` and `@Sendable` can impact source
-and ABI compatibility. Library authors should be aware of these implications when
-annotating existing APIs.
+`@MainActor` 和 `@Sendable` 这类并发注解可能会影响源码兼容性和 ABI 兼容性。库作者在为现有 API 添加注解时，应当了解这些影响。
 
-## Preconcurrency annotations
+## Preconcurrency 注解
 
-The `@preconcurrency` attribute can be used directly on library APIs to
-stage in new concurrency requirements that are checked at compile time
-without breaking source or ABI compatibility for clients:
+`@preconcurrency` 特性可以直接用在库 API 上，用来逐步引入在编译时检查的新并发要求，同时不会破坏客户端的源码兼容性或 ABI 兼容性：
 
 ```swift
 @preconcurrency @MainActor
@@ -23,96 +18,72 @@ public func performConcurrently(
 ) { ... }
 ```
 
-Clients do not need to use a `@preconcurrency import` for the new errors
-to be downgraded. If the clients build with minimal concurrency checking,
-errors from `@preconcurrency` APIs will be suppressed. If the clients build
-with complete concurrency checking or the Swift 6 language mode, the errors
-will be downgraded to warnings.
+客户端不需要使用 `@preconcurrency import` 就能让这些新错误被降级。如果客户端以最低限度的并发检查进行构建，来自 `@preconcurrency` API 的错误将被抑制。如果客户端以完整的并发检查或 Swift 6 语言模式进行构建，这些错误将被降级为警告。
 
-For ABI compatibility, `@preconcurrency` will mangle symbol names without any
-concurrency annotations. If an API was introduced with some concurrency
-annotations, and is later updated to include additional concurrency
-annotations, then applying `@preconcurrency` is not sufficient for preserving
-mangling. `@_silgen_name` can be used in cases where you need more precise
-control over mangling concurrency annotations.
+为了保证 ABI 兼容性，`@preconcurrency` 在对符号名进行修饰（mangle）时不会带上任何并发注解。如果某个 API 在引入时就带有一些并发注解，后来又更新为包含额外的并发注解，那么仅仅应用 `@preconcurrency` 不足以保持原有的名称修饰。当你需要更精确地控制并发注解的名称修饰时，可以使用 `@_silgen_name`。
 
-Note that all APIs imported from C, C++, and Objective-C are automatically
-considered `@preconcurrency`. Concurrency attributes can always be applied
-to these APIs using `__attribute__((__swift_attr__("<attribute name>")))`
-without breaking source or ABI compatibility.
+注意，所有从 C、C++ 和 Objective-C 导入的 API 都会被自动视为 `@preconcurrency`。始终可以使用 `__attribute__((__swift_attr__("<attribute name>")))` 为这些 API 应用并发特性，而不会破坏源码兼容性或 ABI 兼容性。
 
 ## Sendable
 
-### Conformances on concrete types
+### 具体类型上的遵循
 
-Adding a `Sendable` conformance to a concrete type, including conditional
-conformances, is typically a source compatible change in practice.
+为具体类型添加 `Sendable` 遵循（包括条件遵循），在实践中通常是源码兼容的改动。
 
-**Source and ABI compatible:**
+**源码和 ABI 均兼容**：
 
 ```diff
 -public struct S
 +public struct S: Sendable
 ```
 
-Like any other conformance, adding a conformance to `Sendable` can change
-overload resolution if the concrete type satisfies more specialized
-requirements. However, it's unlikely that an API which overloads on a
-`Sendable` conformance would change type inference in a way that breaks
-source compatibility or program behavior.
+与其他任何遵循一样，如果具体类型满足了更特化的要求，添加对 `Sendable` 的遵循可能会改变重载决议。不过，一个基于 `Sendable` 遵循进行重载的 API，不太可能以破坏源码兼容性或程序行为的方式改变类型推断。
 
-Adding a `Sendable` conformance to a concrete type, and not one of its type
-parameters, is always an ABI compatible change.
+为具体类型（而不是它的某个类型参数）添加 `Sendable` 遵循，始终是 ABI 兼容的改动。
 
-### Generic requirements
+### 泛型要求
 
-Adding a `Sendable` conformance requirement to a generic type or function is
-a source incompatible change, because it places a restriction on generic
-arguments passed by the client.
+为泛型类型或函数添加 `Sendable` 遵循要求是源码不兼容的改动，因为它会对客户端传入的泛型实参施加限制。
 
-**Source and ABI incompatible:**
+**源码和 ABI 均不兼容**：
 
 ```diff
 -public func generic<T>
 +public func generic<T> where T: Sendable
 ```
 
-**To resolve:** Apply `@preconcurrency` to the type or function declaration to
-downgrade requirement failures to warnings and preserve ABI:
+**解决方法**：对类型或函数声明应用 `@preconcurrency`，将要求未满足的错误降级为警告，并保持 ABI：
 
 ```swift
 @preconcurrency
 public func generic<T> where T: Sendable { ... }
 ```
 
-### Function types
+### 函数类型
 
-Like generic requirements, adding `@Sendable` to a function type is a 
-source and ABI incompatible change:
+与泛型要求一样，为函数类型添加 `@Sendable` 是源码和 ABI 均不兼容的改动：
 
-**Source and ABI incompatible:**
+**源码和 ABI 均不兼容**：
 
 ```diff
 -public func performConcurrently(completion: @escaping () -> Void)
 +public func performConcurrently(completion: @escaping @Sendable () -> Void)
 ```
 
-**To resolve:** Apply `@preconcurrency` to the enclosing function declaration
-to downgrade requirement failures to warnings and preserve ABI:
+**解决方法**：对外层的函数声明应用 `@preconcurrency`，将要求未满足的错误降级为警告，并保持 ABI：
 
 ```swift
 @preconcurrency
 public func performConcurrently(completion: @escaping @Sendable () -> Void)
 ```
 
-## Main actor annotations
+## 主 actor 注解
 
-### Protocols and types
+### 协议和类型
 
-Adding `@MainActor` annotations to protocols or type declarations is a source
-and ABI incompatible change.
+为协议或类型声明添加 `@MainActor` 注解是源码和 ABI 均不兼容的改动。
 
-**Source and ABI incompatible:**
+**源码和 ABI 均不兼容**：
 
 ```diff
 -public protocol P
@@ -122,17 +93,9 @@ and ABI incompatible change.
 +@MainActor public class C
 ```
 
-Adding `@MainActor` to protocols and type declarations has a wider impact than
-other concurrency annotations because the `@MainActor` annotation can be
-inferred throughout client code, including protocol conformances, subclasses,
-and extension methods.
+为协议和类型声明添加 `@MainActor` 比其他并发注解的影响范围更广，因为 `@MainActor` 注解可能会在整个客户端代码中被推断出来，包括协议遵循、子类和扩展方法。
 
-Applying `@preconcurrency` to the protocol or type declaration will downgrade
-actor isolation errors based on the concurrency checking level. However,
-`@preconcurrency` is not sufficient for preserving ABI compatibility for
-clients in cases where the `@preconcurrency @MainActor` annotation can be
-inferred on other declarations in client code. For example, consider the
-following API in a client library:
+对协议或类型声明应用 `@preconcurrency`，会根据并发检查的级别将 actor 隔离错误降级。然而，如果 `@preconcurrency @MainActor` 注解可能会在客户端代码的其他声明上被推断出来，那么 `@preconcurrency` 就不足以为客户端保持 ABI 兼容性。例如，考虑客户端库中的以下 API：
 
 ```swift
 extension P {
@@ -140,12 +103,7 @@ extension P {
 }
 ```
 
-If `P` is retroactively annotated with `@preconcurrency @MainActor`, these
-annotations will be inferred on the extension method. If an extension method is
-also part of a library with ABI compatibility constraints, then
-`@preconcurrency` will strip all concurrency related annotations from mangling.
-This can be worked around in the client library either by applying the
-appropriate isolation explicitly, such as:
+如果事后为 `P` 添加 `@preconcurrency @MainActor` 注解，这些注解会在该扩展方法上被推断出来。如果该扩展方法同时也属于一个有 ABI 兼容性约束的库，那么 `@preconcurrency` 会从名称修饰中去掉所有与并发相关的注解。在客户端库中，可以通过显式应用合适的隔离来绕过这个问题，例如：
 
 ```swift
 extension P {
@@ -153,17 +111,15 @@ extension P {
 }
 ```
 
-Language affordances for precise control over the ABI of a declaration are
-[under development][ABIAttr].
+用于精确控制声明 ABI 的语言功能目前[仍在开发中][ABIAttr]。
 
 [ABIAttr]: https://forums.swift.org/t/pitch-controlling-the-abi-of-a-declaration/75123
 
-### Function declarations and types
+### 函数声明和函数类型
 
-Adding `@MainActor` to a function declaration or a function type is a
-source and ABI incompatible change.
+为函数声明或函数类型添加 `@MainActor` 是源码和 ABI 均不兼容的改动。
 
-**Source and ABI incompatible:**
+**源码和 ABI 均不兼容**：
 
 ```diff
 -public func runOnMain()
@@ -173,8 +129,7 @@ source and ABI incompatible change.
 +public func performConcurrently(completion: @escaping @MainActor () -> Void)
 ```
 
-**To resolve:** Apply `@preconcurrency` to the enclosing function declaration
-to downgrade requirement failures to warnings and preserve ABI:
+**解决方法**：对外层的函数声明应用 `@preconcurrency`，将要求未满足的错误降级为警告，并保持 ABI：
 
 ```swift
 @preconcurrency @MainActor
@@ -184,56 +139,46 @@ public func runOnMain() { ... }
 public func performConcurrently(completion: @escaping @MainActor () -> Void) { ... }
 ```
 
-## `sending` parameters and results
+## `sending` 参数和结果
 
-Adding `sending` to a result lifts restrictions in client code, and is
-always a source and ABI compatible change:
+为结果添加 `sending` 会解除客户端代码中的限制，它始终是源码和 ABI 均兼容的改动：
 
-**Source and ABI compatible:**
+**源码和 ABI 均兼容**：
 
 ```diff
 -public func getValue() -> NotSendable
 +public func getValue() -> sending NotSendable
 ```
 
-However, adding `sending` to a parameter is more restrictive at the caller.
+然而，为参数添加 `sending` 会对调用方施加更多限制。
 
-**Source and ABI incompatible:**
+**源码和 ABI 均不兼容**：
 
 ```diff
 -public func takeValue(_: NotSendable)
 +public func takeValue(_: sending NotSendable)
 ```
 
-There is currently no way to stage in a new `sending` annotation on a parameter
-without breaking source compatibility.
+目前没有办法在不破坏源码兼容性的前提下，为参数逐步引入新的 `sending` 注解。
 
-### Replacing `@Sendable` with `sending`
+### 用 `sending` 替换 `@Sendable`
 
-Replacing an existing `@Sendable` annotation with `sending` on a closure
-parameter is a source compatible, ABI incompatible change.
+在闭包参数上将现有的 `@Sendable` 注解替换为 `sending`，是源码兼容但 ABI 不兼容的改动。
 
-**Source compatible, ABI incompatible:**
+**源码兼容，ABI 不兼容**：
 
 ```diff
 -public func takeValue(_: @Sendable @escaping () -> Void)
 +public func takeValue(_: sending @escaping () -> Void)
 ```
 
-**To resolve:** Adding `sending` to a parameter changes name mangling, so any
-adoption must preserve the mangling using `@_silgen_name`. Adopting `sending`
-in parameter position must preserve the ownership convention of parameters. No
-additional annotation is necessary if the parameter already has an explicit
-ownership modifier. For all functions except initializers, use
-`__shared sending` to preserve the ownership convention:
+**解决方法**：为参数添加 `sending` 会改变名称修饰，因此任何采用都必须使用 `@_silgen_name` 来保持原有的名称修饰。在参数位置采用 `sending` 时，必须保持参数的所有权约定。如果参数已经有显式的所有权修饰符，就不需要额外的注解。对于除构造器以外的所有函数，请使用 `__shared sending` 来保持所有权约定：
 
 ```swift
 public func takeValue(_: __shared sending NotSendable)
 ```
 
-For initializers, `sending` preserves the default ownership convention, so it's not
-necessary to specify an ownership modifier when adopting `sending` on initializer
-parameters:
+对于构造器，`sending` 会保持默认的所有权约定，因此在构造器参数上采用 `sending` 时不需要指定所有权修饰符：
 
 ```swift
 public class C {

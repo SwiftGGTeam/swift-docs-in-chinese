@@ -1,24 +1,14 @@
-# Incremental Adoption
+# 渐进式采用
 
-Learn how you can introduce Swift concurrency features into your project
-incrementally.
+了解如何将 Swift 并发特性渐进地引入你的项目。
 
-Migrating projects towards the Swift 6 language mode is usually done in stages.
-In fact, many projects began the process before Swift 6 was even available.
-You can continue to introduce concurrency features _gradually_,
-addressing any problems that come up along the way.
-This allows you to make incremental progress without disrupting the
-entire project.
+将项目迁移到 Swift 6 语言模式通常是分阶段完成的。事实上，许多项目早在 Swift 6 推出之前就已经开始了这个过程。你可以继续*逐步*引入并发特性，并在此过程中解决遇到的各种问题。这样你就能在不打乱整个项目的情况下渐进地取得进展。
 
-Swift includes a number of language features and standard library APIs to help
-make incremental adoption easier.
+Swift 提供了许多语言特性和标准库 API，帮助你更轻松地进行渐进式采用。
 
-## Wrapping Callback-Based Functions
+## 包装基于回调的函数
 
-APIs that accept and invoke a single function on completion are an extremely
-common pattern in Swift.
-It's possible to make a version of such a function that is usable directly from 
-an asynchronous context.
+接受一个函数并在完成时调用它的 API，是 Swift 中极其常见的模式。你可以为这类函数编写一个能在异步上下文中直接使用的版本。
 
 ```swift
 func updateStyle(backgroundColor: ColorComponents, completionHandler: @escaping () -> Void) {
@@ -26,13 +16,9 @@ func updateStyle(backgroundColor: ColorComponents, completionHandler: @escaping 
 }
 ```
 
-This is an example of a function that informs a client its work is complete
-using a callback.
-There is no way for a caller to determine when or on what thread the callback
-will be invoked without consulting documentation.
+这个函数通过回调来告知调用方它的工作已经完成。如果不查阅文档，调用方无法确定回调会在何时、在哪个线程上被调用。
 
-You can wrap this function up into an asynchronous version using
-_continuations_.
+你可以使用*续体*（continuation）将这个函数包装成一个异步版本。
 
 ```swift
 func updateStyle(backgroundColor: ColorComponents) async {
@@ -46,46 +32,31 @@ func updateStyle(backgroundColor: ColorComponents) async {
 }
 ```
 
-> Note: You have to take care to _resume_ the continuation _exactly once_.
-> If you miss invoking it, the calling task will remain suspended indefinitely.
-> On the other hand, resuming a checked continuation more than once will cause an expected crash,
-> protecting you from undefined behavior.
+> Note: 你必须注意*恰好一次*地*恢复*续体。如果你忘记调用它，调用它的任务将永远处于挂起状态。另一方面，多次恢复一个受检续体会导致预期中的崩溃，从而保护你免受未定义行为的影响。
 
-With an asynchronous version, there is no longer any ambiguity.
-After the function has completed, execution will always resume in the same
-context it was started in.
+有了异步版本，就不再有任何歧义了。函数完成后，执行总会在它开始时所在的同一上下文中恢复。
 
 ```swift
 await updateStyle(backgroundColor: color)
 // style has been updated
 ```
 
-The `withCheckedContinuation` function is one of a [suite of standard library
-APIs][continuation-apis] that exist to make interfacing non-async and async code possible.
+`withCheckedContinuation` 函数是[一系列标准库 API][continuation-apis] 之一，这些 API 的存在就是为了让非异步代码与异步代码能够相互衔接。
 
-> Note: Introducing asynchronous code into a project can surface data isolation
-checking violations. To understand and address these, see [Crossing Isolation Boundaries][]
+> Note: 在项目中引入异步代码可能会暴露出违反数据隔离检查的问题。要理解并解决这些问题，请参阅[跨越隔离边界][Crossing Isolation Boundaries]。
 
-[Crossing Isolation Boundaries]: <doc:CommonProblems#Crossing-Isolation-Boundaries>
-[continuation-apis]: https://developer.apple.com/documentation/swift/concurrency#continuations
+[Crossing Isolation Boundaries]: <doc:CommonProblems#跨越隔离边界>
+[continuation-apis]: https://developer.apple.com/cn/documentation/swift/concurrency#continuations
 
-## Dynamic Isolation
+## 动态隔离
 
-Expressing the isolation of your program statically, using annotations and
-other language constructs, is both powerful and concise.
-But it can be difficult to introduce static isolation without updating
-all dependencies simultaneously.
+使用注解和其他语言结构静态地表达程序的隔离，既强大又简洁。但如果不同时更新所有依赖，引入静态隔离可能会很困难。
 
-Dynamic isolation provides runtime mechanisms you can use as a fallback for
-describing data isolation.
-It can be an essential tool for interfacing a Swift 6 component
-with another that has not yet been updated,
-even if these components are within the _same_ module.
+动态隔离提供了运行时机制，你可以将其作为描述数据隔离的后备手段。在将 Swift 6 组件与另一个尚未更新的组件对接时，即使这些组件位于*同一个*模块内，它也可能是必不可少的工具。
 
-### Internal-Only Isolation
+### 仅限内部的隔离
 
-Suppose you have determined that a reference type within your project can be
-best described with `MainActor` static isolation.
+假设你已经确定，项目中某个引用类型最适合用 `MainActor` 静态隔离来描述。
 
 ```swift
 @MainActor
@@ -98,10 +69,7 @@ class WindowStyler {
 }
 ```
 
-This `MainActor` isolation may be _logically_ correct.
-But if this type is used in other unmigrated locations,
-adding static isolation here could require many additional changes.
-An alternative is to use dynamic isolation to help control the scope.
+这种 `MainActor` 隔离在*逻辑上*可能是正确的。但如果这个类型还在其他尚未迁移的地方被使用，在这里添加静态隔离可能需要许多额外的改动。另一种做法是使用动态隔离来帮助控制影响范围。
 
 ```swift
 class WindowStyler {
@@ -116,24 +84,15 @@ class WindowStyler {
 }
 ```
 
-Here, the isolation has been internalized into the class.
-This keeps any changes localized to the type, allowing you make
-changes without affecting any clients of the type.
+在这里，隔离被内化到了类中。这样所有改动都局限在该类型内部，你可以在不影响该类型任何使用方的情况下进行修改。
 
-However, a major disadvantage of this technique is the type's true isolation
-requirements remain invisible.
-There is no way for clients to determine if or how they should change based on
-this public API.
-You should use this approach only as a temporary solution, and only when you
-have exhausted other options.
+然而，这种技巧的一个主要缺点是，该类型真正的隔离要求仍然是不可见的。使用方无法根据这个公开 API 判断自己是否需要修改，以及应该如何修改。你应该只把这种方法当作临时解决方案，并且只在用尽其他办法之后才使用它。
 
-### Usage-Only Isolation
+### 仅限使用处的隔离
 
-If it is impractical to contain isolation exclusively within a type, you can
-instead expand the isolation to cover only its API usage.
+如果把隔离完全限制在一个类型内部并不现实，你可以改为扩展隔离范围，使其仅覆盖该类型 API 的使用处。
 
-To do this, first apply static isolation to the type,
-and then use dynamic isolation at any usage locations:
+为此，首先对类型应用静态隔离，然后在所有使用的地方使用动态隔离：
 
 ```swift
 @MainActor
@@ -153,16 +112,11 @@ class UIStyler {
 }
 ```
 
-Combining static and dynamic isolation can be a powerful tool to keep the
-scope of changes gradual.
+结合使用静态隔离和动态隔离，可以成为让改动范围保持渐进的有力工具。
 
-### Explicit MainActor Context
+### 显式的 MainActor 上下文
 
-The `assumeIsolated` method is synchronous and exists to recover isolation
-information from runtime back into the type-system by preventing execution
-if the assumption was incorrect.
-The `MainActor` type also has a method you can use to manually switch
-isolation in an asynchronous context.
+`assumeIsolated` 方法是同步的，它的作用是在假设不成立时阻止执行，从而把运行时的隔离信息恢复到类型系统中。`MainActor` 类型还有一个方法，可以用来在异步上下文中手动切换隔离。
 
 ```swift
 // type that should be MainActor, but has not been updated yet
@@ -177,29 +131,15 @@ await MainActor.run {
 }
 ```
 
-Remember that static isolation allows the compiler to both verify and automate
-the process of switching isolation as needed.
-Even when used in combination with static isolation, it can be difficult
-to determine when `MainActor.run` is truly necessary.
-While `MainActor.run` can be useful during migration,
-it should not be used as a substitute for expressing the isolation
-requirements of your system statically.
-The ultimate goal should still be to apply `@MainActor`
-to `PersonalTransportation`.
+记住，静态隔离可以让编译器既验证切换隔离的过程，又能在需要时自动完成切换。即使与静态隔离结合使用，也可能很难判断什么时候真正需要 `MainActor.run`。虽然 `MainActor.run` 在迁移过程中可能很有用，但不应该用它来代替静态地表达系统的隔离要求。最终目标仍然应该是为 `PersonalTransportation` 应用 `@MainActor`。
 
-## Missing Annotations
+## 缺失的注解
 
-Dynamic isolation gives you tools to express isolation at runtime.
-But you may also find you need to describe other concurrency properties
-that are missing from unmigrated modules.
+动态隔离为你提供了在运行时表达隔离的工具。但你可能还会发现，你需要描述未迁移模块中缺失的其他并发属性。
 
-### Unmarked Sendable Closures
+### 未标记的 Sendable 闭包
 
-The sendability of a closure affects how the compiler infers isolation for its
-body.
-A callback closure that actually does cross isolation boundaries but is
-_missing_ a `Sendable` annotation violates a critical invariant of the
-concurrency system.
+闭包的可发送性会影响编译器如何为闭包体推断隔离。一个实际上确实跨越了隔离边界、却*缺少* `Sendable` 注解的回调闭包，违反了并发系统的一个关键不变量。
 
 ```swift
 // definition within a pre-Swift 6 module
@@ -224,19 +164,11 @@ class PersonalTransportation {
 }
 ```
 
-If `jetPackConfiguration` can invoke its closure in another isolation domain,
-it must be marked `@Sendable`.
-When an un-migrated module hasn't yet done this, it will result in incorrect
-actor inference.
-This code will compile without issue but crash at runtime.
+如果 `jetPackConfiguration` 可能会在另一个隔离域中调用它的闭包，那么这个闭包必须标记为 `@Sendable`。如果一个未迁移的模块还没有这样做，就会导致错误的 actor 推断。这段代码可以顺利编译，但会在运行时崩溃。
 
-> Note: It is not possible for the compiler to detect or diagnose the
-_lack_ of compiler-visible information.
+> Note: 编译器不可能检测或诊断出编译器可见信息的*缺失*。
 
-To workaround this, you can manually annotate the closure with `@Sendable.`
-This will prevent the compiler from inferring `MainActor` isolation.
-Because the compiler now knows actor isolation could change,
-it will require a task at the callsite and an await in the task.
+要绕过这个问题，你可以手动为闭包添加 `@Sendable.` 注解。这会阻止编译器推断出 `MainActor` 隔离。由于编译器现在知道 actor 隔离可能会改变，它会要求在调用处创建一个任务，并在任务中使用 await。
 
 ```swift
 @MainActor
@@ -256,19 +188,13 @@ class PersonalTransportation {
 }
 ```
 
-Alternatively, it is also possible to disable runtime isolation assertions
-for the module with the `-disable-dynamic-actor-isolation` compiler flag.
-This will suppress all runtime enforcement of dynamic actor isolation.
+另外，也可以使用 `-disable-dynamic-actor-isolation` 编译器标志为模块禁用运行时隔离断言。这会抑制所有动态 actor 隔离的运行时强制检查。
 
-> Warning: This flag should be used with caution.
-Disabling these runtime checks will permit data isolation violations.
+> Warning: 使用这个标志时应当谨慎。禁用这些运行时检查将允许违反数据隔离的情况发生。
 
-## Integrating DispatchSerialQueue with Actors
+## 将 DispatchSerialQueue 与 actor 集成
 
-By default, the mechanism actors use to schedule and execute work
-is system-defined.
-However you can override this to provide a custom implementation.
-The `DispatchSerialQueue` type includes built-in support for this facility.
+默认情况下，actor 用来调度和执行工作的机制是由系统定义的。不过你可以重写它来提供自定义实现。`DispatchSerialQueue` 类型内置了对这一功能的支持。
 
 ```swift
 actor LandingSite {
@@ -284,19 +210,13 @@ actor LandingSite {
 }
 ```
 
-This can be useful if you want to migrate a type towards the actor model
-while maintaining compatibility with code that depends on `DispatchQueue`.
+如果你想把某个类型迁移到 actor 模型，同时保持与依赖 `DispatchQueue` 的代码的兼容性，这会很有用。
 
-## Backwards Compatibility
+## 向后兼容性
 
-It's important to keep in mind that static isolation, being part of the type
-system, affects your public API.
-But you can migrate your own modules in a way that improves their APIs for
-Swift 6 *without* breaking any existing clients.
+需要牢记的是，静态隔离作为类型系统的一部分，会影响你的公开 API。但你可以用一种方式迁移你自己的模块，在为 Swift 6 改进其 API 的同时，*不会*破坏任何现有的使用方。
 
-Suppose the `WindowStyler` is public API.
-You have determined that it really should be `MainActor`-isolated, but want to
-ensure backwards compatibility for clients.
+假设 `WindowStyler` 是公开 API。你已经确定它确实应该是 `MainActor` 隔离的，但又希望确保对使用方的向后兼容性。
 
 ```swift
 @preconcurrency @MainActor
@@ -305,33 +225,23 @@ public class WindowStyler {
 }
 ```
 
-Using `@preconcurrency` this way marks the isolation as conditional on the
-client module also having complete checking enabled.
-This preserves source compatibility with clients that have not yet begun
-adopting Swift 6.
+以这种方式使用 `@preconcurrency`，会将该隔离标记为有条件的：只有当使用方模块也启用了完整检查时才生效。这样可以保持与尚未开始采用 Swift 6 的使用方的源码兼容性。
 
-## Dependencies
+## 依赖
 
-Often, you aren't in control of the modules you need to import as dependencies.
-If these modules have not yet adopted Swift 6, you may find yourself with
-errors that are difficult or impossible to resolve.
+通常，你无法控制那些需要作为依赖导入的模块。如果这些模块尚未采用 Swift 6，你可能会遇到难以解决甚至无法解决的错误。
 
-There are a number of different kinds of problems that result from using
-unmigrated code.
-The `@preconcurrency` annotation can help with many of these situations:
+使用未迁移的代码会导致许多不同种类的问题。`@preconcurrency` 注解可以帮助解决其中许多情况：
 
-- [Non-Sendable types][]
-- Mismatches in [protocol-conformance isolation][]
+- [非 Sendable 类型][Non-Sendable types]
+- [协议遵循隔离][protocol-conformance isolation]不匹配
 
-[Non-Sendable types]: <doc:CommonProblems#Non-Sendable-Types>
-[protocol-conformance isolation]: <doc:CommonProblems#Protocol-Conformance-Isolation-Mismatch>
+[Non-Sendable types]: <doc:CommonProblems#非-Sendable-类型>
+[protocol-conformance isolation]: <doc:CommonProblems#协议遵循的隔离不匹配>
 
 ## C/Objective-C
 
-You can expose Swift concurrency support for your C and Objective-C APIs
-using annotations.
-This is made possible by Clang's
-[concurrency-specific annotations][clang-annotations]:
+你可以使用注解为你的 C 和 Objective-C API 暴露 Swift 并发支持。这是通过 Clang 的[并发相关注解][clang-annotations]实现的：
 
 [clang-annotations]: https://clang.llvm.org/docs/AttributeReference.html#customizing-swift-import
 
@@ -350,8 +260,7 @@ __attribute__((swift_async_error(none)))
 __attribute__((__swift_attr__("@_unavailableFromAsync(message: \"" msg "\")")))
 ```
 
-When working with a project that can import Foundation, the following
-annotation macros are available in `NSObjCRuntime.h`:
+如果项目可以导入 Foundation，那么可以使用 `NSObjCRuntime.h` 中提供的以下注解宏：
 
 ```
 NS_SWIFT_SENDABLE
@@ -368,21 +277,15 @@ NS_SWIFT_ASYNC_NOTHROW
 NS_SWIFT_UNAVAILABLE_FROM_ASYNC(msg)
 ```
 
-### Dealing with missing isolation annotations in Objective-C libraries
+### 处理 Objective-C 库中缺失的隔离注解
 
-While the SDKs and other Objective-C libraries make progress in adopting Swift concurrency,
-they will often go through the exercise of codifying contracts which were only explained in
-documentation. For example, before Swift concurrency, APIs frequently had to document their
-threading behavior with comments like "this will always be called on the main thread".
+在 SDK 和其他 Objective-C 库逐步采用 Swift 并发的过程中，它们往往需要把以前只在文档中说明的约定编写成代码。例如，在 Swift 并发出现之前，API 经常需要用“这个方法总是会在主线程上被调用”之类的注释来说明它们的线程行为。
 
-Swift concurrency enables us to turn these code comments, into compiler and runtime 
-enforced isolation checks, that Swift will then verify when you adopt such APIs.
+Swift 并发让我们能够把这些代码注释转变为由编译器和运行时强制执行的隔离检查，当你采用这类 API 时，Swift 就会对其进行验证。
 
-For example, the fictional `NSJetPack` protocol generally invokes all of its delegate methods
-on the main thread, and therefore has now become MainActor-isolated. 
+例如，虚构的 `NSJetPack` 协议通常会在主线程上调用它所有的委托方法，因此现在它已变为 MainActor 隔离的。
 
-The library author can mark as MainActor isolated using the `NS_SWIFT_UI_ACTOR` attribute,
-which is equivalent to annotating a type using `@MainActor` in Swift: 
+库作者可以使用 `NS_SWIFT_UI_ACTOR` 特性将其标记为 MainActor 隔离，这等同于在 Swift 中使用 `@MainActor` 注解一个类型：
 
 ```swift
 NS_SWIFT_UI_ACTOR
@@ -391,10 +294,9 @@ NS_SWIFT_UI_ACTOR
 @end
 ```
 
-Thanks to this, all member methods of this protocol inherit the `@MainActor` isolation, 
-and for most methods this is correct. 
+因此，这个协议的所有成员方法都会继承 `@MainActor` 隔离，而对于大多数方法来说，这是正确的。
 
-However, in this example, let us consider a method which was previously documented as follows:
+然而，在这个例子中，我们来看一个以前在文档中这样描述的方法：
 
 ```objc
 NS_SWIFT_UI_ACTOR // SDK author annotated using MainActor in recent SDK audit
@@ -408,15 +310,11 @@ NS_SWIFT_UI_ACTOR // SDK author annotated using MainActor in recent SDK audit
 @end
 ```
 
-This method's isolation was accidentally inferred as `@MainActor`, because of the annotation on the enclosing type.
-Although it has specifically documented a different threading strategy - it may or may not
-be invoked on the main actor - annotating these semantics on the method was accidentally missed. 
+由于外层类型上的注解，这个方法的隔离被意外地推断为 `@MainActor`。尽管它在文档中明确说明了不同的线程策略（它可能会、也可能不会在主 actor 上被调用），但在方法上标注这些语义时却被意外遗漏了。
 
-This is an annotation problem in the fictional JetPackKit library. 
-Specifically, it is missing a `nonisolated` annotation on the method,
-which would inform Swift about the correct and expected execution semantics.
+这是虚构的 JetPackKit 库中的一个注解问题。具体来说，这个方法缺少一个 `nonisolated` 注解，而这个注解本可以告诉 Swift 正确的、预期的执行语义。
 
-Swift code adopting this library may look like this:
+采用这个库的 Swift 代码可能是这样的：
 
 ```swift
 @MainActor
@@ -427,15 +325,11 @@ final class MyJetPack: NSJetPack {
 }
 ```
 
-The above code will crash with a runtime check, which aims to ensure we are actually 
-executing on the main actor as we're crossing from objective-c's non-swift-concurrency
-land into Swift.
+上面的代码会因为一项运行时检查而崩溃。当我们从 Objective-C 中不使用 Swift 并发的领域进入 Swift 时，这项检查旨在确保我们确实是在主 actor 上执行。
 
-It is a Swift 6 feature to detect such issues automatically and crash at runtime 
-when such expectations are violated. Leaving such issues un-diagnosed, could lead
-to actual hard-to-detect data races, and undermine Swift 6's promise about data-race safety.
+自动检测这类问题，并在违反预期时于运行时崩溃，是 Swift 6 的一项特性。如果放任这类问题不加诊断，可能会导致真正难以察觉的数据竞争，并破坏 Swift 6 关于数据竞争安全的承诺。
 
-Such failure would include a similar backtrace to this:
+这类故障会包含类似下面这样的回溯信息：
 
 ```
 * thread #5, queue = 'com.apple.root.default-qos', stop reason = EXC_BREAKPOINT (code=1, subcode=0x1004f8a5c)
@@ -450,21 +344,18 @@ Such failure would include a similar backtrace to this:
     frame #12: 0x00000001005..... libsystem_pthread.dylib`_pthread_wqthread + 228
 ```
 
-> Note: When encountering such an issue, and by investigating the documentation and API annotations you determine something
->  was incorrectly annotated, the best way to resolve the root cause of the problem is to report the issue back to the 
->  library maintainer.
+> Note: 当你遇到这样的问题，并通过查阅文档和 API 注解确定某处注解有误时，解决问题根源的最佳方式是将问题反馈给库的维护者。
 
-As you can see, the runtime injected an executor check into the call, and the dispatch queue assertion (of it running on the MainActor), 
-has failed. This prevents sneaky and hard to debug data-races.
+可以看到，运行时在调用中注入了一项执行器检查，而（检查是否运行在 MainActor 上的）调度队列断言失败了。这可以防止隐蔽且难以调试的数据竞争。
 
-The correct long-term solution to this issue is the library fixing the method's annotation, by marking it as `nonisolated`:
+对于这个问题，正确的长期解决方案是由库来修复该方法的注解，将其标记为 `nonisolated`：
 
 ```objc
 // Solution in the library providing the API:
 @property(readonly) BOOL supportsHighAltitude NS_SWIFT_NONISOLATED;
 ````
 
-Until the library fixes its annotation issue, you are able to witness the method using a correctly `nonisolated` method, like this:
+在库修复其注解问题之前，你可以使用一个正确标记为 `nonisolated` 的方法来实现（witness）该方法，就像这样：
 
 ```swift
 // Solution in adopting client code, wishing to run in Swift 6 mode:
@@ -477,5 +368,5 @@ final class MyJetPack: NSJetPack {
 }
 ```
 
-This way Swift knows not to check for the not-correct assumption that the method requires main actor isolation.
+这样 Swift 就知道不去检查“该方法需要主 actor 隔离”这个不正确的假设。
 

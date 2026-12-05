@@ -1,67 +1,51 @@
-# Packaging based on the version of Swift
+# 根据 Swift 版本打包
 
-Provide a package manifest for a specific version of Swift.
+为特定的 Swift 版本提供包清单。
 
-## Overview
+## 概述
 
-The package manager supports packages that work with a variety of versions, both the versions of the language and versions of the Swift toolchain, which provides the package manager.
+包管理器支持能与多种版本配合使用的包，既包括语言版本，也包括提供包管理器的 Swift 工具链版本。
 
-For language-specific version checks, use the language-specific version checks available in the source code.
-However, in some circumstances, this may become unmanageable, specifically when the package manifest cannot be version-agnostic.
-An example being when you adopt new features in the package manifest that aren't present in older versions.
+对于特定于语言的版本检查，请使用源代码中提供的语言版本检查。然而在某些情况下，这种方式可能会变得难以管理，特别是当包清单无法做到与版本无关的时候。例如，当你在包清单中采用了旧版本中不存在的新特性时。
 
-The package manager supports a mechanism to allow version-specific manifests to be used alongside a current manifest to support older versions of Swift.
+包管理器提供了一种机制，允许将特定于版本的清单与当前清单一起使用，以支持旧版本的 Swift。
 
-### Version-specific Manifest Selection
+### 特定于版本的清单选择
 
-The package manager looks for a version-specific marked manifest version when loading the particular version of a package, by searching for a manifest in the form of `Package@swift-6.swift`.
-The version is a loosely specified semantic version, resolving in the following order of preference:
+在加载某个包的特定版本时，包管理器会查找带有版本标记的清单，即形如 `Package@swift-6.swift` 的清单。其中的版本是一个宽松指定的语义化版本，按以下优先顺序进行解析：
 
-1. `MAJOR.MINOR.PATCH` (for example, `Package@swift-6.1.1`)
-2. `MAJOR.MINOR` (for example, `Package@swift-6.1`)
-3. `MAJOR` (for example, `Package@swift-6`)
+1. `MAJOR.MINOR.PATCH`（例如 `Package@swift-6.1.1`）
+2. `MAJOR.MINOR`（例如 `Package@swift-6.1`）
+3. `MAJOR`（例如 `Package@swift-6`）
 
-Use this feature to maintain compatibility with multiple Swift project versions with a substantively different manifest file for this to be viable (for example, due to changes in the manifest API).
+当需要与多个 Swift 项目版本保持兼容，并且清单文件存在实质性差异（例如由于清单 API 的变化）而必须这样做时，可以使用此特性。
 
-In case the current Swift version doesn't match any version-specific manifest, the package manager picks the manifest with the most compatible tools version.
-For example, if there are three manifests:
+如果当前 Swift 版本与任何特定于版本的清单都不匹配，包管理器会选择工具版本兼容性最好的清单。例如，假设有以下三个清单：
 
-- `Package.swift` (tools version 6.0)
-- `Package@swift-5.10.swift` (tools version 5.10)
-- `Package@swift-5.9.swift` (tools version 5.9)
+- `Package.swift`（工具版本 6.0）
+- `Package@swift-5.10.swift`（工具版本 5.10）
+- `Package@swift-5.9.swift`（工具版本 5.9）
 
-The package manager picks `Package.swift` on Swift 6 and above, because its tools version is most compatible with future versions of the package manager.
-When using Swift 5.10, it picks `Package@swift-5.10.swift`.
-Otherwise, when using Swift 5.9, it picks `Package@swift-5.9.swift`, and this is the minimum tools version this package may be used with.
+在 Swift 6 及以上版本中，包管理器会选择 `Package.swift`，因为它的工具版本与未来版本的包管理器兼容性最好。使用 Swift 5.10 时，它会选择 `Package@swift-5.10.swift`。否则，使用 Swift 5.9 时，它会选择 `Package@swift-5.9.swift`，这也是该包可使用的最低工具版本。
 
-A package may have versioned manifest files which specify newer tools versions than its unversioned `Package.swift` file.
-In this scenario, the package manager uses the manifest corresponding to the newest-compatible tools version.
+一个包可以拥有带版本的清单文件，其指定的工具版本比不带版本的 `Package.swift` 文件更新。在这种情况下，包管理器会使用与最新的兼容工具版本相对应的清单。
 
-> Note: Support for having a versioned manifest file with a _newer_ tools version was required when the feature was first introduced because prior versions of the package manager were not aware of the concept and only knew to look for the unversioned `Package.swift`. This is still supported, but there have been many Swift releases since the feature was introduced. It is a best practice to have `Package.swift` declare the newest-supported tools version and for versioned manifest files to only specify older versions.
+> Note: 该特性刚推出时，需要支持带版本的清单文件指定*更新的*工具版本，因为之前版本的包管理器并不知道这一概念，只会查找不带版本的 `Package.swift`。这种用法目前仍然受支持，但自该特性推出以来，Swift 已经发布了许多版本。最佳实践是让 `Package.swift` 声明所支持的最新工具版本，而带版本的清单文件只指定较旧的版本。
 
-### Version-specific tags when resolving remote dependencies
+### 解析远程依赖时的特定于版本的标签
 
-The tags that define package versions can _optionally_ be suffixed with a marker in the form of `@swift-3`.
-When the package manager is determining the available tags for a repository, _if_ a version-specific marker is available which matches the current tool version, then it *only* considers the versions which have the version-specific marker.
-Conversely, version-specific tags are ignored by any non-matching tool version.
+用于定义包版本的标签可以*选择性地*带上形如 `@swift-3` 的标记后缀。当包管理器确定某个仓库的可用标签时，*如果*存在与当前工具版本匹配的特定于版本的标记，那么它*只*会考虑带有该特定于版本标记的版本。反之，任何不匹配的工具版本都会忽略这些特定于版本的标签。
 
-For example, suppose the package `PlayingCard` has the tags `1.0.0`, `1.2.0@swift-5`, and `1.3.0`.
-If the package manager is from version 5.0 of the Swift toolchain and evaluates the available versions for the package, it only considers version `1.2.0`.
-In the same scenario, using Swift 6 or later only attempts to resolve against versions `1.0.0` and `1.3.0`.
+例如，假设包 `PlayingCard` 有标签 `1.0.0`、`1.2.0@swift-5` 和 `1.3.0`。如果包管理器来自 Swift 5.0 工具链，在评估该包的可用版本时，它只会考虑版本 `1.2.0`。在同样的场景下，使用 Swift 6 或更高版本时，只会尝试基于版本 `1.0.0` 和 `1.3.0` 进行解析。
 
-This feature is intended for use in the following scenarios:
+此特性适用于以下场景：
 
-1. A package wishes to maintain support for Swift 3.0 in older versions, but newer versions of the package require Swift 4.0 for the manifest to be readable.
-   Since Swift 3.0 will not know to ignore those versions, it would fail when performing dependency resolution on the package if no action is taken.
-   In this case, the author can re-tag the last versions which supported Swift 3.0 appropriately.
+1. 某个包希望在旧版本中保持对 Swift 3.0 的支持，但该包的新版本需要 Swift 4.0 才能读取清单。由于 Swift 3.0 并不知道要忽略这些版本，如果不采取任何措施，它在对该包进行依赖解析时就会失败。在这种情况下，作者可以为最后几个支持 Swift 3.0 的版本重新打上合适的标签。
 
-2. A package wishes to maintain dual support for Swift 3.0 and Swift 4.0 at the same version numbers, but this requires substantial differences in the code.
-   In this case, the author can maintain parallel tag sets for both versions.
+2. 某个包希望在相同的版本号下同时支持 Swift 3.0 和 Swift 4.0，但这需要在代码上做出大量差异化处理。在这种情况下，作者可以为两个版本分别维护并行的标签集。
 
-It is *not* expected that the packages would ever use this feature unless absolutely necessary to support existing clients.
-Specifically, packages *should not* adopt this syntax for tagging versions supporting the _latest released_ Swift version.
-The package manager supports looking for any of the following marked tags, in order of preference:
+除非为了支持现有客户端而绝对必要，否则*不*建议包使用此特性。具体来说，包*不应*使用这种语法为支持*最新发布的* Swift 版本的版本打标签。包管理器支持按以下优先顺序查找带标记的标签：
 
-1. `MAJOR.MINOR.PATCH` (e.g., `1.2.0@swift-3.1.2`)
-2. `MAJOR.MINOR` (e.g., `1.2.0@swift-3.1`)
-3. `MAJOR` (e.g., `1.2.0@swift-3`)
+1. `MAJOR.MINOR.PATCH`（例如 `1.2.0@swift-3.1.2`）
+2. `MAJOR.MINOR`（例如 `1.2.0@swift-3.1`）
+3. `MAJOR`（例如 `1.2.0@swift-3`）

@@ -1,20 +1,14 @@
-# Runtime Behavior
+# 运行时行为
 
-Learn how Swift concurrency runtime semantics differ from other runtimes you may
-be familiar with, and familiarize yourself with common patterns to achieve
-similar end results in terms of execution semantics.
+了解 Swift 并发的运行时语义与你可能熟悉的其他运行时有何不同，并熟悉一些常见模式，以便在执行语义方面实现类似的最终效果。
 
-Swift's concurrency model with a strong focus on async/await, actors and tasks,
-means that some patterns from other libraries or concurrency runtimes don't
-translate directly into this new model. In this section, we'll explore common
-patterns and differences in runtime behavior to be aware of, and how to address
-them while you migrate your code to Swift concurrency.
+Swift 的并发模型高度侧重于 async/await、actor 和任务，这意味着其他库或并发运行时中的一些模式无法直接套用到这个新模型中。在本节中，我们将探讨一些常见模式以及需要注意的运行时行为差异，并介绍在将代码迁移到 Swift 并发时如何处理它们。
 
-## Limiting concurrency using Task Groups
+## 使用任务组限制并发
 
-Sometimes you may find yourself with a large list of work to be processed.
+有时你可能会遇到需要处理一大批工作的情况。
 
-While it is possible to just enqueue "all" those work items to a task group like this:
+虽然可以像下面这样直接把“所有”工作项都加入任务组：
 
 ```swift
 // Potentially wasteful -- perhaps this creates thousands of tasks concurrently (?!)
@@ -34,11 +28,9 @@ await withTaskGroup(of: Something.self) { group in
 }
 ```
 
-If you expect to deal with hundreds or thousands of items, it might be inefficient to enqueue them all immediately.
-Creating a task (in `addTask`) allocates memory for the task in order to suspend and execute it.
-While the amount of memory for each task isn't large, it can be significant when creating thousands of tasks that won't execute immediately.
+如果你预计要处理成百上千个工作项，立即将它们全部加入队列可能效率不高。创建任务（在 `addTask` 中）时，会为该任务分配内存，以便挂起和执行它。虽然每个任务占用的内存并不多，但当创建数千个不会立即执行的任务时，内存占用就会变得相当可观。
 
-When faced with such a situation, you can manually throttle the number of concurrently added tasks in the group, as follows:
+遇到这种情况时，你可以像下面这样，手动限制任务组中并发添加的任务数量：
 
 ```swift
 let lotsOfWork: [Work] = ... 

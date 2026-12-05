@@ -1,10 +1,8 @@
-# Appendix B - Package Release Metadata JSON Schema
+# 附录 B - 包发布版本元数据 JSON Schema
 
-JSON schema for the `metadata` object accepted by a create package release request.
+创建包发布版本请求所接受的 `metadata` 对象的 JSON Schema。
 
-The `metadata` section of the [create package release request](<doc:RegistryServerSpecification#4.6.-Create-a-package-release>)
-must be a JSON object of type [`PackageRelease`](<doc:#PackageRelease-type>), as defined in the
-JSON schema below.
+[创建包发布版本请求](<doc:RegistryServerSpecification#4.6.-创建包发布版本>)中的 `metadata` 部分必须是一个 [`PackageRelease`](<doc:#PackageRelease-类型>) 类型的 JSON 对象，其定义见下面的 JSON Schema。
 
 ```json
 {
@@ -93,34 +91,34 @@ JSON schema below.
 }
 ```
 
-###### PackageRelease type
+###### PackageRelease 类型
 
-| Property                  | Type                | Description                                      | Required |
+| 属性                  | 类型                | 描述                                      | 必需 |
 | ------------------------- | :-----------------: | ------------------------------------------------ | :------: |
-| `author`                  | [Author](<doc:#Author-type>) | Author of the package release. | |
-| `description`             | String | A description of the package release. | |
-| `licenseURL`              | String | URL of the package release's license document. | |
-| `originalPublicationTime` | String | Original publication time of the package release in [ISO 8601] format. This can be set if the package release was previously published elsewhere.<br>A registry should record the publication time independently and include it as `publishedAt` in the [package release metadata response](<doc:RegistryServerSpecification#4.2.-Fetch-information-about-a-package-release>). <br>In case both `originalPublicationTime` and `publishedAt` are set, `originalPublicationTime` should be used. | |
-| `readmeURL`       | String | URL of the README specifically for the package release or broadly for the package. | |
-| `repositoryURLs`  | Array | Code repository URL(s) of the package. It is recommended to include all URL variations (e.g., SSH, HTTPS) for the same repository. This can be an empty array if the package does not have source control representation.<br/>Setting this property is one way through which a registry can obtain repository URL to package identifier mappings for the ["lookup package identifiers registered for a URL" API](<doc:RegistryServerSpecification#4.5.-Lookup-package-identifiers-registered-for-a-URL>). A registry may choose other mechanism(s) for package authors to specify such mappings. | |
+| `author`                  | [Author](<doc:#Author-类型>) | 包发布版本的作者。 | |
+| `description`             | String | 对包发布版本的描述。 | |
+| `licenseURL`              | String | 包发布版本许可证文档的 URL。 | |
+| `originalPublicationTime` | String | 包发布版本最初的发布时间，采用 [ISO 8601] 格式。如果该包发布版本之前已在其他地方发布过，可以设置此项。<br>包注册中心应当独立记录发布时间，并将其作为 `publishedAt` 包含在[包发布版本元数据响应](<doc:RegistryServerSpecification#4.2.-获取包发布版本的信息>)中。<br>如果同时设置了 `originalPublicationTime` 和 `publishedAt`，应当使用 `originalPublicationTime`。 | |
+| `readmeURL`       | String | 专门针对该包发布版本或泛指整个包的 README 的 URL。 | |
+| `repositoryURLs`  | Array | 包的代码仓库 URL。建议包含同一仓库的所有 URL 变体（例如 SSH、HTTPS）。如果该包没有源代码管理形式，可以是空数组。<br/>设置此属性是包注册中心为[“查找为某个 URL 注册的包标识符”API](<doc:RegistryServerSpecification#4.5.-查找为某个-URL-注册的包标识符>) 获取仓库 URL 到包标识符映射的一种方式。包注册中心也可以选择其他机制，让包作者指定这类映射。 | |
 
-###### Author type
+###### Author 类型
 
-| Property          | Type                | Description                                      | Required |
+| 属性          | 类型                | 描述                                      | 必需 |
 | ----------------- | :-----------------: | ------------------------------------------------ | :------: |
-| `name`            | String | Name of the author. | ✓ |
-| `email`           | String | Email address of the author. | |
-| `description`     | String | A description of the author. | |
-| `organization`    | [Organization](<doc:#Organization-type>) | Organization that the author belongs to. | |
-| `url`             | String | URL of the author. | |
+| `name`            | String | 作者的名称。 | ✓ |
+| `email`           | String | 作者的电子邮件地址。 | |
+| `description`     | String | 对作者的描述。 | |
+| `organization`    | [Organization](<doc:#Organization-类型>) | 作者所属的组织。 | |
+| `url`             | String | 作者的 URL。 | |
 
-###### Organization type
+###### Organization 类型
 
-| Property          | Type                | Description                                      | Required |
+| 属性          | 类型                | 描述                                      | 必需 |
 | ----------------- | :-----------------: | ------------------------------------------------ | :------: |
-| `name`            | String | Name of the organization. | ✓ |
-| `email`           | String | Email address of the organization. | |
-| `description`     | String | A description of the organization. | |
-| `url`             | String | URL of the organization. | |
+| `name`            | String | 组织的名称。 | ✓ |
+| `email`           | String | 组织的电子邮件地址。 | |
+| `description`     | String | 对组织的描述。 | |
+| `url`             | String | 组织的 URL。 | |
 
 [ISO 8601]: https://www.iso.org/iso-8601-date-and-time-format.html "ISO 8601 Date and Time Format"

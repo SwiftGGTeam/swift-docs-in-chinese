@@ -1,82 +1,48 @@
-# Swift Package Registry Service Specification
+# Swift 包注册中心服务规范
 
-Learn about the specification for SwiftPM's registry service.
+了解 SwiftPM 包注册中心服务的规范。
 
-### 1. Notations
+### 1. 表示法
 
-The following terminology and conventions are used in this document.
+本文档使用以下术语和约定。
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
-"SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL"
-in this document are to be interpreted as described in [RFC 2119].
+本文档中的关键词“MUST”（必须）、“MUST NOT”（不得）、“REQUIRED”（必需）、“SHALL”（应）、“SHALL NOT”（不应）、“SHOULD”（应当）、“SHOULD NOT”（不应当）、“RECOMMENDED”（推荐）、“MAY”（可以）和“OPTIONAL”（可选）按照 [RFC 2119] 中的描述进行解释。
 
-This specification uses the Augmented Backus-Naur Form (ABNF) notation
-as described in [RFC 5234]
-and Unicode regular expression syntax
-as described in [Unicode Technical Standard #18][UAX18].
+本规范使用 [RFC 5234] 中描述的扩展巴科斯-诺尔范式（ABNF）表示法，以及 [Unicode 技术标准 #18][UAX18] 中描述的 Unicode 正则表达式语法。
 
-API endpoints that accept parameters in their path
-are expressed by Uniform Resource Identifier (URI) templates,
-as described in [RFC 6570].
+在路径中接受参数的 API 端点使用 [RFC 6570] 中描述的统一资源标识符（URI）模板来表示。
 
-### 2. Definitions
+### 2. 定义
 
-The following terms, as used in this document, have the meanings indicated.
+本文档中使用的以下术语具有所示的含义。
 
-- _Package_:
-  A named collection of Swift source code
-  that is organized into one or more modules
-  according to a `Package.swift` manifest file.
-- _Scope_:
-  A logical grouping of related packages assigned by a package registry.
-- _Release_:
-  The state of a package after applying a particular set of changes
-  that is uniquely identified by an assigned version number.
-- _Version Number_:
-  An identifier for a package release
-  in accordance with the [Semantic Versioning Specification (SemVer)][SemVer].
-- _Precedence_:
-  The ordering of version numbers relative to each other
-  as defined by the [Semantic Versioning Specification (SemVer)][SemVer].
+- *包*（Package）：一个具名的 Swift 源代码集合，按照 `Package.swift` 清单文件组织成一个或多个模块。
+- *作用域*（Scope）：由包注册中心分配的、对相关包的逻辑分组。
+- *发布版本*（Release）：包在应用了一组特定更改之后的状态，由所分配的版本号唯一标识。
+- *版本号*（Version Number）：按照[语义化版本规范（SemVer）][SemVer]为包发布版本分配的标识符。
+- *优先级*（Precedence）：按照[语义化版本规范（SemVer）][SemVer]定义的版本号之间的相对顺序。
 
-### 3. Conventions
+### 3. 约定
 
-This document uses the following conventions
-in its description of client-server interactions.
+本文档在描述客户端与服务器之间的交互时采用以下约定。
 
-#### 3.1. Application layer protocols
+#### 3.1. 应用层协议
 
-A client and server MUST communicate over a secured connection
-using Transport Layer Security (TLS) with the `https` URI scheme.
+客户端和服务器必须（MUST）通过使用传输层安全（TLS）的安全连接进行通信，并使用 `https` URI 方案。
 
-The use of HTTP 1.1 in examples is non-normative.
-A client and server MAY communicate according to this specification
-using any version of the HTTP protocol.
+示例中使用 HTTP 1.1 不具有规范性。客户端和服务器可以（MAY）使用任何版本的 HTTP 协议按照本规范进行通信。
 
-#### 3.2. Authentication
+#### 3.2. 身份验证
 
-A server MAY require authentication
-for client requests to access information about packages and package releases.
+服务器可以（MAY）要求客户端在请求访问包和包发布版本的信息时进行身份验证。
 
-A server SHOULD respond with a status code of `401` (Unauthorized)
-if a client sends a request to an endpoint that requires authentication
-without providing credentials.
-A server MAY respond with a status code of `404` (Not Found) or `403` (Forbidden)
-when a client provides valid credentials
-but isn't authorized to access the requested resource.
+如果客户端在未提供凭据的情况下向需要身份验证的端点发送请求，服务器应当（SHOULD）以状态码 `401`（Unauthorized）响应。当客户端提供了有效凭据但无权访问所请求的资源时，服务器可以（MAY）以状态码 `404`（Not Found）或 `403`（Forbidden）响应。
 
-A server MAY use any authentication model of its choosing.
-However, the use of a scoped, revocable authorization framework
-like [OAuth 2.0][RFC 6749] is RECOMMENDED.
+服务器可以（MAY）使用自己选择的任何身份验证模型。不过，推荐（RECOMMENDED）使用像 [OAuth 2.0][RFC 6749] 这样基于作用域、可撤销的授权框架。
 
-#### 3.3. Error handling
+#### 3.3. 错误处理
 
-A server MUST communicate any errors to the client
-using "problem details" objects,
-as described by [RFC 7807].
-For example,
-a client sends a request for a nonexistent release of a package
-and receives the following response:
+服务器必须（MUST）使用 [RFC 7807] 中描述的“问题详情”（problem details）对象向客户端传达任何错误。例如，客户端请求某个包不存在的发布版本，会收到以下响应：
 
 ```http
 HTTP/1.1 404
@@ -89,10 +55,9 @@ Content-Language: en
 }
 ```
 
-#### 3.4. Rate limiting
+#### 3.4. 速率限制
 
-A server MAY limit the number of requests made by a client
-by responding with a status code of `429` (Too Many Requests).
+服务器可以（MAY）通过以状态码 `429`（Too Many Requests）响应，来限制客户端发出的请求数量。
 
 ```http
 HTTP/1.1 429
@@ -106,35 +71,17 @@ Retry-After: 60
 }
 ```
 
-A client SHOULD follow the guidance of any
-`Retry-After` header values provided in responses
-to prevent overwhelming a server with retry requests.
-It is RECOMMENDED for clients to introduce random jitter in their retry logic
-to avoid a [thundering herd effect].
+客户端应当（SHOULD）遵循响应中提供的任何 `Retry-After` 头部值的指示，以免重试请求压垮服务器。推荐（RECOMMENDED）客户端在重试逻辑中引入随机抖动，以避免[惊群效应][thundering herd effect]。
 
-#### 3.5. API versioning
+#### 3.5. API 版本控制
 
-Package registry APIs are versioned.
+包注册中心 API 是有版本的。
 
-API version numbers are designated by decimal integers.
-The accepted version of this proposal constitutes the initial version, `1`.
-Subsequent revisions SHOULD be numbered sequentially
-(`2`, `3`, and so on).
+API 版本号用十进制整数表示。本提案被接受的版本构成初始版本 `1`。后续修订应当（SHOULD）按顺序编号（`2`、`3`，依此类推）。
 
-API version numbers SHOULD follow
-Semantic Versioning conventions for major releases.
-Non-breaking changes, such as
-adding new endpoints,
-adding new optional parameters to existing endpoints,
-or adding new information to existing endpoints in a backward-compatible way,
-SHOULD NOT require a new version.
-Breaking changes, such as
-removing or changing an existing endpoint
-in a backward-incompatible way,
-MUST correspond to a new version.
+API 版本号应当（SHOULD）遵循语义化版本中关于主版本的约定。非破坏性更改，例如添加新端点、为现有端点添加新的可选参数，或以向后兼容的方式为现有端点添加新信息，不应当（SHOULD NOT）需要新版本。破坏性更改，例如以不向后兼容的方式移除或更改现有端点，必须（MUST）对应一个新版本。
 
-A client SHOULD set the `Accept` header field
-to specify the API version of a request.
+客户端应当（SHOULD）设置 `Accept` 头部字段来指定请求的 API 版本。
 
 ```http
 GET /mona/LinkedList/list HTTP/1.1
@@ -142,7 +89,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+json
 ```
 
-Valid `Accept` header field values are described by the following rules:
+有效的 `Accept` 头部字段值由以下规则描述：
 
 ```abnf
     version     = "1"       ; The API version
@@ -152,12 +99,9 @@ Valid `Accept` header field values are described by the following rules:
     accept      = "application/vnd.swift.registry" [".v" version] ["+" mediatype]
 ```
 
-A server MUST set the `Content-Type` header field
-with the corresponding content type of the response.
+服务器必须（MUST）设置 `Content-Type` 头部字段，其值为响应对应的内容类型。
 
-A server MUST set the `Content-Version` header field
-with the API version number of the response, unless
-explicitly stated otherwise.
+除非另有明确说明，服务器必须（MUST）设置 `Content-Version` 头部字段，其值为响应的 API 版本号。
 
 ```http
 HTTP/1.1 200 OK
@@ -165,14 +109,9 @@ Content-Type: application/json
 Content-Version: 1
 ```
 
-If a client sends a request without an `Accept` header,
-a server MAY either respond with a status code of `400 Bad Request` or
-process the request using an API version that it chooses,
-making sure to set the `Content-Type` and `Content-Version` headers accordingly.
+如果客户端发送的请求没有 `Accept` 头部，服务器可以（MAY）以状态码 `400 Bad Request` 响应，或者使用自己选择的 API 版本处理该请求，并确保相应地设置 `Content-Type` 和 `Content-Version` 头部。
 
-If a client sends a request with an `Accept` header
-that specifies an unknown or invalid API version,
-a server SHOULD respond with a status code of `400` (Bad Request).
+如果客户端发送的请求带有指定了未知或无效 API 版本的 `Accept` 头部，服务器应当（SHOULD）以状态码 `400`（Bad Request）响应。
 
 ```http
 HTTP/1.1 400 Bad Request
@@ -185,9 +124,7 @@ Content-Language: en
 }
 ```
 
-If a client sends a request with an `Accept` header
-that specifies a valid but unsupported API version,
-a server SHOULD respond with a status code of `415` (Unsupported Media Type).
+如果客户端发送的请求带有指定了有效但不受支持的 API 版本的 `Accept` 头部，服务器应当（SHOULD）以状态码 `415`（Unsupported Media Type）响应。
 
 ```http
 HTTP/1.1 415 Unsupported Media Type
@@ -200,91 +137,58 @@ Content-Language: en
 }
 ```
 
-#### 3.6. Package identification
+#### 3.6. 包标识
 
-A package may declare external packages as dependencies in its manifest.
-Each package dependency may specify a requirement
-on which versions are allowed.
+包可以在其清单中将外部包声明为依赖。每个包依赖都可以对允许使用的版本指定要求。
 
-An external package dependency may itself have
-one or more external package dependencies,
-known as <dfn>transitive dependencies</dfn>.
-When multiple packages have dependencies in common,
-Swift Package Manager determines which version of that package should be used
-(if any exist that satisfy all specified requirements)
-in a process called <dfn>package resolution</dfn>.
+外部包依赖本身也可能有一个或多个外部包依赖，称为<dfn>传递依赖</dfn>。当多个包有共同的依赖时，Swift 包管理器会在一个称为<dfn>包解析</dfn>的过程中确定应使用该包的哪个版本（如果存在满足所有指定要求的版本）。
 
-Each external package is uniquely identified
-by a scoped identifier in the form `scope.package-name`.
+每个外部包都由 `scope.package-name` 形式的带作用域标识符唯一标识。
 
-##### 3.6.1 Package scope
+##### 3.6.1 包作用域
 
-A *scope* provides a namespace for related packages within a package registry.
-A package scope consists of alphanumeric characters and hyphens.
-Hyphens may not occur at the beginning or end,
-nor consecutively within a scope.
-The maximum length of a package scope is 39 characters.
-A valid package scope matches the following regular expression pattern:
+*作用域*为包注册中心内的相关包提供命名空间。包作用域由字母数字字符和连字符组成。连字符不能出现在作用域的开头或结尾，也不能在作用域中连续出现。包作用域的最大长度为 39 个字符。有效的包作用域与以下正则表达式模式匹配：
 
 ```regexp
 \A[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}\z
 ```
 
-Package scopes are case-insensitive
-(for example, `mona` ≍ `MONA`).
+包作用域不区分大小写（例如 `mona` ≍ `MONA`）。
 
-##### 3.6.2. Package name
+##### 3.6.2. 包名称
 
-A package's *name* uniquely identifies a package in a scope.
-A package name consists of alphanumeric characters, underscores, and hyphens.
-Hyphens and underscores may not occur at the beginning or end,
-nor consecutively within a name.
-The maximum length of a package name is 100 characters.
-A valid package name matches the following regular expression pattern:
+包的*名称*在一个作用域内唯一标识一个包。包名称由字母数字字符、下划线和连字符组成。连字符和下划线不能出现在名称的开头或结尾，也不能在名称中连续出现。包名称的最大长度为 100 个字符。有效的包名称与以下正则表达式模式匹配：
 
 ```regexp
 \A[a-zA-Z0-9](?:[a-zA-Z0-9]|[-_](?=[a-zA-Z0-9])){0,99}\z
 ```
 
-Package names are case-insensitive
-(for example, `LinkedList` ≍ `LINKEDLIST`).
+包名称不区分大小写（例如 `LinkedList` ≍ `LINKEDLIST`）。
 
-### 4. Endpoints
+### 4. 端点
 
-A server MUST respond to the following endpoints:
+服务器必须（MUST）响应以下端点：
 
-| Link                 | Method | Path                                                      | Description                                       |
+| 链接                 | 方法 | 路径                                                      | 描述                                       |
 | -------------------- | ------ | --------------------------------------------------------- | ------------------------------------------------- |
-| [\[1\]](<doc:#4.1.-List-package-releases>) | `GET`  | `/{scope}/{name}`                                         | List package releases                             |
-| [\[2\]](<doc:#4.2.-Fetch-information-about-a-package-release>) | `GET`  | `/{scope}/{name}/{version}`                               | Fetch metadata for a package release              |
-| [\[3\]](<doc:#4.3.-Fetch-manifest-for-a-package-release>) | `GET`  | `/{scope}/{name}/{version}/Package.swift{?swift-version}` | Fetch manifest for a package release              |
-| [\[4\]](<doc:#4.4.-Download-source-archive>) | `GET`  | `/{scope}/{name}/{version}.zip`                           | Download source archive for a package release     |
-| [\[5\]](<doc:#4.5.-Lookup-package-identifiers-registered-for-a-URL>) | `GET`  | `/identifiers{?url}`                                      | Lookup package identifiers registered for a URL   |
-| [\[6\]](<doc:#4.6.-Create-a-package-release>) | `PUT`  | `/{scope}/{name}/{version}`                               | Create a package release                          |
+| [\[1\]](<doc:#4.1.-列出包发布版本>) | `GET`  | `/{scope}/{name}`                                         | 列出包发布版本                             |
+| [\[2\]](<doc:#4.2.-获取包发布版本的信息>) | `GET`  | `/{scope}/{name}/{version}`                               | 获取包发布版本的元数据              |
+| [\[3\]](<doc:#4.3.-获取包发布版本的清单>) | `GET`  | `/{scope}/{name}/{version}/Package.swift{?swift-version}` | 获取包发布版本的清单              |
+| [\[4\]](<doc:#4.4.-下载源代码归档>) | `GET`  | `/{scope}/{name}/{version}.zip`                           | 下载包发布版本的源代码归档     |
+| [\[5\]](<doc:#4.5.-查找为某个-URL-注册的包标识符>) | `GET`  | `/identifiers{?url}`                                      | 查找为某个 URL 注册的包标识符   |
+| [\[6\]](<doc:#4.6.-创建包发布版本>) | `PUT`  | `/{scope}/{name}/{version}`                               | 创建包发布版本                          |
 
-A server SHOULD also respond to `HEAD` requests
-for each of the specified endpoints.
+服务器还应当（SHOULD）响应针对上述每个端点的 `HEAD` 请求。
 
-A client MAY send an `OPTIONS` request with an asterisk (`*`)
-to determine the permitted communication options for the server.
-A server MAY respond with a `Link` header containing
-an entry for the `service-doc` relation type
-with a link to this document, and
-an entry for the `service-desc` relation type
-with a link to the OpenAPI specification.
+客户端可以（MAY）发送带星号（`*`）的 `OPTIONS` 请求，以确定服务器允许的通信选项。服务器可以（MAY）以一个 `Link` 头部响应，其中包含一个 `service-doc` 关系类型的条目，链接到本文档，以及一个 `service-desc` 关系类型的条目，链接到 OpenAPI 规范。
 
 * * *
 
 <a name="endpoint-1"></a>
 
-#### 4.1. List package releases
+#### 4.1. 列出包发布版本
 
-A client MAY send a `GET` request
-for a URI matching the expression `/{scope}/{name}`
-to retrieve a list of the available releases for a particular package.
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+json`
-and MAY append the `.json` extension to the requested URI.
+客户端可以（MAY）向与表达式 `/{scope}/{name}` 匹配的 URI 发送 `GET` 请求，以获取某个包的可用发布版本列表。客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+json`，并且可以（MAY）在请求的 URI 后附加 `.json` 扩展名。
 
 ```http
 GET /mona/LinkedList HTTP/1.1
@@ -292,13 +196,9 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+json
 ```
 
-If a package is found at the requested location,
-a server SHOULD respond with a status code of `200` (OK)
-and the `Content-Type` header `application/json`.
-Otherwise, a server SHOULD respond with a status code of `404` (Not Found).
+如果在所请求的位置找到了包，服务器应当（SHOULD）以状态码 `200`（OK）和 `Content-Type` 头部 `application/json` 响应。否则，服务器应当（SHOULD）以状态码 `404`（Not Found）响应。
 
-A server SHOULD respond with a JSON document
-containing the releases for the requested package.
+服务器应当（SHOULD）以一个 JSON 文档响应，其中包含所请求包的发布版本。
 
 ```http
 HTTP/1.1 200 OK
@@ -330,55 +230,35 @@ Link: <https://github.com/mona/LinkedList>; rel="canonical",
 }
 ```
 
-The response body MUST contain a JSON object
-nested at a top-level `releases` key,
-whose keys are version numbers for releases and
-whose values are objects containing the following fields:
+响应体必须（MUST）包含一个嵌套在顶层 `releases` 键下的 JSON 对象，其键是发布版本的版本号，其值是包含以下字段的对象：
 
-| Key       | Type   | Description                           | Requirement Level |
+| 键       | 类型   | 描述                           | 要求级别 |
 | --------- | ------ | ------------------------------------- | ----------------- |
-| `url`     | String | The location of the release resource. | OPTIONAL          |
-| `problem` | Object | A [problem details][RFC 7807] object. | OPTIONAL          |
+| `url`     | String | 发布版本资源的位置。 | 可选（OPTIONAL）          |
+| `problem` | Object | 一个[问题详情][RFC 7807]对象。 | 可选（OPTIONAL）          |
 
-A server MAY specify a URL for a release using the `url` key.
-A client SHOULD locate a release using the value of the `url` key, if one is provided.
-Otherwise, the client SHOULD locate a release
-by expanding the URI Template `/{scope}/{name}/{version}` on the originating host.
+服务器可以（MAY）使用 `url` 键为发布版本指定 URL。如果提供了 `url` 键，客户端应当（SHOULD）使用它的值来定位发布版本。否则，客户端应当（SHOULD）在原始主机上展开 URI 模板 `/{scope}/{name}/{version}` 来定位发布版本。
 
-A server SHOULD communicate the unavailability of a package release
-using a ["problem details"][RFC 7807] object.
-A client SHOULD consider any releases with an associated `problem`
-to be unavailable for the purposes of package resolution.
+服务器应当（SHOULD）使用[“问题详情”][RFC 7807]对象来传达某个包发布版本不可用。对于关联了 `problem` 的任何发布版本，客户端应当（SHOULD）在包解析时将其视为不可用。
 
-A server SHOULD respond with
-a link to the highest precedence published release of the package if one exists,
-using a `Link` header field with a `latest-version` relation.
+如果存在已发布的发布版本，服务器应当（SHOULD）使用带有 `latest-version` 关系的 `Link` 头部字段，在响应中提供指向该包优先级最高的已发布版本的链接。
 
-A server SHOULD list releases in order of precedence,
-starting with the highest precedence version.
-However, a client SHOULD NOT assume
-any specific ordering of versions in a response.
+服务器应当（SHOULD）按优先级顺序列出发布版本，从优先级最高的版本开始。不过，客户端不应当（SHOULD NOT）假定响应中的版本有任何特定顺序。
 
-A server MAY include a `Link` entry
-with the `canonical` relation type
-that locates the source repository of the package.
+服务器可以（MAY）包含一个 `canonical` 关系类型的 `Link` 条目，用于定位包的源代码仓库。
 
-A server MAY include one or more `Link` entries
-with the `alternate` relation type
-for other source repository locations.
+服务器可以（MAY）包含一个或多个 `alternate` 关系类型的 `Link` 条目，用于其他源代码仓库位置。
 
-A server MAY paginate results by responding with
-a `Link` header field that includes any of the following relations:
+服务器可以（MAY）对结果进行分页，方法是在响应中提供一个包含以下任意关系的 `Link` 头部字段：
 
-| Name    | Description                             |
+| 名称    | 描述                             |
 | ------- | --------------------------------------- |
-| `next`  | The immediate next page of results.     |
-| `last`  | The last page of results.               |
-| `first` | The first page of results.              |
-| `prev`  | The immediate previous page of results. |
+| `next`  | 紧接着的下一页结果。     |
+| `last`  | 最后一页结果。               |
+| `first` | 第一页结果。              |
+| `prev`  | 紧接着的上一页结果。 |
 
-For example,
-the `Link` header field in a response for the third page of paginated results:
+例如，分页结果第三页的响应中的 `Link` 头部字段：
 
 ```http
 Link: <https://packages.example.com/mona/HashMap/5.0.3>; rel="latest-version",
@@ -388,19 +268,13 @@ Link: <https://packages.example.com/mona/HashMap/5.0.3>; rel="latest-version",
       <https://packages.example.com/mona/HashMap?page=10>; rel="last"
 ```
 
-A server MAY respond with additional `Link` entries,
-such as one with a `payment` relation for sponsoring a package maintainer.
+服务器可以（MAY）在响应中包含额外的 `Link` 条目，例如带有 `payment` 关系、用于赞助包维护者的条目。
 
 <a name="endpoint-2"></a>
 
-#### 4.2. Fetch information about a package release
+#### 4.2. 获取包发布版本的信息
 
-A client MAY send a `GET` request
-for a URI matching the expression `/{scope}/{name}/{version}`
-to retrieve information about a release.
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+json`,
-and MAY append the `.json` extension to the requested URI.
+客户端可以（MAY）向与表达式 `/{scope}/{name}/{version}` 匹配的 URI 发送 `GET` 请求，以获取某个发布版本的信息。客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+json`，并且可以（MAY）在请求的 URI 后附加 `.json` 扩展名。
 
 ```http
 GET /mona/LinkedList/1.1.1 HTTP/1.1
@@ -408,10 +282,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+json
 ```
 
-If a release is found at the requested location,
-a server SHOULD respond with a status code of `200` (OK)
-and the `Content-Type` header `application/json`.
-Otherwise, a server SHOULD respond with a status code of `404` (Not Found).
+如果在所请求的位置找到了发布版本，服务器应当（SHOULD）以状态码 `200`（OK）和 `Content-Type` 头部 `application/json` 响应。否则，服务器应当（SHOULD）以状态码 `404`（Not Found）响应。
 
 ```http
 HTTP/1.1 200 OK
@@ -439,74 +310,61 @@ Link: <https://packages.example.com/mona/LinkedList/1.1.1>; rel="latest-version"
 }
 ```
 
-The response body SHOULD contain a JSON object containing the following fields:
+响应体应当（SHOULD）包含一个具有以下字段的 JSON 对象：
 
-| Key           | Type   | Description                               | Required |
+| 键           | 类型   | 描述                               | 必需 |
 | ------------- | ------ | ----------------------------------------- | :------: |
-| `id`          | String | The namespaced package identifier.        | ✓ |
-| `version`     | String | The package release version number.       | ✓ |
-| `resources`   | Array  | The resources available for the release.  | ✓ |
-| `metadata`    | Object | Additional information about the release. | ✓ |
-| `publishedAt` | String | The [ISO 8601]-formatted datetime string of when the package release was published, as recorded by the registry. See related [`originalPublicationTime`](<doc:RegistryServerSpecificationAppendixB>) in `metadata`. | |
+| `id`          | String | 带命名空间的包标识符。        | ✓ |
+| `version`     | String | 包发布版本的版本号。       | ✓ |
+| `resources`   | Array  | 该发布版本可用的资源。  | ✓ |
+| `metadata`    | Object | 关于该发布版本的附加信息。 | ✓ |
+| `publishedAt` | String | 由包注册中心记录的包发布版本的发布时间，采用 [ISO 8601] 格式的日期时间字符串。另请参阅 `metadata` 中相关的 [`originalPublicationTime`](<doc:RegistryServerSpecificationAppendixB>)。 | |
 
-A server SHOULD respond with a `Link` header containing the following entries:
+服务器应当（SHOULD）以一个包含以下条目的 `Link` 头部响应：
 
-| Relation              | Description                                                                          |
+| 关系              | 描述                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------ |
-| `latest-version`      | The highest precedence published release of the package                              |
-| `successor-version`   | The next published release of the package ordered by precedence, if one exists       |
-| `predecessor-version` | The previously published release of the package ordered by precedence, if one exists |
+| `latest-version`      | 该包优先级最高的已发布版本                              |
+| `successor-version`   | 按优先级排序时该包的下一个已发布版本（如果存在）       |
+| `predecessor-version` | 按优先级排序时该包的上一个已发布版本（如果存在） |
 
-A link with the `latest-version` relation
-MAY correspond to the requested release.
+带有 `latest-version` 关系的链接可以（MAY）对应于所请求的发布版本。
 
-##### 4.2.1. Package release resources
+##### 4.2.1. 包发布版本资源
 
-Each element in the `resources` array is a JSON object with the following keys:
+`resources` 数组中的每个元素都是一个具有以下键的 JSON 对象：
 
-| Key        | Type    | Description                                                                |
+| 键        | 类型    | 描述                                                                |
 | ---------- | ------- | -------------------------------------------------------------------------- |
-| `name`     | String  | The name of the resource.                                                  |
-| `type`     | String  | The content type of the resource.                                          |
-| `checksum` | String  | A hexadecimal representation of the SHA256 digest for the resource.        |
-| `signing`  | Object  | Information about the signature. Required only if the resource is signed.  |
+| `name`     | String  | 资源的名称。                                                  |
+| `type`     | String  | 资源的内容类型。                                          |
+| `checksum` | String  | 资源 SHA256 摘要的十六进制表示。        |
+| `signing`  | Object  | 关于签名的信息。仅当资源已签名时才需要。  |
 
-The `signing` JSON object contains these keys:
+`signing` JSON 对象包含以下键：
 
-| Key                      | Type    | Description                                       |
+| 键                      | 类型    | 描述                                       |
 | ------------------------ | ------- | ------------------------------------------------- |
-| `signatureBase64Encoded` | String  | The resource's signature, base64 encoded.         |
-| `signatureFormat`        | String  | The signature format. (e.g., `cms-1.0.0`)         |
+| `signatureBase64Encoded` | String  | 资源的签名，采用 base64 编码。         |
+| `signatureFormat`        | String  | 签名格式。（例如 `cms-1.0.0`）         |
 
-A resource object SHOULD have one of the following combinations of
-`name` and `type` values:
+资源对象应当（SHOULD）具有以下 `name` 和 `type` 值组合之一：
 
-| Name               | Content Type      | Description                        |
+| 名称               | 内容类型      | 描述                        |
 | ------------------ | ----------------- | ---------------------------------- |
-| `source-archive`   | `application/zip` | An archive of package sources.     |
+| `source-archive`   | `application/zip` | 包源代码的归档文件。     |
 
-A release MUST NOT have more than a single resource object
-with a given combination of `name` and `type` values.
+一个发布版本不得（MUST NOT）拥有多个具有相同 `name` 和 `type` 值组合的资源对象。
 
-##### 4.2.2. Package release metadata standards
+##### 4.2.2. 包发布版本元数据标准
 
- [Appendix B](<doc:RegistryServerSpecificationAppendixB>)
- defines the JSON schema for package release metadata that
- gets submitted as part of the ["create a package release"](<doc:#4.6.-Create-a-package-release>)
- request. A server MAY allow and/or populate additional metadata by
- expanding the schema. The `metadata` key in the
- ["fetch information about a package release"](<doc:#4.2.-Fetch-information-about-a-package-release>) API response
- will hold the user-provided as well as the server populated metadata.
+ [附录 B](<doc:RegistryServerSpecificationAppendixB>) 定义了包发布版本元数据的 JSON Schema，这些元数据作为[“创建包发布版本”](<doc:#4.6.-创建包发布版本>)请求的一部分提交。服务器可以（MAY）通过扩展该 Schema 来允许和（或）填充额外的元数据。[“获取包发布版本的信息”](<doc:#4.2.-获取包发布版本的信息>) API 响应中的 `metadata` 键会同时包含用户提供的元数据和服务器填充的元数据。
 
  <a name="endpoint-3"></a>
 
-#### 4.3. Fetch manifest for a package release
+#### 4.3. 获取包发布版本的清单
 
-A client MAY send a `GET` request for a URI matching the expression
-`/{scope}/{name}/{version}/Package.swift`
-to retrieve the package manifest for a release.
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+swift`.
+客户端可以（MAY）向与表达式 `/{scope}/{name}/{version}/Package.swift` 匹配的 URI 发送 `GET` 请求，以获取某个发布版本的包清单。客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+swift`。
 
 ```http
 GET /mona/LinkedList/1.1.1/Package.swift HTTP/1.1
@@ -514,10 +372,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+swift
 ```
 
-If a release is found at the requested location,
-a server SHOULD respond with a status code of `200` (OK)
-and the `Content-Type` header `text/x-swift`.
-Otherwise, a server SHOULD respond with a status code of `404` (Not Found).
+如果在所请求的位置找到了发布版本，服务器应当（SHOULD）以状态码 `200`（OK）和 `Content-Type` 头部 `text/x-swift` 响应。否则，服务器应当（SHOULD）以状态码 `404`（Not Found）响应。
 
 ```http
 HTTP/1.1 200 OK
@@ -545,42 +400,25 @@ let package = Package(
 )
 ```
 
-A server SHOULD respond with a `Content-Length` header
-set to the size of the manifest in bytes.
+服务器应当（SHOULD）在响应中提供 `Content-Length` 头部，其值为清单的字节大小。
 
-A server SHOULD respond with a `Content-Disposition` header
-set to `attachment` with a `filename` parameter equal to
-the name of the manifest file
-(for example, "Package.swift").
+服务器应当（SHOULD）在响应中提供 `Content-Disposition` 头部，其值设为 `attachment`，并带有一个 `filename` 参数，该参数等于清单文件的名称（例如“Package.swift”）。
 
-A server MAY omit the `Content-Version` header
-since the response content (i.e., the manifest) SHOULD NOT
-change across different API versions.
+由于响应内容（即清单）不应当（SHOULD NOT）随 API 版本的不同而变化，服务器可以（MAY）省略 `Content-Version` 头部。
 
-It is RECOMMENDED for clients and servers to support
-caching as described by [RFC 7234].
+推荐（RECOMMENDED）客户端和服务器支持 [RFC 7234] 中描述的缓存。
 
-A server MUST include a `Link` header field
-with a value for each version-specific package manifest file
-in the release's source archive,
-whose filename matches the following regular expression pattern:
+对于发布版本的源代码归档中每个文件名与以下正则表达式模式匹配的特定版本包清单文件，服务器必须（MUST）在 `Link` 头部字段中包含一个对应的值：
 
 ```regexp
 \APackage@swift-(\d+)(?:\.(\d+))?(?:\.(\d+))?.swift\z
 ```
 
-Each link value SHOULD have the `alternate` relation type,
-a `filename` attribute set to the version-specific package manifest filename
-(for example, `Package@swift-4.swift`), and
-a `swift-tools-version` attribute set to the [Swift tools version]
-specified by the package manifest file
-(for example, `4.0` for a manifest beginning with the comment
-`// swift-tools-version:4.0`).
+每个链接值都应当（SHOULD）具有 `alternate` 关系类型、一个设为特定版本包清单文件名的 `filename` 属性（例如 `Package@swift-4.swift`），以及一个设为该包清单文件所指定的 [Swift 工具版本][Swift tools version]的 `swift-tools-version` 属性（例如，对于以注释 `// swift-tools-version:4.0` 开头的清单，该值为 `4.0`）。
 
-##### 4.3.1. swift-version query parameter
+##### 4.3.1. swift-version 查询参数
 
-A client MAY specify a `swift-version` query parameter
-to request a manifest for a particular version of Swift.
+客户端可以（MAY）指定 `swift-version` 查询参数，以请求特定 Swift 版本的清单。
 
 ```http
 GET /mona/LinkedList/1.1.1/Package.swift?swift-version=4.2 HTTP/1.1
@@ -588,10 +426,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+swift
 ```
 
-If the package includes a file named
-`Package@swift-{swift-version}.swift`,
-the server SHOULD respond with a status code of `200` (OK)
-and the content of that file in the response body.
+如果包中包含名为 `Package@swift-{swift-version}.swift` 的文件，服务器应当（SHOULD）以状态码 `200`（OK）响应，并在响应体中返回该文件的内容。
 
 ```http
 HTTP/1.1 200 OK
@@ -617,9 +452,7 @@ let package = Package(
 )
 ```
 
-Otherwise,
-the server SHOULD respond with a status code of `303` (See Other)
-and redirect to the unqualified `Package.swift` resource.
+否则，服务器应当（SHOULD）以状态码 `303`（See Other）响应，并重定向到不带限定的 `Package.swift` 资源。
 
 ```http
 HTTP/1.1 303 See Other
@@ -629,14 +462,9 @@ Location: https://packages.example.com/mona/LinkedList/1.1.1/Package.swift
 
 <a name="endpoint-4"></a>
 
-#### 4.4. Download source archive
+#### 4.4. 下载源代码归档
 
-A client MAY send a `GET` request
-for a URI matching the expression `/{scope}/{name}/{version}.zip`
-to retrieve a release's source archive.
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+zip`
-and MUST append the `.zip` extension to the requested path.
+客户端可以（MAY）向与表达式 `/{scope}/{name}/{version}.zip` 匹配的 URI 发送 `GET` 请求，以获取某个发布版本的源代码归档。客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+zip`，并且必须（MUST）在请求的路径后附加 `.zip` 扩展名。
 
 ```http
 GET /mona/LinkedList/1.1.1.zip HTTP/1.1
@@ -644,10 +472,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1+zip
 ```
 
-If a release is found at the requested location,
-a server SHOULD respond with a status code of `200` (OK)
-and the `Content-Type` header `application/zip`.
-Otherwise, a server SHOULD respond with a status code of `404` (Not Found).
+如果在所请求的位置找到了发布版本，服务器应当（SHOULD）以状态码 `200`（OK）和 `Content-Type` 头部 `application/zip` 响应。否则，服务器应当（SHOULD）以状态码 `404`（Not Found）响应。
 
 ```http
 HTTP/1.1 200 OK
@@ -663,60 +488,31 @@ X-Swift-Package-Signature-Format: cms-1.0.0
 X-Swift-Package-Signature: l1TdTeIuGdNsO1FQ0ptD64F5nSSOsQ5WzhM6/7KsHRuLHfTsggnyIWr0DxMcBj5F40zfplwntXAgS0ynlqvlFw==
 ```
 
-A server MUST respond with a `Content-Length` header
-set to the size of the archive in bytes.
-A client SHOULD terminate any requests whose response exceeds
-the expected content length.
+服务器必须（MUST）在响应中提供 `Content-Length` 头部，其值为归档文件的字节大小。对于响应超过预期内容长度的任何请求，客户端应当（SHOULD）终止该请求。
 
-A server MAY respond with a `Digest` header
-containing a cryptographic digest of the source archive.
+服务器可以（MAY）在响应中提供包含源代码归档加密摘要的 `Digest` 头部。
 
-A server SHOULD respond with a `Content-Disposition` header
-set to `attachment` with a `filename` parameter equal to the name of the package
-followed by a hyphen (`-`), the version number, and file extension
-(for example, "LinkedList-1.1.1.zip").
+服务器应当（SHOULD）在响应中提供 `Content-Disposition` 头部，其值设为 `attachment`，并带有一个 `filename` 参数，该参数等于包名后跟连字符（`-`）、版本号和文件扩展名（例如“LinkedList-1.1.1.zip”）。
 
-A server MAY omit the `Content-Version` header
-since the response content (i.e., the source archive) SHOULD NOT
-change across different API versions.
+由于响应内容（即源代码归档）不应当（SHOULD NOT）随 API 版本的不同而变化，服务器可以（MAY）省略 `Content-Version` 头部。
 
-It is RECOMMENDED for clients and servers to support
-range requests as described by [RFC 7233]
-and caching as described by [RFC 7234].
+推荐（RECOMMENDED）客户端和服务器支持 [RFC 7233] 中描述的范围请求，以及 [RFC 7234] 中描述的缓存。
 
-If a release is signed, a server MUST include
-`X-Swift-Package-Signature-Format` and `X-Swift-Package-Signature`
-headers in the response.
+如果发布版本已签名，服务器必须（MUST）在响应中包含 `X-Swift-Package-Signature-Format` 和 `X-Swift-Package-Signature` 头部。
 
-##### 4.4.1. Integrity verification
+##### 4.4.1. 完整性验证
 
-A client MUST verify the integrity of a downloaded source archive using
-the `checksum` value for the associated `source-archive` resource
-in the response to `GET /{scope}/{name}/{version}`,
-as described in [4.2.1](<doc:#4.2.1.-Package-release-resources>).
+客户端必须（MUST）使用 `GET /{scope}/{name}/{version}` 响应中相关 `source-archive` 资源的 `checksum` 值来验证所下载源代码归档的完整性，如 [4.2.1](<doc:#4.2.1.-包发布版本资源>) 中所述。
 
-A client SHOULD also verify the integrity using any values
-provided in the `Digest` header of the source archive response
-(for using the command
-`shasum -b -a 256 LinkedList-1.1.1.zip | cut -f1 | xxd -r -p | base64`).
+客户端还应当（SHOULD）使用源代码归档响应的 `Digest` 头部中提供的任何值来验证完整性（可以使用命令 `shasum -b -a 256 LinkedList-1.1.1.zip | cut -f1 | xxd -r -p | base64`）。
 
-##### 4.4.2. Download locations
+##### 4.4.2. 下载位置
 
-A server MAY specify mirrors or multiple download locations
-using `Link` header fields
-with a `duplicate` relation,
-as described by [RFC 6249].
-A client MAY use this information
-to determine its preferred strategy for downloading.
+服务器可以（MAY）使用带有 `duplicate` 关系的 `Link` 头部字段来指定镜像或多个下载位置，如 [RFC 6249] 中所述。客户端可以（MAY）使用这些信息来确定其首选的下载策略。
 
-A server MAY respond with a status code of `303` (See Other)
-to redirect the client to download the source archive from another host.
-The client MUST NOT follow redirects that downgrade to an insecure connection.
-The client SHOULD limit the number of redirects to prevent a redirect loop.
+服务器可以（MAY）以状态码 `303`（See Other）响应，将客户端重定向到另一台主机下载源代码归档。客户端不得（MUST NOT）跟随降级为不安全连接的重定向。客户端应当（SHOULD）限制重定向的次数，以防止重定向循环。
 
-For example,
-a server redirects the client to download from
-a content delivery network (CDN) using a signed URL:
+例如，服务器使用签名 URL 将客户端重定向到内容分发网络（CDN）进行下载：
 
 ```http
 HTTP/1.1 303 See Other
@@ -740,23 +536,15 @@ Content-Version: 1
 Digest: sha-256=a2ac54cf25fbc1ad0028f03f0aa4b96833b83bb05a14e510892bb27dea4dc812
 ```
 
-##### 4.4.3. Signature validation
+##### 4.4.3. 签名验证
 
-A client MUST validate the signature of a signed archive
-according to the signature format and configuration. Signing
-information can alternatively be found in the associated
-`source-archive` resource in the response to `GET /{scope}/{name}/{version}`,
-as described in [4.2.1](<doc:#4.2.1.-Package-release-resources>).
+客户端必须（MUST）根据签名格式和配置验证已签名归档文件的签名。签名信息也可以在 `GET /{scope}/{name}/{version}` 响应中相关的 `source-archive` 资源里找到，如 [4.2.1](<doc:#4.2.1.-包发布版本资源>) 中所述。
 
 <a name="endpoint-5"></a>
 
-#### 4.5. Lookup package identifiers registered for a URL
+#### 4.5. 查找为某个 URL 注册的包标识符
 
-A client MAY send a `GET` request
-for a URI matching the expression `/identifiers?url={url}`
-to retrieve package identifiers associated with a particular URL.
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+json`.
+客户端可以（MAY）向与表达式 `/identifiers?url={url}` 匹配的 URI 发送 `GET` 请求，以获取与某个 URL 关联的包标识符。客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+json`。
 
 ```http
 GET /identifiers?url=https://github.com/mona/LinkedList HTTP/1.1
@@ -764,17 +552,11 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1
 ```
 
-A client MUST provide a URL for the `url` query parameter.
-When no `url` parameter is specified,
-a server SHOULD respond with a status code of `400` (Bad Request).
+客户端必须（MUST）为 `url` 查询参数提供一个 URL。如果没有指定 `url` 参数，服务器应当（SHOULD）以状态码 `400`（Bad Request）响应。
 
-If one or more package identifiers are associated with the specified URL,
-a server SHOULD respond with a status code of `200` (OK)
-and the `Content-Type` header `application/json`.
-Otherwise, a server SHOULD respond with a status code of `404` (Not Found).
+如果有一个或多个包标识符与指定的 URL 关联，服务器应当（SHOULD）以状态码 `200`（OK）和 `Content-Type` 头部 `application/json` 响应。否则，服务器应当（SHOULD）以状态码 `404`（Not Found）响应。
 
-A server SHOULD respond with a JSON document
-containing the package identifiers for the specified URL.
+服务器应当（SHOULD）以一个 JSON 文档响应，其中包含指定 URL 的包标识符。
 
 ```http
 HTTP/1.1 200 OK
@@ -788,53 +570,40 @@ Content-Version: 1
 }
 ```
 
-The response body MUST contain an array of package identifier strings
-nested at a top-level `identifiers` key.
+响应体必须（MUST）包含一个嵌套在顶层 `identifiers` 键下的包标识符字符串数组。
 
-It is RECOMMENDED for clients and servers to support
-caching as described by [RFC 7234].
+推荐（RECOMMENDED）客户端和服务器支持 [RFC 7234] 中描述的缓存。
 
-##### 4.5.1 URL to package identifier mappings
+##### 4.5.1 URL 到包标识符的映射
 
-As part of the [package release metadata](<doc:#4.2.2.-Package-release-metadata-standards>) JSON object, the `repositoryURLs` array can be used to specify URLs associated with a package identifier.
-This is one way through which a server can obtain URL to package identifier mappings for this API.
+作为[包发布版本元数据](<doc:#4.2.2.-包发布版本元数据标准>) JSON 对象的一部分，`repositoryURLs` 数组可用于指定与某个包标识符关联的 URL。这是服务器为此 API 获取 URL 到包标识符映射的一种方式。
 
-A server MAY choose other mechanism(s) for package authors to specify these mappings.
+服务器可以（MAY）选择其他机制，让包作者指定这些映射。
 
-A server SHOULD validate the package author's ownership claim on the corresponding repository.
+服务器应当（SHOULD）验证包作者对相应仓库的所有权声明。
 
 <a name="endpoint-6"></a>
 
-#### 4.6. Create a package release
+#### 4.6. 创建包发布版本
 
-A client MAY send a `PUT` request
-for a URI matching the expression
-`/{scope}/{name}/{version}`
-to publish a release of a package.
-A client MUST provide a body encoded as multipart form data
-with the following sections:
+客户端可以（MAY）向与表达式 `/{scope}/{name}/{version}` 匹配的 URI 发送 `PUT` 请求，以发布包的一个发布版本。客户端必须（MUST）提供一个以 multipart 表单数据编码的请求体，其中包含以下部分：
 
-| Key                        | Content-Type               | Description                               | Requirement Level |
+| 键                        | Content-Type               | 描述                               | 要求级别 |
 | -------------------------- | -------------------------- | ----------------------------------------- | ----------------- |
-| `source-archive`           | `application/zip`          | The source archive of the package.        | REQUIRED          |
-| `source-archive-signature` | `application/octet-stream` | The signature of the source archive.      | OPTIONAL          |
-| `metadata`                 | `application/json`         | Additional information about the release. | OPTIONAL          |
-| `metadata-signature`       | `application/octet-stream` | The signature of the metadata.            | OPTIONAL          |
+| `source-archive`           | `application/zip`          | 包的源代码归档。        | 必需（REQUIRED）          |
+| `source-archive-signature` | `application/octet-stream` | 源代码归档的签名。      | 可选（OPTIONAL）          |
+| `metadata`                 | `application/json`         | 关于该发布版本的附加信息。 | 可选（OPTIONAL）          |
+| `metadata-signature`       | `application/octet-stream` | 元数据的签名。            | 可选（OPTIONAL）          |
 
-A client MUST set a `Content-Type` header with the value
-`multipart/form-data`. `boundary` can be any string.
+客户端必须（MUST）将 `Content-Type` 头部设为 `multipart/form-data`。`boundary` 可以是任意字符串。
 
-A client MAY use any valid value (e.g., `binary`) for the
-`Content-Transfer-Encoding` header.
+客户端可以（MAY）为 `Content-Transfer-Encoding` 头部使用任何有效值（例如 `binary`）。
 
-A client SHOULD set the `Content-Length` header with
-the total size of the body in bytes.
+客户端应当（SHOULD）将 `Content-Length` 头部设为请求体的总字节大小。
 
-A client SHOULD set the `Accept` header with the value
-`application/vnd.swift.registry.v1+json`.
+客户端应当（SHOULD）将 `Accept` 头部设为 `application/vnd.swift.registry.v1+json`。
 
-A client MUST set a `X-Swift-Package-Signature-Format` header
-with the signature format if the source archive is signed.
+如果源代码归档已签名，客户端必须（MUST）设置 `X-Swift-Package-Signature-Format` 头部，其值为签名格式。
 
 ```http
 PUT /mona/LinkedList/1.1.1 HTTP/1.1
@@ -879,22 +648,13 @@ M6TdTeIuGdNsO1FQ0ptD64F5nSSOsQ5WzhM6/7KsHRuLHfTsggnyIWr0DxMcBj5F40zfplwntXAgS0yn
 
 ```
 
-A server SHOULD require a client to perform authentication
-for any requests to create a package release.
-Use of multi-factor authentication is RECOMMENDED.
+对于任何创建包发布版本的请求，服务器应当（SHOULD）要求客户端进行身份验证。推荐（RECOMMENDED）使用多因素身份验证。
 
-A client MAY publish releases in any order.
-For example,
-if a package has existing `1.0.0` and `2.0.0` releases,
-a client MAY publish a new `1.0.1` or `1.1.0` release.
+客户端可以（MAY）以任意顺序发布发布版本。例如，如果某个包已有 `1.0.0` 和 `2.0.0` 发布版本，客户端可以（MAY）发布新的 `1.0.1` 或 `1.1.0` 发布版本。
 
-Once a release has been published,
-any resources associated with that release,
-including its source archive,
-MUST NOT change.
+一旦某个发布版本被发布，与该发布版本关联的任何资源（包括其源代码归档）都不得（MUST NOT）更改。
 
-If a release already exists for a package at the specified version,
-the server SHOULD respond with a status code of `409` (Conflict).
+如果某个包在指定版本上已经存在发布版本，服务器应当（SHOULD）以状态码 `409`（Conflict）响应。
 
 ```http
 HTTP/1.1 409 Conflict
@@ -907,20 +667,9 @@ Content-Language: en
 }
 ```
 
-It is RECOMMENDED that a server institute policies
-for publishing new releases of a package
-after a scope is transferred to a new owner.
-For example,
-the next release of an existing package is published with a new major version,
-or only after a period of 45 days after transfer.
+推荐（RECOMMENDED）服务器针对作用域被转移给新所有者之后发布包的新版本制定相应策略。例如，现有包的下一个发布版本以新的主版本号发布，或者只在转移 45 天之后才发布。
 
-If the client provides an `Expect` header,
-a server SHOULD check that the request can succeed
-before responding with a status code of `100 (Continue)`.
-A server that doesn't support expectations
-SHOULD respond with a status code of `417 (Expectation Failed)`.
-In response,
-a client MAY remove the `Expect` header and retry the request.
+如果客户端提供了 `Expect` 头部，服务器应当（SHOULD）在以状态码 `100 (Continue)` 响应之前，检查该请求能否成功。不支持 expectation 的服务器应当（SHOULD）以状态码 `417 (Expectation Failed)` 响应。对此，客户端可以（MAY）移除 `Expect` 头部并重试请求。
 
 ```http
 HTTP/1.1 417 (Expectation Failed)
@@ -933,9 +682,7 @@ Content-Language: en
 }
 ```
 
-Support for this endpoint is OPTIONAL.
-A server SHOULD indicate that publishing isn't supported
-by responding with a status code of `405` (Method Not Allowed).
+对这个端点的支持是可选的（OPTIONAL）。服务器应当（SHOULD）以状态码 `405`（Method Not Allowed）响应，来表明不支持发布。
 
 ```http
 HTTP/1.1 405 (Method Not Allowed)
@@ -948,16 +695,11 @@ Content-Language: en
 }
 ```
 
-A server MAY respond either synchronously or asynchronously.
-For more information,
-see [4.6.3](<doc:#4.6.3.-Synchronous-and-asynchronous-publication>).
+服务器可以（MAY）以同步或异步方式响应。更多信息请参阅 [4.6.3](<doc:#4.6.3.-同步和异步发布>)。
 
-##### 4.6.1. Source archive
+##### 4.6.1. 源代码归档
 
-A client MUST include a multipart section named `source-archive`
-containing the source archive for a release.
-A client SHOULD set a `Content-Type` header with the value `application/zip`
-and a `Content-Length` header with the size of the Zip archive in bytes.
+客户端必须（MUST）包含一个名为 `source-archive` 的 multipart 部分，其中包含发布版本的源代码归档。客户端应当（SHOULD）将 `Content-Type` 头部设为 `application/zip`，并将 `Content-Length` 头部设为 Zip 归档文件的字节大小。
 
 ```http
 --boundary
@@ -969,15 +711,9 @@ Content-Transfer-Encoding: base64
 gHUFBgAAAAAAAAAAAAAAAAAAAAAAAA==
 ```
 
-A client SHOULD use the `swift package archive-source` tool
-to create a source archive for the release.
+客户端应当（SHOULD）使用 `swift package archive-source` 工具为发布版本创建源代码归档。
 
-A server MAY analyze a package to
-assess its viability,
-perform security testing,
-or otherwise evaluate software quality.
-A server MAY refuse to publish a package release for any reason
-by responding with a status code of `422` (Unprocessable Entity).
+服务器可以（MAY）分析包，以评估其可用性、执行安全测试，或以其他方式评估软件质量。服务器可以（MAY）出于任何原因拒绝发布某个包发布版本，并以状态码 `422`（Unprocessable Entity）响应。
 
 ```http
 HTTP/1.1 422 Unprocessable Entity
@@ -990,16 +726,11 @@ Content-Language: en
 }
 ```
 
-A server SHOULD use the `swift package compute-checksum` tool to compute the checksum that's provided in response to a client's subsequent request to [download the source archive](<doc:#4.4.-Download-source-archive>) for the release.
+服务器应当（SHOULD）使用 `swift package compute-checksum` 工具计算校验和，当客户端随后请求[下载该发布版本的源代码归档](<doc:#4.4.-下载源代码归档>)时，在响应中提供该校验和。
 
-##### 4.6.2. Package release metadata
+##### 4.6.2. 包发布版本元数据
 
-A client MAY include a multipart section named `metadata`
-containing additional information about the release.
-A client SHOULD set a `Content-Type` header with the value `application/json`
-and a `Content-Length` header with the size of the JSON document in bytes.
-The package release metadata MUST be based on the [JSON schema](<doc:RegistryServerSpecificationAppendixB>),
-as discussed in [4.2.2](<doc:#4.2.2.-Package-release-metadata-standards>).
+客户端可以（MAY）包含一个名为 `metadata` 的 multipart 部分，其中包含关于该发布版本的附加信息。客户端应当（SHOULD）将 `Content-Type` 头部设为 `application/json`，并将 `Content-Length` 头部设为 JSON 文档的字节大小。包发布版本元数据必须（MUST）基于 [JSON Schema](<doc:RegistryServerSpecificationAppendixB>)，如 [4.2.2](<doc:#4.2.2.-包发布版本元数据标准>) 中所述。
 
 ```http
 --boundary
@@ -1019,15 +750,11 @@ Content-Transfer-Encoding: quoted-printable
 
 ```
 
-A server MAY allow and/or populate additional metadata for a release.
+服务器可以（MAY）允许和（或）填充发布版本的额外元数据。
 
-A server MAY make any properties in the [JSON schema](<doc:RegistryServerSpecificationAppendixB>)
-and additional metadata it defines required.
+服务器可以（MAY）把 [JSON Schema](<doc:RegistryServerSpecificationAppendixB>) 中的任何属性以及它自己定义的额外元数据设为必需。
 
-If a client provides an invalid JSON document,
-the server SHOULD respond with a status code of
-`422` (Unprocessable Entity) or `413` (Payload Too Large)
-and MAY communicate validation error details in the response body.
+如果客户端提供了无效的 JSON 文档，服务器应当（SHOULD）以状态码 `422`（Unprocessable Entity）或 `413`（Payload Too Large）响应，并且可以（MAY）在响应体中传达验证错误的详细信息。
 
 ```http
 HTTP/1.1 422 Unprocessable Entity
@@ -1040,15 +767,11 @@ Content-Language: en
 }
 ```
 
-##### 4.6.3. Synchronous and asynchronous publication
+##### 4.6.3. 同步和异步发布
 
-A server MAY respond to a request to publish a new package release
-either synchronously or asynchronously.
+服务器可以（MAY）以同步或异步方式响应发布新包发布版本的请求。
 
-A client MAY indicate their preference for asynchronous processing
-with a `Prefer` header field containing the token `respond-async`
-and an optional `wait` preference,
-as described by [RFC 7240].
+客户端可以（MAY）通过包含 `respond-async` 令牌和可选 `wait` 偏好的 `Prefer` 头部字段，表明自己倾向于异步处理，如 [RFC 7240] 中所述。
 
 ```http
 PUT /mona/LinkedList/1.1.1 HTTP/1.1
@@ -1057,13 +780,9 @@ Accept: application/vnd.swift.registry.v1
 Prefer: respond-async, wait=300
 ```
 
-###### 4.6.3.1. Synchronous publication
+###### 4.6.3.1. 同步发布
 
-If processing is done synchronously,
-the server MUST respond with a status code of `201` (Created)
-to indicate that the package release was published.
-This response SHOULD also contain
-a `Location` header with a URL to the new release.
+如果以同步方式处理，服务器必须（MUST）以状态码 `201`（Created）响应，表明包发布版本已发布。该响应还应当（SHOULD）包含一个 `Location` 头部，其值为新发布版本的 URL。
 
 ```http
 HTTP/1.1 201 Created
@@ -1071,20 +790,11 @@ Content-Version: 1
 Location: https://packages.example.com/github.com/mona/LinkedList/1.1.1
 ```
 
-A client MAY set a timeout to guarantee a timely response to each request.
+客户端可以（MAY）设置超时，以保证每个请求都能及时得到响应。
 
-###### 4.6.3.2. Asynchronous publication
+###### 4.6.3.2. 异步发布
 
-If processing is done asynchronously,
-the server MUST respond with a status code of `202` (Accepted)
-to acknowledge that the request is being processed.
-This response MUST contain a `Location` header
-with a URL that the client can poll for progress updates
-and SHOULD contain a `Retry-After` header
-with an estimate of when processing is expected to finish.
-A server MAY locate the status resource endpoint at a URI of its choosing.
-However,
-the use of a non-sequential, randomly-generated identifier is RECOMMENDED.
+如果以异步方式处理，服务器必须（MUST）以状态码 `202`（Accepted）响应，以确认请求正在处理中。该响应必须（MUST）包含一个 `Location` 头部，其值为客户端可以轮询以获取进度更新的 URL；还应当（SHOULD）包含一个 `Retry-After` 头部，给出预计处理完成的时间。服务器可以（MAY）把状态资源端点放在自己选择的 URI 上。不过，推荐（RECOMMENDED）使用非顺序、随机生成的标识符。
 
 ```http
 HTTP/1.1 202 Accepted
@@ -1093,9 +803,7 @@ Location: https://packages.example.com/submissions/90D8CC77-A576-47AE-A531-D6402
 Retry-After: 120
 ```
 
-A client MAY send a `GET` request
-to the location provided by the server in response to a publish request
-to see the current status of that process.
+客户端可以（MAY）向服务器在响应发布请求时提供的位置发送 `GET` 请求，以查看该过程的当前状态。
 
 ```http
 GET /submissions/90D8CC77-A576-47AE-A531-D6402C4E33BC HTTP/1.1
@@ -1103,10 +811,7 @@ Host: packages.example.com
 Accept: application/vnd.swift.registry.v1
 ```
 
-If the asynchronous publish request is still processing,
-the server SHOULD respond with a status code of `202` (Accepted) and
-a `Retry-After` header with an estimate of when processing should finish.
-A server MAY include additional details in the response body.
+如果异步发布请求仍在处理中，服务器应当（SHOULD）以状态码 `202`（Accepted）响应，并提供一个 `Retry-After` 头部，给出预计处理完成的时间。服务器可以（MAY）在响应体中包含额外的详细信息。
 
 ```http
 HTTP/1.1 202 Accepted
@@ -1124,9 +829,7 @@ Retry-After: 120
 }
 ```
 
-If the asynchronous publish request is finished processing successfully,
-the server SHOULD respond with a status code of `301` (Moved Permanently)
-and a `Location` header with a URL to the package release.
+如果异步发布请求已成功处理完毕，服务器应当（SHOULD）以状态码 `301`（Moved Permanently）响应，并提供一个 `Location` 头部，其值为该包发布版本的 URL。
 
 ```http
 HTTP/1.1 301 Moved Permanently
@@ -1134,8 +837,7 @@ Content-Version: 1
 Location: https://packages.example.com/mona/LinkedList/1.1.1
 ```
 
-If the asynchronous publish request failed,
-the server SHOULD respond with an appropriate client error status code (`4xx`).
+如果异步发布请求失败，服务器应当（SHOULD）以适当的客户端错误状态码（`4xx`）响应。
 
 ```http
 HTTP/1.1 400 Bad Request
@@ -1149,18 +851,11 @@ Location: https://packages.example.com/submissions/90D8CC77-A576-47AE-A531-D6402
 }
 ```
 
-A client MAY send a `DELETE` request
-to the location provided by the server in response to a publish request
-to cancel that process.
+客户端可以（MAY）向服务器在响应发布请求时提供的位置发送 `DELETE` 请求，以取消该过程。
 
-If a request to publish a new package release were to fail,
-a server MUST communicate that failure in the same way
-if sending an immediate response
-as it would if responding to a client polling for status.
+如果发布新包发布版本的请求失败，服务器在立即响应时传达该失败的方式，必须（MUST）与响应客户端轮询状态时的方式相同。
 
-If a client makes a request to publish a package release
-to a server that is asynchronously processing a request to publish that release,
-the server MUST respond with a status code of `409` (Conflict)
+如果服务器正在异步处理发布某个包发布版本的请求，而客户端又向该服务器发出发布同一发布版本的请求，服务器必须（MUST）以状态码 `409`（Conflict）响应。
 
 ```http
 HTTP/1.1 409 Conflict
@@ -1174,46 +869,42 @@ Location: https://packages.example.com/submissions/90D8CC77-A576-47AE-A531-D6402
 }
 ```
 
-If a client makes a request to publish a package release
-to a server that finished processing a failed request to publish that release,
-the server SHOULD try publishing that release again.
-A server MAY refuse to fulfill a subsequent request to publish a package release
-by responding with a status code of `409` (Conflict).
+如果服务器已处理完一个发布某个包发布版本但失败的请求，而客户端又向该服务器发出发布同一发布版本的请求，服务器应当（SHOULD）再次尝试发布该发布版本。服务器可以（MAY）拒绝处理后续发布该包发布版本的请求，并以状态码 `409`（Conflict）响应。
 
-### 5. Normative References
+### 5. 规范性参考文献
 
-* [RFC 2119]: Key words for use in RFCs to Indicate Requirement Levels
-* [RFC 3230]: Instance Digests in HTTP
-* [RFC 3986]: Uniform Resource Identifier (URI): Generic Syntax
-* [RFC 3987]: Internationalized Resource Identifiers (IRIs)
-* [RFC 5234]: Augmented BNF for Syntax Specifications: ABNF
-* [RFC 5843]: Additional Hash Algorithms for HTTP Instance Digests
-* [RFC 6249]: Metalink/HTTP: Mirrors and Hashes
-* [RFC 6570]: URI Template
-* [RFC 7159]: The JavaScript Object Notation (JSON) Data Interchange Format
-* [RFC 7230]: Hypertext Transfer Protocol (HTTP/1.1): Message Syntax and Routing
-* [RFC 7231]: Hypertext Transfer Protocol (HTTP/1.1): Semantics and Content
-* [RFC 7233]: Hypertext Transfer Protocol (HTTP/1.1): Range Requests
-* [RFC 7234]: Hypertext Transfer Protocol (HTTP/1.1): Caching
-* [RFC 7240]: Prefer Header for HTTP
-* [RFC 7578]: Returning Values from Forms: multipart/form-data
-* [RFC 7807]: Problem Details for HTTP APIs
-* [RFC 8288]: Web Linking
-* [SemVer]: Semantic Versioning
+* [RFC 2119]：Key words for use in RFCs to Indicate Requirement Levels
+* [RFC 3230]：Instance Digests in HTTP
+* [RFC 3986]：Uniform Resource Identifier (URI): Generic Syntax
+* [RFC 3987]：Internationalized Resource Identifiers (IRIs)
+* [RFC 5234]：Augmented BNF for Syntax Specifications: ABNF
+* [RFC 5843]：Additional Hash Algorithms for HTTP Instance Digests
+* [RFC 6249]：Metalink/HTTP: Mirrors and Hashes
+* [RFC 6570]：URI Template
+* [RFC 7159]：The JavaScript Object Notation (JSON) Data Interchange Format
+* [RFC 7230]：Hypertext Transfer Protocol (HTTP/1.1): Message Syntax and Routing
+* [RFC 7231]：Hypertext Transfer Protocol (HTTP/1.1): Semantics and Content
+* [RFC 7233]：Hypertext Transfer Protocol (HTTP/1.1): Range Requests
+* [RFC 7234]：Hypertext Transfer Protocol (HTTP/1.1): Caching
+* [RFC 7240]：Prefer Header for HTTP
+* [RFC 7578]：Returning Values from Forms: multipart/form-data
+* [RFC 7807]：Problem Details for HTTP APIs
+* [RFC 8288]：Web Linking
+* [SemVer]：Semantic Versioning
 
-### 6. Informative References
+### 6. 资料性参考文献
 
 * [BCP 13] Media Type Specifications and Registration Procedures
-* [RFC 6749]: The OAuth 2.0 Authorization Framework
-* [RFC 8446]: The Transport Layer Security (TLS) Protocol Version 1.3
-* [RFC 8631]: Link Relation Types for Web Services
-* [JSON-LD]: A JSON-based Serialization for Linked Data
-* [Schema.org]: A shared vocabulary for structured data.
-* [OAS]: OpenAPI Specification
+* [RFC 6749]：The OAuth 2.0 Authorization Framework
+* [RFC 8446]：The Transport Layer Security (TLS) Protocol Version 1.3
+* [RFC 8631]：Link Relation Types for Web Services
+* [JSON-LD]：A JSON-based Serialization for Linked Data
+* [Schema.org]：A shared vocabulary for structured data.
+* [OAS]：OpenAPI Specification
 
 ## Topics
 
-### Appendices
+### 附录
 
 - <doc:RegistryServerSpecificationAppendixA>
 - <doc:RegistryServerSpecificationAppendixB>
@@ -1255,7 +946,7 @@ by responding with a status code of `409` (Conflict).
 [CocoaPods]: https://cocoapods.org "A dependency manager for Swift and Objective-C Cocoa projects"
 [thundering herd effect]: https://en.wikipedia.org/wiki/Thundering_herd_problem "Thundering herd problem"
 [offline cache]: https://yarnpkg.com/features/offline-cache "Offline Cache | Yarn - Package Manager"
-[XCFramework]: https://developer.apple.com/videos/play/wwdc2019/416/ "WWDC 2019 Session 416: Binary Frameworks in Swift"
+[XCFramework]: https://developer.apple.com/cn/videos/play/wwdc2019/416/ "WWDC 2019 Session 416: Binary Frameworks in Swift"
 [SE-0272]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0272-swiftpm-binary-dependencies.md "Package Manager Binary Dependencies"
 [Swift tools version]: https://github.com/swiftlang/swift-package-manager/blob/9b9bed7eaf0f38eeccd0d8ca06ae08f6689d1c3f/Documentation/Usage.md#swift-tools-version-specification "Swift Tools Version Specification"
 [ISO 8601]: https://www.iso.org/iso-8601-date-and-time-format.html "ISO 8601 Date and Time Format"

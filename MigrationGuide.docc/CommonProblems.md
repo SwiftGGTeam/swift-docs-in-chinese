@@ -1,47 +1,26 @@
-# Common Compiler Errors
+# 常见编译器错误
 
-Identify, understand, and address common problems you can encounter while
-working with Swift concurrency.
+识别、理解并解决在使用 Swift 并发时可能遇到的常见问题。
 
-The data isolation guarantees made by the compiler affect all Swift code.
-This means complete concurrency checking can surface latent issues,
-even in Swift 5 code that doesn't use any concurrency language features
-directly.
-With the Swift 6 language mode enabled, some of these potential issues
-can also become errors.
+编译器所做的数据隔离保证会影响所有 Swift 代码。这意味着，即使是没有直接使用任何并发语言特性的 Swift 5 代码，完整的并发检查也可能暴露出潜在的问题。启用 Swift 6 语言模式后，其中一些潜在问题还可能变成错误。
 
-After enabling complete checking, many projects can contain a large
-number of warnings and errors.
-_Don't_ get overwhelmed!
-Most of these can be tracked down to a much smaller set of root causes.
-And these causes, frequently, are a result of common patterns which aren't 
-just easy to fix, but can also be very instructive while learning about
-Swift's concurrency system.
+启用完整检查后，许多项目可能会出现大量警告和错误。*不要*被它们吓倒！其中大多数问题都可以追溯到少得多的几个根本原因。而这些原因往往源自一些常见模式，它们不仅容易修复，而且在学习 Swift 并发系统的过程中也很有启发性。
 
-## Unsafe Global and Static Variables
+## 不安全的全局变量和静态变量
 
-Global state, including static variables, are accessible from anywhere in a
-program.
-This visibility makes them particularly susceptible to concurrent access.
-Before data-race safety, global variable patterns relied on programmers
-carefully accessing global state in ways that avoided data-races
-without any help from the compiler.
+全局状态（包括静态变量）可以在程序的任何地方访问。这种可见性使它们特别容易受到并发访问的影响。在有数据竞争安全之前，全局变量的使用模式依赖于程序员在没有编译器任何帮助的情况下，小心地以避免数据竞争的方式访问全局状态。
 
-> Experiment: These code examples are available in package form.
-Try them out yourself in [Globals.swift][Globals].
+> Experiment: 这些代码示例以包的形式提供。你可以在 [Globals.swift][Globals] 中亲自尝试。
 
 [Globals]: https://github.com/apple/swift-migration-guide/blob/main/Sources/Examples/Globals.swift
 
-### Sendable Types
+### Sendable 类型
 
 ```swift
 var supportedStyleCount = 42
 ```
 
-Here, we have defined a global variable.
-The global variable is both non-isolated _and_ mutable from any
-isolation domain. Compiling the above code in Swift 6 mode
-produces an error message:
+在这里，我们定义了一个全局变量。这个全局变量既是非隔离的，*又*可以从任何隔离域进行修改。在 Swift 6 模式下编译上面的代码，会产生一条错误信息：
 
 ```
 1 | var supportedStyleCount = 42
@@ -52,10 +31,7 @@ produces an error message:
 2 |
 ```
 
-Two functions with different isolation domains accessing this
-variable risks a data race. In the following code, `printSupportedStyles()`
-could be running on the main actor concurrently with a call to
-`addNewStyle()` from another isolation domain:
+两个具有不同隔离域的函数访问这个变量，就有发生数据竞争的风险。在下面的代码中，`printSupportedStyles()` 可能正在主 actor 上运行，同时另一个隔离域中正在调用 `addNewStyle()`：
 
 ```swift
 @MainActor
@@ -72,30 +48,22 @@ func addNewStyle() {
 }
 ```
 
-One way to address the problem is by changing the variable's isolation.
+解决这个问题的一种方法是改变该变量的隔离。
 
 ```swift
 @MainActor
 var supportedStyleCount = 42
 ```
 
-The variable remains mutable, but has been isolated to a global actor.
-All accesses can now only happen in one isolation domain, and the synchronous
-access within `addNewStyle` would be invalid at compile time.
+这个变量仍然是可变的，但已经被隔离到一个全局 actor。现在所有访问都只能在一个隔离域中进行，而 `addNewStyle` 中的同步访问在编译时将是无效的。
 
-If the variable is meant to be constant and is never mutated,
-a straight-forward solution is to express this to the compiler.
-By changing the `var` to a `let`, the compiler can statically
-disallow mutation, guaranteeing safe read-only access.
+如果这个变量本意是常量，从不会被修改，那么一个直接的解决方案就是把这一点告诉编译器。把 `var` 改为 `let` 后，编译器就可以静态地禁止修改，从而保证安全的只读访问。
 
 ```swift
 let supportedStyleCount = 42
 ```
 
-A global value can also be expressed with a computed property.
-If such property consistently returns the same constant value,
-this is semantically equivalent to a `let` constant as far as 
-observable values/effects are concerned:
+全局值也可以用计算属性来表示。如果这样的属性始终返回同一个常量值，那么就可观察到的值和效果而言，它在语义上等同于一个 `let` 常量：
 
 ```swift
 var supportedStyleCount: Int {
@@ -103,25 +71,18 @@ var supportedStyleCount: Int {
 }
 ```
 
-If there is synchronization in place that protects this variable in a way that
-is invisible to the compiler, you can disable all isolation checking for
-`supportedStyleCount` using `nonisolated(unsafe)`.
+如果已经有某种同步机制以编译器不可见的方式保护着这个变量，你可以使用 `nonisolated(unsafe)` 禁用对 `supportedStyleCount` 的所有隔离检查。
 
 ```swift
 /// This value is only ever accessed while holding `styleLock`.
 nonisolated(unsafe) var supportedStyleCount = 42
 ```
 
-Only use `nonisolated(unsafe)` when you are carefully guarding all access to
-the variable with an external synchronization mechanism such as a lock or
-dispatch queue.
+只有当你使用锁或调度队列等外部同步机制小心地保护了对该变量的所有访问时，才应该使用 `nonisolated(unsafe)`。
 
-### Non-Sendable Types
+### 非 Sendable 类型
 
-In the above examples, the variable is an `Int`,
-a value type that is inherently `Sendable`.
-Global _reference_ types present an additional challenge, because they
-are typically not `Sendable`.
+在上面的例子中，变量是一个 `Int`，这是一种本身就是 `Sendable` 的值类型。全局的*引用*类型则带来了额外的挑战，因为它们通常不是 `Sendable` 的。
 
 ```swift
 class WindowStyler {
@@ -131,10 +92,7 @@ class WindowStyler {
 }
 ```
 
-The problem with this `static let` declaration is not related to the
-mutability of the variable.
-The issue is `WindowStyler` is a non-`Sendable` type, making its internal state
-unsafe to share across isolation domains.
+这个 `static let` 声明的问题与变量的可变性无关。问题在于 `WindowStyler` 是一个非 `Sendable` 类型，因此在隔离域之间共享它的内部状态是不安全的。
 
 ```swift
 func resetDefaultStyle() {
@@ -151,39 +109,21 @@ class StyleStore {
 }
 ```
 
-Here, we see two functions that could access the internal state of the
-`WindowStyler.defaultStyler` concurrently.
-The compiler only permits these kinds of cross-isolation accesses with
-`Sendable` types.
-One option is to isolate the variable to a single domain using a global actor.
-Alternatively, it might make sense to add a conformance to `Sendable`
-directly.
+在这里，我们看到两个函数可能会并发地访问 `WindowStyler.defaultStyler` 的内部状态。编译器只允许 `Sendable` 类型进行这类跨隔离的访问。一种选择是使用全局 actor 将该变量隔离到单个隔离域。另一种选择是，直接为它添加 `Sendable` 遵循也许是合理的。
 
-## Protocol Conformance Isolation Mismatch
+## 协议遵循的隔离不匹配
 
-A protocol defines requirements that a conforming type must satisfy,
-including static isolation.
-This can result in isolation mismatches between a protocol's declaration and
-conforming types.
+协议定义了遵循类型必须满足的要求，其中也包括静态隔离。这可能会导致协议声明与遵循类型之间出现隔离不匹配。
 
-There are many possible solutions to this class of problem, but they often
-involve trade-offs.
-Choosing an appropriate approach first requires understanding _why_ there is a
-mismatch in the first place.
+这类问题有许多可能的解决方案，但它们往往需要权衡取舍。要选择合适的方法，首先需要理解*为什么*会出现不匹配。
 
-> Experiment: These code examples are available in package form.
-Try them out yourself in [ConformanceMismatches.swift][ConformanceMismatches].
+> Experiment: 这些代码示例以包的形式提供。你可以在 [ConformanceMismatches.swift][ConformanceMismatches] 中亲自尝试。
 
 [ConformanceMismatches]: https://github.com/apple/swift-migration-guide/blob/main/Sources/Examples/ConformanceMismatches.swift
 
-### Under-Specified Protocol
+### 未充分指定的协议
 
-The most commonly-encountered form of this problem happens when a protocol
-has no explicit isolation.
-In this case, as with all other declarations, this implies _non-isolated_.
-Non-isolated protocol requirements can be called from generic code in any
-isolation domain. If the requirement is synchronous, it is invalid for
-a conforming type's implementation to access actor-isolated state:
+这类问题最常见的形式，出现在协议没有显式隔离的时候。在这种情况下，与所有其他声明一样，这意味着*非隔离*。非隔离的协议要求可以在任何隔离域中被泛型代码调用。如果该要求是同步的，那么遵循类型的实现访问 actor 隔离的状态就是无效的：
 
 ```swift
 protocol Styler {
@@ -198,7 +138,7 @@ class WindowStyler: Styler {
 }
 ```
 
-The above code produces the following error in Swift 6 mode:
+上面的代码在 Swift 6 模式下会产生以下错误：
 
 ```
  5 | @MainActor
@@ -210,10 +150,7 @@ The above code produces the following error in Swift 6 mode:
  9 |     }
 ```
 
-It is possible that the protocol actually _should_ be isolated, but
-has not yet been updated for concurrency.
-If conforming types are migrated to add correct isolation first, mismatches
-will occur.
+有可能这个协议实际上*应该*是隔离的，只是还没有针对并发进行更新。如果先迁移遵循类型、为其添加正确的隔离，就会出现不匹配。
 
 ```swift
 // This really only makes sense to use from MainActor types, but
@@ -229,12 +166,11 @@ class WindowStyler: Styler {
 }
 ```
 
-#### Adding Isolation
+#### 添加隔离
 
-If protocol requirements are always called from the main actor,
-adding `@MainActor` is the best solution.
+如果协议要求总是从主 actor 调用，那么添加 `@MainActor` 是最好的解决方案。
 
-There are two ways to isolate a protocol requirement to the main actor:
+有两种方式可以将协议要求隔离到主 actor：
 
 ```swift
 // entire protocol
@@ -250,28 +186,15 @@ protocol Styler {
 }
 ```
 
-Marking a protocol with a global actor attribute will infer isolation
-for the entire scope of the conformance.
-This can apply to a conforming type as a whole if the protocol conformance is
-not declared in an extension.
+用全局 actor 特性标记协议，会在遵循的整个作用域内推断出隔离。如果协议遵循不是在扩展中声明的，这可能会应用到整个遵循类型上。
 
-Per-requirement isolation has a narrower impact on actor isolation inference,
-because it only applies to the implementation of that specific requirement.
-It does not impact the inferred isolation of protocol extensions or other
-methods on the conforming type.
-This approach should be favored if it makes sense to have conforming types
-that aren't necessarily also tied to the same global actor.
+按要求逐个隔离对 actor 隔离推断的影响范围更小，因为它只应用于该特定要求的实现。它不会影响协议扩展或遵循类型上其他方法的推断隔离。如果让遵循类型不一定都绑定到同一个全局 actor 是合理的，那么应该优先采用这种方法。
 
-Either way, changing the isolation of a protocol can affect the isolation of
-conforming types and it can impose restrictions on generic code using the
-protocol.
+无论哪种方式，改变协议的隔离都可能影响遵循类型的隔离，并且可能会对使用该协议的泛型代码施加限制。
 
-You can stage in diagnostics caused by adding global actor isolation on a
-protocol using [`@preconcurrency`][Preconcurrency].
-This will preserve source compatibility with clients that have not yet
-begun adopting concurrency.
+你可以使用 [`@preconcurrency`][Preconcurrency] 来逐步引入因在协议上添加全局 actor 隔离而产生的诊断。这样可以保持与尚未开始采用并发的使用方的源码兼容性。
 
-[Preconcurrency]: <doc:LibraryEvolution#Preconcurrency-annotations>
+[Preconcurrency]: <doc:LibraryEvolution#Preconcurrency-注解>
 
 ```swift
 @preconcurrency @MainActor
@@ -280,12 +203,9 @@ protocol Styler {
 }
 ```
 
-#### Asynchronous Requirements
+#### 异步要求
 
-For methods that implement synchronous protocol requirements the isolation
-of implementations must match exactly.
-Making a requirement _asynchronous_ offers more flexibility for
-conforming types.
+对于实现同步协议要求的方法，实现的隔离必须完全匹配。把一个要求变为*异步*的，可以为遵循类型提供更大的灵活性。
 
 ```swift
 protocol Styler {
@@ -293,8 +213,7 @@ protocol Styler {
 }
 ```
 
-It's possible to satisfy a non-isolated `async` protocol requirement with
-an isolated method.
+可以用一个隔离的方法来满足非隔离的 `async` 协议要求。
 
 ```swift
 @MainActor
@@ -305,28 +224,15 @@ class WindowStyler: Styler {
 }
 ```
 
-The above code is safe, because generic code must always call `applyStyle()`
-asynchronously, allowing isolated implementations to switch actors before
-accessing actor-isolated state.
+上面的代码是安全的，因为泛型代码必须总是异步地调用 `applyStyle()`，这让隔离的实现能够在访问 actor 隔离的状态之前切换 actor。
 
-However, this flexibility comes at a cost.
-Changing a method to be asynchronous can have a significant impact at
-every call site.
-In addition to an async context, both the parameters and return values may
-need to cross isolation boundaries.
-Together, these could require significant structural changes to address.
-This may still be the right solution, but the side-effects should be carefully
-considered first, even if only a small number of types are involved.
+然而，这种灵活性是有代价的。把一个方法改为异步的，可能会对每个调用处产生重大影响。除了需要异步上下文之外，参数和返回值都可能需要跨越隔离边界。这些加在一起，可能需要进行重大的结构性修改才能解决。这也许仍然是正确的解决方案，但即使只涉及少量类型，也应该先仔细考虑它的副作用。
 
-#### Preconcurrency Conformance
+#### Preconcurrency 遵循
 
-Swift has a number of mechanisms to help you adopt concurrency incrementally
-and interoperate with code that has not yet begun using concurrency at all.
-These tools can be helpful both for code you do not own, as well as code you
-do own, but cannot easily change.
+Swift 提供了许多机制，帮助你渐进式地采用并发，并与尚未开始使用并发的代码进行互操作。无论是对于不归你所有的代码，还是对于归你所有但不容易修改的代码，这些工具都很有帮助。
 
-Annotating a protocol conformance with `@preconcurrency` makes it possible to
-suppress errors about any isolation mismatches.
+用 `@preconcurrency` 注解协议遵循，可以抑制有关任何隔离不匹配的错误。
 
 ```swift
 @MainActor
@@ -337,24 +243,19 @@ class WindowStyler: @preconcurrency Styler {
 }
 ```
 
-This inserts runtime checks to ensure that that static isolation
-of the conforming class is always enforced.
+这会插入运行时检查，以确保遵循类的静态隔离始终得到强制执行。
 
-> Note: To learn more about incremental adoption and dynamic isolation,
-see [Dynamic Isolation][]
+> Note: 要进一步了解渐进式采用和动态隔离，请参阅[动态隔离][Dynamic Isolation]。
 
-[Dynamic Isolation]: <doc:IncrementalAdoption#Dynamic-Isolation>
+[Dynamic Isolation]: <doc:IncrementalAdoption#动态隔离>
 
-### Isolated Conforming Type
+### 隔离的遵循类型
 
-So far, the solutions presented assume that the causes of isolation
-mismatches are ultimately rooted in protocol definitions.
-But it could be that the protocol's static isolation is appropriate,
-and the issue instead is only caused by the conforming type.
+到目前为止，我们介绍的解决方案都假设隔离不匹配的原因最终源自协议定义。但也有可能协议的静态隔离是恰当的，问题仅仅是由遵循类型引起的。
 
-#### Non-Isolated
+#### 非隔离
 
-Even a completely non-isolated function could still be useful.
+即使是一个完全非隔离的函数，也仍然可能有用。
 
 ```swift
 @MainActor
@@ -366,18 +267,11 @@ class WindowStyler: Styler {
 }
 ```
 
-The constraint on this implementation is isolated state and functions
-become unavailable.
-This can still be an appropriate solution, especially if the function is used
-as a source of instance-independent configuration.
+这种实现的限制在于，隔离的状态和函数都将变得不可用。这仍然可能是一个合适的解决方案，尤其是当该函数被用作与实例无关的配置来源时。
 
-#### Conformance by Proxy
+#### 通过代理遵循
 
-It's possible to use an intermediate type to help address static
-isolation differences.
-This can be particularly effective if the protocol requires inheritance by its
-conforming types.
-
+可以使用一个中间类型来帮助解决静态隔离的差异。如果协议要求其遵循类型进行继承，这种做法会特别有效。
 ```swift
 class UIStyler {
 }
@@ -391,9 +285,7 @@ actor WindowStyler: Styler {
 }
 ```
 
-Introducing a new type to conform indirectly can make this situation work.
-However, this solution will require some structural changes to `WindowStyler`
-that could spill out to dependent code as well.
+引入一个新类型来间接地遵循协议，可以让这种情况行得通。不过，这种解决方案需要对 `WindowStyler` 进行一些结构性修改，而这些修改也可能会波及依赖它的代码。
 
 ```swift
 // class with necessary superclass
@@ -407,30 +299,19 @@ extension CustomWindowStyle: Styler {
 }
 ```
 
-Here, a new type has been created that can satisfy the needed inheritance.
-Incorporating will be easiest if the conformance is only used internally by
-`WindowStyler`.
+在这里，我们创建了一个新类型，它可以满足所需的继承关系。如果该遵循只在 `WindowStyler` 内部使用，整合起来会最容易。
 
-## Crossing Isolation Boundaries
+## 跨越隔离边界
 
-The compiler will only permit a value to move from one isolation domain to
-another when it can prove it will not introduce data races.
-Attempting to use values that do not satisfy this requirement in contexts that
-can cross isolation boundaries is a very common problem.
-And because libraries and frameworks may be updated to use Swift's
-concurrency features, these issues can come up even when your code hasn't
-changed.
+只有当编译器能够证明不会引入数据竞争时，它才会允许一个值从一个隔离域移动到另一个隔离域。在可能跨越隔离边界的上下文中，尝试使用不满足这一要求的值，是一个非常常见的问题。而且由于库和框架可能会更新为使用 Swift 的并发特性，即使你的代码没有任何改动，这些问题也可能出现。
 
-> Experiment: These code examples are available in package form.
-Try them out yourself in [Boundaries.swift][Boundaries].
+> Experiment: 这些代码示例以包的形式提供。你可以在 [Boundaries.swift][Boundaries] 中亲自尝试。
 
 [Boundaries]: https://github.com/apple/swift-migration-guide/blob/main/Sources/Examples/Boundaries.swift
 
-### Implicitly-Sendable Types
+### 隐式 Sendable 的类型
 
-Many value types consist entirely of `Sendable` properties.
-The compiler will treat types like this as implicitly `Sendable`, but _only_
-when they are non-public.
+许多值类型完全由 `Sendable` 属性组成。编译器会把这样的类型视为隐式 `Sendable` 的，但*仅限于*它们不是公开类型的情况。
 
 ```swift
 public struct ColorComponents {
@@ -448,11 +329,7 @@ func updateStyle(backgroundColor: ColorComponents) async {
 }
 ```
 
-A `Sendable` conformance is part of a type's public API contract,
-which is up to you to declare.
-Because `ColorComponents` is marked `public`, it will not implicitly
-conform to `Sendable`.
-This will result in the following error:
+`Sendable` 遵循是类型公开 API 契约的一部分，需要由你来声明。由于 `ColorComponents` 被标记为 `public`，它不会隐式地遵循 `Sendable`。这会导致以下错误：
 
 ```
  6 | 
@@ -464,8 +341,7 @@ This will result in the following error:
 10 | 
 ```
 
-A straightforward solution is to make the type's `Sendable`
-conformance explicit:
+一个直接的解决方案是让该类型显式地遵循 `Sendable`：
 
 ```swift
 public struct ColorComponents: Sendable {
@@ -473,17 +349,11 @@ public struct ColorComponents: Sendable {
 }
 ```
 
-Even when trivial, adding `Sendable` conformance should always be
-done with care.
-Remember that `Sendable` is a guarantee of thread-safety and
-removing the conformance is an API-breaking change.
+即使添加 `Sendable` 遵循看起来微不足道，也应该始终谨慎行事。记住，`Sendable` 是对线程安全的保证，移除这一遵循是破坏 API 的改动。
 
-### Preconcurrency Import
+### Preconcurrency 导入
 
-Even if the type in another module is actually `Sendable`, it is not always
-possible to modify its definition.
-In this case, you can use a `@preconcurrency import` to downgrade diagnostics
-until the library is updated.
+即使另一个模块中的类型实际上是 `Sendable` 的，也并不总是能够修改它的定义。在这种情况下，你可以使用 `@preconcurrency import` 来降级诊断，直到该库更新为止。
 
 ```swift
 // ColorComponents defined here
@@ -495,21 +365,11 @@ func updateStyle(backgroundColor: ColorComponents) async {
 }
 ```
 
-With the addition of this `@preconcurrency import`,
-`ColorComponents` remains non-`Sendable`.
-However, the compiler's behavior will be altered.
-When using the Swift 6 language mode,
-the error produced here will be downgraded to a warning.
-The Swift 5 language mode will produce no diagnostics at all.
+添加这个 `@preconcurrency import` 后，`ColorComponents` 仍然是非 `Sendable` 的。不过，编译器的行为会有所改变。使用 Swift 6 语言模式时，这里产生的错误会被降级为警告。而 Swift 5 语言模式则完全不会产生任何诊断。
 
-### Latent Isolation
+### 潜在的隔离
 
-Sometimes the _apparent_ need for a `Sendable` type can actually be the
-symptom of a more fundamental isolation problem.
-The only reason a type needs to be `Sendable` is to cross isolation boundaries.
-If you can avoid crossing boundaries altogether, the result can
-often be both simpler and a better reflection of the true nature of your
-system.
+有时，*表面上*对 `Sendable` 类型的需求，实际上可能是一个更根本的隔离问题的症状。一个类型需要是 `Sendable` 的唯一原因，就是为了跨越隔离边界。如果你能完全避免跨越边界，结果往往会更简单，也能更好地反映系统的真实本质。
 
 ```swift
 @MainActor
@@ -521,14 +381,9 @@ func updateStyle(backgroundColor: ColorComponents) async {
 }
 ```
 
-The `updateStyle(backgroundColor:)` function is non-isolated.
-This means that its non-`Sendable` parameter is also non-isolated.
-The implementation crosses immediately from this non-isolated domain to the
-`MainActor` when `applyBackground(_:)` is called.
+`updateStyle(backgroundColor:)` 函数是非隔离的。这意味着它的非 `Sendable` 参数也是非隔离的。当调用 `applyBackground(_:)` 时，其实现会立即从这个非隔离域跨越到 `MainActor`。
 
-Since `updateStyle(backgroundColor:)` is working directly with
-`MainActor`-isolated functions and non-`Sendable` types,
-just applying `MainActor` isolation may be more appropriate.
+由于 `updateStyle(backgroundColor:)` 直接与 `MainActor` 隔离的函数和非 `Sendable` 类型打交道，直接应用 `MainActor` 隔离可能更为合适。
 
 ```swift
 @MainActor
@@ -537,25 +392,13 @@ func updateStyle(backgroundColor: ColorComponents) async {
 }
 ```
 
-Now, there is no longer an isolation boundary for the non-`Sendable` type to
-cross.
-And in this case, not only does this resolve the problem, it also
-removes the need for an asynchronous call.
-Fixing latent isolation issues can also potentially make further API
-simplification possible.
+现在，非 `Sendable` 类型不再需要跨越任何隔离边界了。在这个例子中，这不仅解决了问题，还消除了对异步调用的需要。修复潜在的隔离问题，还有可能让 API 得到进一步简化。
 
-Lack of `MainActor` isolation like this is, by far, the most common form of
-latent isolation.
-It is also very common for developers to hesitate to use this as a solution.
-It is completely normal for programs with a user interface to have a large
-set of `MainActor`-isolated state.
-Concerns around long-running _synchronous_ work can often be addressed with
-just a handful of targeted `nonisolated` functions.
+像这样缺少 `MainActor` 隔离，是迄今为止最常见的潜在隔离形式。开发者在把它作为解决方案时犹豫不决，也是非常常见的情况。对于带有用户界面的程序来说，拥有大量 `MainActor` 隔离的状态是完全正常的。对于长时间运行的*同步*工作的顾虑，往往只需少量有针对性的 `nonisolated` 函数就能解决。
 
-### Computed Value
+### 计算值
 
-Instead of trying to pass a non-`Sendable` type across a boundary, it may be
-possible to use a `Sendable` function that creates the needed values.
+与其尝试把一个非 `Sendable` 类型跨越边界传递，也许可以改用一个创建所需值的 `Sendable` 函数。
 
 ```swift
 func updateStyle(backgroundColorProvider: @Sendable () -> ColorComponents) async {
@@ -563,16 +406,11 @@ func updateStyle(backgroundColorProvider: @Sendable () -> ColorComponents) async
 }
 ```
 
-Here, it does not matter that `ColorComponents` is not `Sendable`.
-By using `@Sendable` function that can compute the value, the lack of
-sendability is side-stepped entirely.
+在这里，`ColorComponents` 不是 `Sendable` 的也没有关系。通过使用一个能够计算该值的 `@Sendable` 函数，就完全绕开了缺乏可发送性的问题。
 
-### Sending Argument
+### sending 参数
 
-The compiler will permit non-`Sendable` values to cross an isolation boundary
-if the compiler can prove it can be done safely.
-Functions that explicitly state they require this can use the values
-within their implementations with less restrictions.
+如果编译器能够证明可以安全地进行，它就会允许非 `Sendable` 值跨越隔离边界。显式声明自己需要这一点的函数，可以在其实现中以更少的限制使用这些值。
 
 ```swift
 func updateStyle(backgroundColor: sending ColorComponents) async {
@@ -581,20 +419,15 @@ func updateStyle(backgroundColor: sending ColorComponents) async {
 }
 ```
 
-A `sending` argument does impose some restrictions at call sites.
-But, this can still be easier or more appropriate than adding a
-`Sendable` conformance.
-This technique also works for types you do not control.
+`sending` 参数确实会在调用处施加一些限制。但这仍然可能比添加 `Sendable` 遵循更容易，或者更合适。这种技巧对于你无法控制的类型同样适用。
 
-### Sendable Conformance
+### Sendable 遵循
 
-When encountering problems related to crossing isolation domains, a very
-natural reaction is to just try to add a conformance to `Sendable`.
-You can make a type `Sendable` in four ways.
+在遇到与跨越隔离域相关的问题时，一种非常自然的反应就是尝试添加对 `Sendable` 的遵循。你可以通过四种方式让一个类型成为 `Sendable`。
 
-#### Global Isolation
+#### 全局隔离
 
-Adding global isolation to any type will make it implicitly `Sendable`.
+为任何类型添加全局隔离，都会使其隐式地成为 `Sendable`。
 
 ```swift
 @MainActor
@@ -603,14 +436,11 @@ public struct ColorComponents {
 }
 ```
 
-By isolating this type to the `MainActor`, any accesses from other isolation domains
-must be done asynchronously.
-This makes it possible to safely pass instances around across domains.
+通过将这个类型隔离到 `MainActor`，来自其他隔离域的任何访问都必须以异步方式进行。这使得在隔离域之间安全地传递实例成为可能。
 
-#### Actors
+#### Actor
 
-Actors have an implicit `Sendable` conformance because their properties are
-protected by actor isolation.
+actor 隐式地遵循 `Sendable`，因为它们的属性受到 actor 隔离的保护。
 
 ```swift
 actor Style {
@@ -618,17 +448,9 @@ actor Style {
 }
 ```
 
-In addition to gaining a `Sendable` conformance, actors receive their own
-isolation domain.
-This allows them to work freely with other non-`Sendable` types internally.
-This can be a major advantage, but does come with trade-offs.
+除了获得 `Sendable` 遵循之外，actor 还会拥有自己的隔离域。这让它们可以在内部自由地使用其他非 `Sendable` 类型。这可能是一个主要优势，但也确实需要权衡取舍。
 
-Because an actor's isolated methods must all be asynchronous,
-sites that access the type may require an async context.
-This alone is a reason to make such a change with care.
-But further, data that is passed into or out of the actor may itself
-need to cross the isolation boundary.
-This can result in the need for yet more `Sendable` types.
+由于 actor 的隔离方法都必须是异步的，访问该类型的地方可能需要一个异步上下文。仅凭这一点，就足以让你谨慎地做出这样的改动。此外，传入或传出 actor 的数据本身可能也需要跨越隔离边界。这可能会导致需要更多的 `Sendable` 类型。
 
 ```swift
 actor Style {
@@ -640,16 +462,11 @@ actor Style {
 }
 ```
 
-By moving both the non-Sendable data *and* operations on that data into the
-actor, no isolation boundaries need to be crossed.
-This provides a `Sendable` interface to those operations that can be freely
-accessed from any asynchronous context.
+通过把非 Sendable 的数据*以及*对这些数据的操作都移到 actor 中，就不需要跨越任何隔离边界了。这为这些操作提供了一个 `Sendable` 的接口，可以从任何异步上下文中自由访问。
 
-#### Manual Synchronization
+#### 手动同步
 
-If you have a type that is already doing manual synchronization, you can
-express this to the compiler by marking your `Sendable` conformance as
-`unchecked`.
+如果你有一个已经在进行手动同步的类型，可以通过将其 `Sendable` 遵循标记为 `unchecked`，向编译器表达这一点。
 
 ```swift
 class Style: @unchecked Sendable {
@@ -658,50 +475,32 @@ class Style: @unchecked Sendable {
 }
 ```
 
-You should not feel compelled to remove the use of queues, locks, or other
-forms of manual synchronization to integrate with Swift's concurrency system.
-However, most types are not inherently thread-safe.
-As a general rule, if a type isn't already thread-safe, attempting to make
-it `Sendable` should not be your first approach.
-It is often easier to try other techniques first, falling back to
-manual synchronization only when truly necessary.
+你不必因为要与 Swift 的并发系统集成，就觉得非得去掉队列、锁或其他形式的手动同步不可。然而，大多数类型本身并不是线程安全的。一般来说，如果一个类型本身还不是线程安全的，那么尝试让它成为 `Sendable` 不应该是你的首选方法。先尝试其他技巧通常会更容易，只有在确实必要时才退而采用手动同步。
 
-#### Retroactive Sendable Conformance
+#### 追溯的 Sendable 遵循
 
-Your dependencies may also expose types that are using manual synchronization.
-This is usually visible only via documentation.
-It is possible to add an `@unchecked Sendable` conformance in this case as well.
+你的依赖也可能会暴露一些使用手动同步的类型。这通常只能通过文档才能看出来。在这种情况下，同样可以添加 `@unchecked Sendable` 遵循。
 
 ```swift
 extension ColorComponents: @retroactive @unchecked Sendable {
 }
 ```
 
-Because `Sendable` is a marker protocol, a retroactive conformance
-does not have direct binary compatibility issues.
-However, it should still be used with extreme caution.
-Types that use manual synchronization can come with conditions or
-exceptions to their safety that may not completely match the semantics of
-`Sendable`.
-Further, you should be _particularly_ careful about using this technique
-for types that are part of your system's public API.
+由于 `Sendable` 是一个标记协议，追溯遵循不会直接带来二进制兼容性问题。不过，仍然应该极其谨慎地使用它。使用手动同步的类型，其安全性可能附带一些条件或例外，这些可能与 `Sendable` 的语义并不完全一致。此外，对于属于系统公开 API 一部分的类型，使用这种技巧时要*格外*小心。
 
-> Note: To learn more about retroactive conformances,
-see the associated [Swift evolution proposal][SE-0364].
+> Note: 要进一步了解追溯遵循，请参阅相关的 [Swift 演进提案][SE-0364]。
 
 [SE-0364]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0364-retroactive-conformance-warning.md
 
-#### Sendable Reference Types
+#### Sendable 引用类型
 
-It is possible for reference types to be validated as `Sendable` without
-the `unchecked` qualifier,
-but this is only done under very specific circumstances.
+引用类型也可以在没有 `unchecked` 限定符的情况下被验证为 `Sendable`，但这只会在非常特定的情况下进行。
 
-To allow a checked `Sendable` conformance, a class:
+要允许受检的 `Sendable` 遵循，一个类：
 
-- Must be `final`
-- Cannot inherit from another class other than `NSObject`
-- Cannot have any non-isolated mutable properties
+- 必须是 `final` 的
+- 不能继承自 `NSObject` 以外的其他类
+- 不能有任何非隔离的可变属性
 
 ```swift
 public struct ColorComponents: Sendable {
@@ -713,16 +512,11 @@ final class Style: Sendable {
 }
 ```
 
-A reference type that conforms to `Sendable` is sometimes a sign that a value
-type would be preferable.
-But there are circumstances where reference semantics need to be preserved,
-or where compatibility with a mixed Swift/Objective-C code base is required.
+遵循 `Sendable` 的引用类型，有时意味着使用值类型会更好。但在某些情况下，需要保留引用语义，或者需要与 Swift/Objective-C 混合代码库保持兼容。
 
-#### Using Composition
+#### 使用组合
 
-You do not need to select one single technique for making a reference type
-`Sendable.`
-One type can use many techniques internally.
+要让一个引用类型成为 `Sendable.`，你不必只选择一种技巧。一个类型可以在内部使用多种技巧。
 
 ```swift
 final class Style: Sendable {
@@ -734,26 +528,15 @@ final class Style: Sendable {
 }
 ```
 
-The `background` property is protected by manual synchronization,
-while the `foreground` property uses actor isolation.
-Combining these two techniques results in a type that better describes its
-internal semantics.
-By doing this, the type continues to take advantage of the
-compiler's automated isolation checking.
+`background` 属性由手动同步保护，而 `foreground` 属性则使用 actor 隔离。将这两种技巧结合起来，可以得到一个能更好地描述其内部语义的类型。这样做，该类型仍然可以继续利用编译器的自动隔离检查。
 
-### Non-Isolated Initialization
+### 非隔离的初始化
 
-Actor-isolated types can present a problem when they are initialized in
-a non-isolated context.
-This frequently occurs when the type is used in a default value expression or
-as a property initializer.
+actor 隔离的类型在非隔离上下文中初始化时，可能会带来问题。这种情况经常发生在该类型被用于默认值表达式或属性初始化表达式中时。
 
-> Note: These problems could also be a symptom of
-[latent isolation](#Latent-Isolation) or an
-[under-specified protocol](#Under-Specified-Protocol).
+> Note: 这些问题也可能是[潜在的隔离](#潜在的隔离)或[未充分指定的协议](#未充分指定的协议)的症状。
 
-Here the non-isolated `Stylers` type is making a call to a
-`MainActor`-isolated initializer.
+在这里，非隔离的 `Stylers` 类型调用了一个 `MainActor` 隔离的构造器。
 
 ```swift
 @MainActor
@@ -767,7 +550,7 @@ struct Stylers {
 }
 ```
 
-This code results in the following error:
+这段代码会导致以下错误：
 
 ```
  7 | 
@@ -778,12 +561,7 @@ This code results in the following error:
 11 | 
 ```
 
-Globally-isolated types sometimes don't actually need to reference any global
-actor state in their initializers.
-By making the `init` method `nonisolated`, it is free to be called from any
-isolation domain.
-This remains safe as the compiler still guarantees that any state that *is*
-isolated will only be accessible from the `MainActor`.
+全局隔离的类型有时在构造器中实际上并不需要引用任何全局 actor 的状态。把 `init` 方法标记为 `nonisolated` 后，就可以从任何隔离域中自由地调用它。这仍然是安全的，因为编译器仍然保证，任何*确实*被隔离的状态都只能从 `MainActor` 访问。
 
 ```swift
 @MainActor
@@ -799,13 +577,11 @@ class WindowStyler {
 ```
 
 
-All `Sendable` properties can still be safely accessed in this `init` method.
-And while any non-`Sendable` properties cannot,
-they can still be initialized by using default expressions.
+在这个 `init` 方法中，仍然可以安全地访问所有 `Sendable` 属性。而非 `Sendable` 属性虽然不能访问，但仍然可以通过默认表达式进行初始化。
 
-### Non-Isolated Deinitialization
+### 非隔离的反初始化
 
-Even if a type has actor isolation, deinitializers are _always_ non-isolated.
+即使一个类型具有 actor 隔离，析构器也*总是*非隔离的。
 
 ```swift
 actor BackgroundStyler {
@@ -819,7 +595,7 @@ actor BackgroundStyler {
 }
 ```
 
-This code produces the error:
+这段代码会产生以下错误：
 
 ```
 error: call to actor-isolated instance method 'stopNotifications()' in a synchronous nonisolated context
@@ -831,16 +607,9 @@ error: call to actor-isolated instance method 'stopNotifications()' in a synchro
  9 | }
 ```
 
-While this might feel surprising, given that this type is an actor,
-this is not a new constraint.
-The thread that executes a deinitializer has never been guaranteed and
-Swift's data isolation is now just surfacing that fact.
+鉴于这个类型是一个 actor，这可能会让人感到意外，但这并不是一个新的约束。执行析构器的线程从来都没有得到过保证，只是 Swift 的数据隔离现在把这一事实暴露了出来。
 
-Often, the work being done within the `deinit` does not need to be synchronous.
-A solution is to use an unstructured `Task` to first capture and
-then operate on the isolated values.
-When using this technique,
-it is _critical_ to ensure you do not capture `self`, even implicitly.
+通常，在 `deinit` 中进行的工作并不需要是同步的。一种解决方案是使用一个非结构化的 `Task`，先捕获隔离的值，然后再对其进行操作。使用这种技巧时，*至关重要*的是确保你不会捕获 `self`，即使是隐式捕获也不行。
 
 ```swift
 actor BackgroundStyler {
@@ -856,5 +625,4 @@ actor BackgroundStyler {
 }
 ```
 
-> Important: **Never** extend the life-time of `self` from within
-`deinit`. Doing so will crash at runtime.
+> Important: **永远不要**在 `deinit` 中延长 `self` 的生命周期。这样做会在运行时崩溃。

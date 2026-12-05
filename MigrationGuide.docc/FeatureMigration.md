@@ -1,36 +1,26 @@
-# Migrating to upcoming language features
+# 迁移到即将推出的语言特性
 
-Migrate your project to upcoming language features.
+将你的项目迁移到即将推出的语言特性。
 
-Upcoming language features can be enabled in the Swift compiler via a `-enable-upcoming-feature
-<FeatureName>` flag. Some of these features also support a migration mode. This mode does not
-actually enable the desired feature. Instead, it produces compiler warnings with the necessary
-fix-its to make the existing code both source- and binary-compatible with the feature. The exact
-semantics of such a migration is dependent on the feature, see their [corresponding
-documentation](https://docs.swift.org/compiler/documentation/diagnostics/upcoming-language-features)
-for more details.
+可以通过 `-enable-upcoming-feature <FeatureName>` 标志在 Swift 编译器中启用即将推出的语言特性。其中一些特性还支持迁移模式。这种模式并不会真正启用相应的特性，而是产生带有必要修复建议（fix-it）的编译器警告，使现有代码在源码层面和二进制层面都与该特性兼容。这类迁移的具体语义取决于各个特性，详情请参阅[相应的文档](https://docs.swift.org/compiler/documentation/diagnostics/upcoming-language-features)。
 
 ## SwiftPM
 
-> Note: This feature is in active development. Test with a [nightly
-> snapshot](https://www.swift.org/install) for best results.
+> Note: 此功能仍在积极开发中。为获得最佳效果，请使用 [nightly 快照](https://www.swift.org/install)进行测试。
 
-`swift package migrate` builds and applies migration fix-its to allow for semi-automated migration.
-Make sure to start with a clean working tree (no current changes staged or otherwise) and a working
-build - applying the fix-its requires there to be no build errors and will modify files in the
-package *in place*.
+`swift package migrate` 会进行构建并应用迁移修复建议，从而实现半自动化迁移。请确保从干净的工作区（没有任何已暂存或未暂存的改动）和可以正常构建的状态开始：应用修复建议要求没有构建错误，并且会*原地*修改包中的文件。
 
-To eg. migrate all targets in your package to `NonisolatedNonsendingByDefault`:
+例如，要将包中的所有 target 迁移到 `NonisolatedNonsendingByDefault`：
 ```sh
 swift package migrate --to-feature NonisolatedNonsendingByDefault
 ```
 
-Or a target at a time with `--targets`:
+或者使用 `--targets` 一次迁移一个 target：
 ```sh
 swift package migrate --targets TargetA --to-feature NonisolatedNonsendingByDefault
 ```
 
-This will start a build, apply any migration fix-its, and then update the manifest:
+这会启动一次构建，应用所有迁移修复建议，然后更新清单：
 ```
 > Starting the build.
 ... regular build output with migration diagnostics ...
@@ -38,7 +28,7 @@ This will start a build, apply any migration fix-its, and then update the manife
 > Updating manifest.
 ```
 
-Check out the changes with your usual version control tooling, e.g., `git diff`:
+使用你常用的版本控制工具查看改动，例如 `git diff`：
 ```diff
 diff --git a/Package.swift b/Package.swift
 index a1e587c..11097be 100644
@@ -65,15 +55,12 @@ index 85253f5..8498bb5 100644
  }
 ```
 
-In some cases, the automated application of upcoming features to a target in the package manifest
-can fail for more complicated packages, e.g., if settings have been factored out into a variable
-that's then applied to multiple targets:
+在某些情况下，对于较复杂的包，在包清单中为 target 自动应用即将推出的特性可能会失败，例如设置被提取到一个变量中，再应用到多个 target 上：
 ```
 error: Could not update manifest for 'TargetA' (unable to find array literal for 'swiftSettings' argument). Please enable 'NonisolatedNonsendingByDefault' features manually.
 ```
 
-If this happens, manually add a `.enableUpcomingFeature("SomeFeature")` Swift setting to complete
-the migration:
+如果出现这种情况，请手动添加 `.enableUpcomingFeature("SomeFeature")` Swift 设置来完成迁移：
 ```swift
 // swift-tools-version: 6.2
 

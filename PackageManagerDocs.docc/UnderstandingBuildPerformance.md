@@ -1,22 +1,22 @@
-# Understanding Build Performance
+# 了解构建性能
 
-Use SwiftPM to investigate and diagnose issues with package build performance.
+使用 SwiftPM 调查并诊断包构建性能方面的问题。
 
-## Overview
+## 概述
 
-Build performance is an important component of developer productivity. Clean build performance is largely determined by how much work is required to build a package and how effectively that work can be parallelized, while incremental build performance also depends on how much of a build is invalidated by a particular incremental change. When analyzing build performance of a package, it's sometimes difficult to determine how build tools and package configuration influence these factors and where there are opportunities to make improvements. SwiftPM provides tools which give users insight into build performance so that they can make more informed decisions when optimizing build times or debugging build performance issues.
+构建性能是影响开发者生产力的重要因素。全新构建的性能主要取决于构建一个包需要完成多少工作，以及这些工作能在多大程度上并行执行；而增量构建的性能还取决于某个增量修改会让构建中的多少部分失效。在分析一个包的构建性能时，往往很难判断构建工具和包配置是如何影响这些因素的，以及哪里存在改进的机会。SwiftPM 提供了一些工具，帮助用户深入了解构建性能，从而在优化构建时间或调试构建性能问题时做出更明智的决策。
 
-## Trace Events Output
+## Trace Events 输出
 
-SwiftPM supports emitting trace files in the Trace Events format via the `--trace-events-file <path>` option, which can be passed to any command which runs a build. The resulting trace includes timing information for every task which ran during the build, showing which tasks ran faster or slower compared to others, and which tasks ran in parallel. This information can be very helpful when optimizing a clean build to improve parallelism, identifying expensive work on the critical path, or identifying the full set of tasks running in an incremental build after making a particular change. Many tools including Chrome's `about://tracing` feature support visualizing traces in this format.
+SwiftPM 支持通过 `--trace-events-file <path>` 选项输出 Trace Events 格式的跟踪文件，任何会执行构建的命令都可以传入该选项。生成的跟踪文件包含构建期间运行的每个任务的计时信息，展示了哪些任务比其他任务运行得更快或更慢，以及哪些任务是并行运行的。在优化全新构建以提高并行度、找出关键路径上开销较大的工作，或者在做出某个修改后找出增量构建中运行的全部任务时，这些信息都非常有帮助。包括 Chrome 的 `about://tracing` 功能在内的许多工具都支持将这种格式的跟踪文件可视化。
 
-## Task Backtraces
+## 任务回溯
 
-When debugging incremental build performance issues, it's important not only to understand the performance of tasks which ran, but also why they needed to re-run. Task backtraces enumerate the sequence of steps which led a task to be invalidated, making it easier to identify inconsistent configuration, nondeterminism, and other common sources of unexpectedly expensive incremental rebuilds.
+在调试增量构建性能问题时，不仅要了解已运行任务的性能，还要了解它们为什么需要重新运行。任务回溯会列举导致某个任务失效的一系列步骤，让你更容易找出配置不一致、不确定性以及其他导致增量重新构建开销意外变大的常见原因。
 
-Task backtraces are enabled by passing `--enable-task-backtraces` to any SwiftPM subcommand which runs a build. This flag must be paired with either `--trace-events-file` to include the backtrace information in the build trace, `--verbose`/`--very-verbose` to include it in the textual build output, or both.
+要启用任务回溯，请向任何会执行构建的 SwiftPM 子命令传入 `--enable-task-backtraces`。该标志必须与 `--trace-events-file`（将回溯信息包含在构建跟踪文件中）或 `--verbose`/`--very-verbose`（将回溯信息包含在文本形式的构建输出中）之一搭配使用，也可以同时搭配两者。
 
-Here's an example of a backtrace from an incremental build of SwiftPM itself, describing why the `swift-build` executable was re-linked in an incremental build after making a change to `URL.swift` in the `Basics` module of the package:
+下面是对 SwiftPM 自身进行增量构建时的一个回溯示例。它说明了在修改了该包 `Basics` 模块中的 `URL.swift` 之后，为什么 `swift-build` 可执行文件在增量构建中被重新链接：
 
 ```
 #0: an input of 'Link swift-build (arm64)' changed
@@ -27,10 +27,9 @@ Here's an example of a backtrace from an incremental build of SwiftPM itself, de
 #5: file '.../swiftpm/Sources/Basics/URL.swift' changed
 ```
 
-The first line of the backtrace describes the most immediate reason the link task needed to run: one of its inputs had changed. From there, the backtrace can be read top to bottom to understand the full chain of events which connect this change to the original change, the user-initated modification to `URL.swift`. In this case, the change to `URL.swift` meant it needed to be recompiled, which in turn invalidated the corresponding object file, which in turn invalidated the link of the `Basics` target, which in turn invalidated the link of the final executable.
+回溯的第一行描述了链接任务需要运行的最直接原因：它的某个输入发生了变化。从这里开始，可以自上而下地阅读回溯，了解将这次变化与最初的变化（即用户对 `URL.swift` 的修改）联系起来的完整事件链。在这个例子中，对 `URL.swift` 的修改意味着它需要重新编译，这又使对应的目标文件失效，进而使 `Basics` target 的链接失效，最终使最终可执行文件的链接失效。
 
-In addition to diagnosing changes in input files, task backtraces could also indicate a task needed to run in an incremental build because:
-* Its arguments, working directory, or environment changed
-* One of its outputs was deleted or otherwise modified outside the build
-* The previous build failed or was cancelled before the task ran
-
+除了诊断输入文件的变化之外，任务回溯还可以表明某个任务在增量构建中需要运行的其他原因：
+* 它的参数、工作目录或环境发生了变化
+* 它的某个输出在构建之外被删除或修改
+* 上一次构建在该任务运行之前失败或被取消

@@ -1,17 +1,14 @@
-# Enable data-race safety checking
+# 启用数据竞争安全检查
 
-Use Swift 6 to get full data-race safety checking or add checking to an existing Swift 5 project.
+使用 Swift 6 获得完整的数据竞争安全检查，或者为现有的 Swift 5 项目添加检查。
 
-To enable data race safety checking for a Swift project, use the Swift 6 language mode.
-By default, Swift 6 enables full data race safety checking.
+要为 Swift 项目启用数据竞争安全检查，请使用 Swift 6 语言模式。Swift 6 默认会启用完整的数据竞争安全检查。
 
-## Enable the Swift 6 language mode
+## 启用 Swift 6 语言模式
 
-### Swift 6 mode with Swift packages
+### 在 Swift 包中使用 Swift 6 模式
 
-A `Package.swift` file that uses `swift-tools-version` of `6.0` enables the Swift 6 language mode for all targets. 
-You can still set the language mode for the package as a whole using the `swiftLanguageModes` property of `Package`.
-You can also change the language mode as needed on a per-target basis using the new `swiftLanguageMode` build setting:
+如果 `Package.swift` 文件使用的 `swift-tools-version` 为 `6.0`，就会为所有 target 启用 Swift 6 语言模式。你仍然可以使用 `Package` 的 `swiftLanguageModes` 属性为整个包设置语言模式。你也可以使用新的 `swiftLanguageMode` 构建设置，根据需要逐个 target 地更改语言模式：
 
 ```swift
 // swift-tools-version: 6.0
@@ -37,10 +34,7 @@ let package = Package(
 )
 ```
 
-Note that if your package needs to continue supporting earlier Swift toolchain versions and you want
-to use per-target `swiftLanguageMode`, you will need to create a version-specific manifest for pre-6
-toolchains. For example, if you'd like to continue supporting 5.9 toolchains and up, you could have
-one manifest `Package@swift-5.9.swift`:
+注意，如果你的包需要继续支持更早的 Swift 工具链版本，同时又想按 target 使用 `swiftLanguageMode`，那么你需要为 6 之前的工具链创建一个特定版本的清单。例如，如果你想继续支持 5.9 及以上的工具链，可以准备一个清单 `Package@swift-5.9.swift`：
 ```swift
 // swift-tools-version: 5.9
 
@@ -60,7 +54,7 @@ let package = Package(
 )
 ```
 
-And another `Package.swift` for Swift toolchains 6.0+:
+再为 Swift 6.0 及以上的工具链准备另一个 `Package.swift`：
 ```swift
 // swift-tools-version: 6.0
 
@@ -85,9 +79,7 @@ let package = Package(
 )
 ```
 
-If instead you would just like to use Swift 6 language mode when it's available (while still
-continuing to support older modes) you can keep a single `Package.swift` and specify the version in
-a compatible manner:
+如果你只是想在 Swift 6 语言模式可用时使用它（同时继续支持旧模式），可以只保留一个 `Package.swift`，并以兼容的方式指定版本：
 ```swift
 // swift-tools-version: 5.9
 
@@ -106,31 +98,28 @@ let package = Package(
 )
 ```
 
-### Swift 6 mode with command-line invocations
+### 在命令行调用中使用 Swift 6 模式
 
-`-swift-version 6` can be passed in a Swift package manager command-line
-invocation using the `-Xswiftc` flag:
+在调用 Swift 包管理器的命令行时，可以使用 `-Xswiftc` 标志传入 `-swift-version 6`：
 
 ```
 ~ swift build -Xswiftc -swift-version -Xswiftc 6
 ~ swift test -Xswiftc -swift-version -Xswiftc 6
 ```
 
-To enable the Swift 6 language mode when running `swift` or `swiftc`
-directly at the command line, pass `-swift-version 6`:
+直接在命令行中运行 `swift` 或 `swiftc` 时，要启用 Swift 6 语言模式，请传入 `-swift-version 6`：
 
 ```
 ~ swift -swift-version 6 main.swift
 ```
 
-### Swift 6 mode with Xcode
+### 在 Xcode 中使用 Swift 6 模式
 
-You can control the language mode for an Xcode project or target by setting
-the "Swift Language Version" build setting to "6".
+你可以将“Swift Language Version”构建设置设为“6”，以控制 Xcode 项目或 target 的语言模式。
 
-#### Setting XCConfig
+#### 设置 XCConfig
 
-You can also set the `SWIFT_VERSION` setting to `6` in an xcconfig file:
+你也可以在 xcconfig 文件中将 `SWIFT_VERSION` 设置为 `6`：
 
 ```
 // In a Settings.xcconfig
@@ -138,18 +127,15 @@ You can also set the `SWIFT_VERSION` setting to `6` in an xcconfig file:
 SWIFT_VERSION = 6;
 ```
 
-## Enable data-race safety checking as warnings
+## 以警告形式启用数据竞争安全检查
 
-With a Swift target or package in a Swift 5 language mode or earlier, you can address data-race safety issues in your projects on a module-by-module basis.
-Enable the compiler's actor isolation and `Sendable` checking as warnings to assess your progress toward eliminating data races before turning on the Swift 6 language mode.
+对于处于 Swift 5 或更早语言模式的 Swift target 或包，你可以逐个模块地处理项目中的数据竞争安全问题。在开启 Swift 6 语言模式之前，可以先以警告形式启用编译器的 actor 隔离检查和 `Sendable` 检查，以评估你在消除数据竞争方面的进展。
 
-Complete data-race safety checking can be enabled as warnings using the `-strict-concurrency` compiler flag.
+可以使用 `-strict-concurrency` 编译器标志，以警告形式启用完整的数据竞争安全检查。
 
-### Checking with Swift packages
+### 在 Swift 包中进行检查
 
-To enable complete concurrency checking for a target in a Swift package using
-Swift 5.9 or Swift 5.10 tools, use [`SwiftSetting.enableExperimentalFeature`](https://docs.swift.org/swiftpm/documentation/packagedescription/swiftsetting/enableexperimentalfeature(_:_:))
-in the Swift settings for the given target:
+如果使用 Swift 5.9 或 Swift 5.10 工具，要为 Swift 包中的某个 target 启用完整的并发检查，请在该 target 的 Swift 设置中使用 [`SwiftSetting.enableExperimentalFeature`](https://docs.swift.org/swiftpm/documentation/packagedescription/swiftsetting/enableexperimentalfeature(_:_:))：
 
 ```swift
 .target(
@@ -160,8 +146,7 @@ in the Swift settings for the given target:
 )
 ```
 
-When using Swift 6.0 tools or later, use [`SwiftSetting.enableUpcomingFeature`](https://docs.swift.org/swiftpm/documentation/packagedescription/swiftsetting/enableupcomingfeature(_:_:))
-in the Swift settings for a pre-Swift 6 language mode target:
+如果使用 Swift 6.0 或更高版本的工具，请在 Swift 6 之前语言模式的 target 的 Swift 设置中使用 [`SwiftSetting.enableUpcomingFeature`](https://docs.swift.org/swiftpm/documentation/packagedescription/swiftsetting/enableupcomingfeature(_:_:))：
 
 ```swift
 .target(
@@ -172,40 +157,32 @@ in the Swift settings for a pre-Swift 6 language mode target:
 )
 ```
 
-Targets that adopt the Swift 6 language mode have complete checking
-enabled unconditionally and do not require any settings changes.
+采用 Swift 6 语言模式的 target 会无条件启用完整检查，不需要修改任何设置。
 
-### Checking with command-line invocations
+### 在命令行调用中进行检查
 
-To enable complete concurrency checking when running `swift` or `swiftc`
-directly at the command line, pass `-strict-concurrency=complete`:
+直接在命令行中运行 `swift` 或 `swiftc` 时，要启用完整的并发检查，请传入 `-strict-concurrency=complete`：
 
 ```
 ~ swift -strict-concurrency=complete main.swift
 ```
 
-`-strict-concurrency=complete` can be passed in a Swift package manager
-command-line invocation using the `-Xswiftc` flag:
+在调用 Swift 包管理器的命令行时，可以使用 `-Xswiftc` 标志传入 `-strict-concurrency=complete`：
 
 ```
 ~ swift build -Xswiftc -strict-concurrency=complete
 ~ swift test -Xswiftc -strict-concurrency=complete
 ```
 
-This can be useful to gauge the amount of concurrency warnings before adding
-the flag permanently in the package manifest as described in the following
-section.
+在按照下一节所述将该标志永久添加到包清单之前，这种方式可以用来评估并发警告的数量。
 
-### Checking with Xcode
+### 在 Xcode 中进行检查
 
-To enable complete concurrency checking in an Xcode project, set the
-"Strict Concurrency Checking" setting to "Complete" in the Xcode build
-settings.
+要在 Xcode 项目中启用完整的并发检查，请在 Xcode 构建设置中将“Strict Concurrency Checking”设置为“Complete”。
 
-#### Setting XCConfig
+#### 设置 XCConfig
 
-Alternatively, you can set `SWIFT_STRICT_CONCURRENCY` to `complete`
-in an xcconfig file:
+另外，你也可以在 xcconfig 文件中将 `SWIFT_STRICT_CONCURRENCY` 设置为 `complete`：
 
 ```
 // In a Settings.xcconfig

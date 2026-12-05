@@ -1,54 +1,41 @@
-# Writing a build tool plugin
+# 编写构建工具插件
 
 @Metadata {
     @Available("Swift", introduced: "5.6")
 }
 
-Create a build tool to process or generate files.
+创建构建工具来处理或生成文件。
 
-## Overview
+## 概述
 
-The first step when writing a package plugin is to decide what kind of plugin you need.
-Implement a build tool plugin to generate source files that should be part of a build, or to perform other actions at the start of every build.
-Build tool plugins are invoked before a package is built in order to construct command invocations to run as part of the build.
+编写包插件的第一步是确定你需要哪种插件。如果要生成应成为构建一部分的源文件，或者要在每次构建开始时执行其他操作，请实现构建工具插件。构建工具插件会在包构建之前被调用，用于构造作为构建一部分运行的命令调用。
 
-A build tool plugin can provide two kinds of commands:
+构建工具插件可以提供两种命令：
 
-- term prebuild commands: commands that package manager runs before the build starts. Prebuild commands can generate an arbitrary number of output files with names that can't be predicted before running the command.
-- term build commands: commands that package manager incorporates into the build system's dependency graph and runs at the appropriate time during the build based on the existence and timestamps of their predefined inputs and outputs.
+- term 预构建命令：包管理器在构建开始之前运行的命令。预构建命令可以生成任意数量的输出文件，这些文件的名称在运行命令之前无法预知。
+- term 构建命令：包管理器会将这类命令纳入构建系统的依赖图，并根据其预先定义的输入和输出是否存在及其时间戳，在构建过程中的适当时机运行它们。
 
-> Note: If your goal is to provide an action that you can perform at any time and is not associated with a build, implement a command plugin.
-> See <doc:WritingCommandPlugin> for details about creating a command plugin.
+> Note: 如果你的目标是提供一个可以随时执行、且与构建无关的操作，请实现命令插件。有关创建命令插件的详细信息，请参阅 <doc:WritingCommandPlugin>。
 
-With both prebuild and build commands, it is important to note that the build tool plugin doesn't do the work, rather it constructs the commands that the build runs later, and it is those commands that perform the work.
-The plugin can be quite small, and is often concerned with forming the command line for the build command that does the actual work.
+对于预构建命令和构建命令，需要注意的是，构建工具插件本身并不执行工作，而是构造由构建在稍后运行的命令，真正执行工作的是这些命令。插件可以非常小，通常只负责为执行实际工作的构建命令组装命令行。
 
-A build tool plugin is available to the package that defines it, and if there is a corresponding plugin product, it is also available to any other package that has a direct dependency on the package.
+构建工具插件可供定义它的包使用；如果存在对应的插件产品，那么任何直接依赖于该包的其他包也都可以使用它。
 
-### Build commands
+### 构建命令
 
-Prefer to create a build command over a prebuild command when the paths of all of the inputs and outputs are known before the command runs.
-Build tool commands are more efficient because they provide the build system the information needed to efficiently decide when the build should invoke them.
+如果在命令运行之前就已经知道所有输入和输出的路径，应优先创建构建命令，而不是预构建命令。构建工具命令更高效，因为它们向构建系统提供了所需的信息，使构建系统能够高效地决定何时调用它们。
 
-An example is a source translation tool that generates one output file (with a predictable name) for each input file.
-Other examples include when the build command controls the names of the outputs without having to first run the tool.
-In these cases the build system runs the commands only when some of the expected outputs are missing, or when the inputs have changed after the last time the command ran.
-Build commands don't require a one-to-one correspondence between inputs and outputs; it is free to choose how many (if any) output files to create by examining the input target.
+一个例子是源代码转换工具：它为每个输入文件生成一个（名称可预知的）输出文件。其他例子还包括构建命令无需先运行工具即可决定输出名称的情况。在这些情况下，构建系统只在某些预期输出缺失，或者输入自上次运行命令以来发生了变化时才会运行这些命令。构建命令不要求输入和输出一一对应；它可以通过检查输入 target，自由决定创建多少个输出文件（也可以不创建）。
 
-### Prebuild commands
+### 预构建命令
 
-Create a prebuild command only when the names of the output aren't known until the tool is run.
-This is the case if the _contents_ of the input files (opposed to the input file names) determines the number and names of the output files, such as generating code based on the input of a configuration file.
-The build system runs prebuild commands run before every build.
-They should therefore do their own caching to minimize the work needed to avoid slowing down incremental builds.
+只有在运行工具之前无法知道输出名称时，才创建预构建命令。如果决定输出文件数量和名称的是输入文件的*内容*（而不是输入文件的名称），就属于这种情况，例如根据配置文件的输入生成代码。构建系统会在每次构建之前运行预构建命令。因此，这些命令应自行做好缓存，尽量减少所需的工作，以免拖慢增量构建。
 
-### Declaring a build tool plugin in the package manifest
+### 在包清单中声明构建工具插件
 
-Declare a build tool plugin in the package manifest.
-This is done using a `pluginTarget` entry in the `targets` section of the package.
-Add a corresponding `plugin` entry the products section to make the plugin available to other packages.   
+在包清单中声明构建工具插件。具体做法是在包的 `targets` 部分中使用 `pluginTarget` 条目。在 products 部分添加对应的 `plugin` 条目，即可让其他包使用该插件。
 
-The following example illustrates defining a build tool named "MyBuildToolPlugin" that depends on the product `SomeTool`, and can be used from other packages:
+下面的示例定义了一个名为“MyBuildToolPlugin”的构建工具，它依赖于产品 `SomeTool`，并且可以被其他包使用：
 
 ```swift
 import PackageDescription
@@ -81,53 +68,29 @@ let package = Package(
 )
 ```
 
-The [plugin target](https://developer.apple.com/documentation/packagedescription/target/plugin(name:capability:dependencies:path:exclude:sources:)) declares the name and capability of the plugin, along with its dependencies.
-The capability of `.buildTool()` is the declaration that this defines a build tool plugin.
-The capability also indicates the entry point the plugin is expected to implement.
+[插件 target](https://developer.apple.com/documentation/packagedescription/target/plugin(name:capability:dependencies:path:exclude:sources:)) 声明了插件的名称、能力及其依赖。`.buildTool()` 能力声明表示这里定义的是构建工具插件。该能力还指明了插件需要实现的入口点。
 
-When you declare a `plugin` product, that makes the plugin visible to other packages that have a dependency on the package.
-The name of the plugin doesn't have to match the name of the product, but they are often the same in order to avoid confusion.
-Only list the name of the plugin the target provides.
-If you only use the build tool plugin within the package, you don't need to declare a `plugin` product.
+声明 `plugin` 产品后，依赖于该包的其他包就能看到这个插件。插件的名称不必与产品的名称相同，但为了避免混淆，它们通常是相同的。只列出该 target 提供的插件的名称。如果只在包内部使用构建工具插件，则无需声明 `plugin` 产品。
 
-### Build tool target dependencies
+### 构建工具 target 的依赖
 
-The dependencies specify the command line tools available for use in commands constructed by the plugin.
-Each dependency can be either an `executableTarget` or a `binaryTarget` target in the same package, or can be an `executable` product in another package.
-In the example above, the plugin depends on the hypothetical _SomeTool_ product in the _sometool_ package on which the package that defines the plugin has a dependency.
-Note that this does not necessarily mean that _SomeTool_ will have been built when the plugin is invoked. It means that the plugin can look up the path at which the tool will exist at the time any commands constructed by the plugin are run.
+这些依赖指定了插件所构造的命令中可以使用的命令行工具。每个依赖可以是同一个包中的 `executableTarget` 或 `binaryTarget` target，也可以是另一个包中的 `executable` 产品。在上面的示例中，插件依赖于 *sometool* 包中假想的 *SomeTool* 产品，而定义该插件的包依赖于 *sometool* 包。注意，这并不一定意味着在调用插件时 *SomeTool* 已经构建完成。它的意思是，插件可以查找到该工具在插件所构造的命令运行时所在的路径。
 
-Executable dependencies are built for the host platform as part of the build, while binary dependencies are references to `artifactbundle` archives that contains prebuilt binaries (see [SE-305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md)).
-Binary targets are often used when the tool is built using a different build system than package manager, or when building it on demand is prohibitively expensive or requires a special build environment.
+可执行依赖会作为构建的一部分针对主机平台进行构建，而二进制依赖则是对包含预构建二进制文件的 `artifactbundle` 归档的引用（参见 [SE-305](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0305-swiftpm-binary-target-improvements.md)）。当工具使用与包管理器不同的构建系统构建，或者按需构建它的代价过高、需要特殊的构建环境时，通常会使用二进制 target。
 
-Pass an executable target's name, an executable product's name, or an executable
-artifact's name to `PluginContext.tool(named:)`, as appropriate for the declared
-dependency. Binary artifact bundles must contain a variant that supports the
-host platform, because build tools run on the host even when the package is
-being cross-compiled.
+根据所声明的依赖，将可执行 target 的名称、可执行产品的名称或可执行 artifact 的名称传给 `PluginContext.tool(named:)`。二进制 artifact bundle 必须包含一个支持主机平台的变体，因为即使包正在交叉编译，构建工具也是在主机上运行的。
 
-Declaring a dependency is the portable way to make a tool available to a build
-tool plugin. Swift Package Manager also searches the directory containing the
-selected Swift compiler, which makes tools in the active toolchain available,
-but it doesn't search the user's `PATH` for build tool plugins. IDEs and other
-hosts may provide different search directories. Don't require users to install
-a build tool on `PATH`; provide it through an executable or binary dependency
-instead.
+声明依赖是让构建工具插件获得工具的可移植方式。Swift 包管理器还会搜索所选 Swift 编译器所在的目录，从而让当前工具链中的工具可用，但它不会为构建工具插件搜索用户的 `PATH`。IDE 和其他宿主环境可能会提供不同的搜索目录。不要要求用户把构建工具安装到 `PATH` 中，而应通过可执行依赖或二进制依赖来提供它。
 
-### Implementing the build tool plugin script
+### 实现构建工具插件脚本
 
-By default, Swift Package Manager looks for the implementation of a declared plugin in a subdirectory of the `Plugins` directory named with the same name as the plugin target.
-This can be overridden using the `path` parameter in the target declaration.
+默认情况下，Swift 包管理器会在 `Plugins` 目录下与插件 target 同名的子目录中查找已声明插件的实现。可以使用 target 声明中的 `path` 参数覆盖这一行为。
 
-A plugin consists of one or more Swift source files.
-Conform the main entry point of the build tool plugin script to the `BuildToolPlugin` protocol.
+插件由一个或多个 Swift 源文件组成。让构建工具插件脚本的主入口点遵循 `BuildToolPlugin` 协议。
 
-Similar to how a package manifest imports the *PackageDescription* module provided by package manager, a package plugin imports the *PackagePlugin* module. 
-The *PackagePlugin* module contains the API through which the plugin receives information from package manager and communicates results back to it.
-The plugin script can import *Foundation* and other standard libraries, but it cannot import other libraries.
+就像包清单导入包管理器提供的 *PackageDescription* 模块一样，包插件导入的是 *PackagePlugin* 模块。*PackagePlugin* 模块包含相应的 API，插件通过它从包管理器接收信息，并将结果传回给包管理器。插件脚本可以导入 *Foundation* 和其他标准库，但不能导入其他库。
 
-The following example returns an instance of `buildCommand`, so the package manager incorporates it into the build system's command graph.
-The build system runs it if any of the output files are missing, or if the contents of any of the input files have changed since the last time the command ran.
+下面的示例返回一个 `buildCommand` 实例，因此包管理器会将它纳入构建系统的命令图。如果任何输出文件缺失，或者任何输入文件的内容自上次运行该命令以来发生了变化，构建系统就会运行它。
 
 ```swift
 import PackagePlugin
@@ -171,11 +134,9 @@ struct MyPlugin: BuildToolPlugin {
 }
 ```
 
-Build tool plugins are always applied to a target, which is provided as a parameter.
-Only source module targets have source files, so a plugin that iterates over source files commonly tests that the target it was provided conforms to `SourceModuleTarget`.
+构建工具插件总是应用于某个 target，该 target 作为参数提供。只有源代码模块 target 才有源文件，因此遍历源文件的插件通常会检查所提供的 target 是否遵循 `SourceModuleTarget`。
 
-A build tool plugin can also return commands of the type `prebuildCommand`.
-These run before the build starts and can populate a directory with output files whose names are not known until the command runs:
+构建工具插件也可以返回 `prebuildCommand` 类型的命令。这类命令在构建开始之前运行，可以向某个目录中写入输出文件，这些文件的名称在命令运行之前是未知的：
 
 ```swift
 import PackagePlugin
@@ -209,41 +170,29 @@ struct MyBuildToolPlugin: BuildToolPlugin {
 }
 ```
 
-In the case of prebuild commands, any dependencies must be binary targets, since these commands run before the build starts.
+对于预构建命令，所有依赖都必须是二进制 target，因为这些命令在构建开始之前运行。
 
-A build tool plugin can return a combination of build tool commands and prebuild commands.
-After the plugin runs, the build system incorporates the build commands it provides into the build graph.
-This may result in changes that require commands to run during the subsequent build.
+构建工具插件可以同时返回构建工具命令和预构建命令。插件运行后，构建系统会将插件提供的构建命令纳入构建图。这可能会带来一些变化，需要在后续构建中运行相应的命令。
 
-The build system runs prebuild commands after the plugin runs, but before the build starts. 
-Any files that are in the prebuild command's declared `outputFilesDirectory` are evaluated as if they had been source files in the target.
-The prebuild command should add or remove files in this directory to reflect the results of having run the command.
+构建系统会在插件运行之后、构建开始之前运行预构建命令。预构建命令所声明的 `outputFilesDirectory` 中的所有文件，都会被视为 target 中的源文件来处理。预构建命令应在该目录中添加或删除文件，以反映运行该命令的结果。
 
-The package manager supports generated Swift source files and resources as outputs, but it does not support non-Swift source files.
-Any generated resources are processed as if they had been declared in the manifest with the `.process()` rule.
-The intent is to eventually support any type of file that you could include as a source file in the target, and to let the plugin provide greater control over the downstream processing of generated files.
+包管理器支持将生成的 Swift 源文件和资源作为输出，但不支持非 Swift 源文件。所有生成的资源都会按照在清单中使用 `.process()` 规则声明的方式进行处理。最终目标是支持所有可以作为源文件包含在 target 中的文件类型，并让插件能够更好地控制对生成文件的后续处理。
 
-### Diagnostics
+### 诊断
 
-Plugin entry points are marked `throws`, and any errors thrown from the entry point cause the build system to mark the plugin invocation as failed.
-Package manager presents the thrown error to the user, which should include a clear description of what went wrong.
+插件入口点都标记为 `throws`，从入口点抛出的任何错误都会导致构建系统将这次插件调用标记为失败。包管理器会将抛出的错误呈现给用户，该错误应清楚地说明出了什么问题。
 
-Additionally, plugins can use the `Diagnostics` API in PackagePlugin to emit warnings and errors.
-These optionally include references to file paths and line numbers in those files.
+此外，插件可以使用 PackagePlugin 中的 `Diagnostics` API 发出警告和错误。这些警告和错误可以选择性地包含对文件路径以及这些文件中行号的引用。
 
-### Debugging and Testing
+### 调试与测试
 
-Package manager doesn't currently have any specific support for debugging and testing plugins.
-Many plugins act as adapters that construct command lines for invoking the tools that do the real work.
-In the cases in which there is non-trivial code in a plugin, a good approach is to factor out that code into separate source files that can be included in unit tests using symbolic links with relative paths.
+包管理器目前没有专门支持调试和测试插件的功能。许多插件充当适配器，为调用执行实际工作的工具构造命令行。如果插件中包含较为复杂的代码，一个好办法是将这些代码提取到单独的源文件中，然后通过使用相对路径的符号链接将它们包含到单元测试中。
 
-### Xcode Extensions to the PackagePlugin API
+### Xcode 对 PackagePlugin API 的扩展
 
-When you invoke a plugin in Apple’s Xcode IDE, the plugins have access to a library module provided by Xcode called *XcodeProjectPlugin*. 
-This module extends the *PackagePlugin* APIs to let plugins work on Xcode targets in addition to packages.
+在 Apple 的 Xcode IDE 中调用插件时，插件可以访问 Xcode 提供的一个名为 *XcodeProjectPlugin* 的库模块。该模块扩展了 *PackagePlugin* API，让插件除了处理包之外，还可以处理 Xcode target。
 
-In order to write a plugin that works with packages in every environment, and that conditionally works with Xcode projects when run in Xcode, the plugin should conditionally import the *XcodeProjectPlugin* module when it is available.
-For example:
+要编写一个在任何环境中都能处理包、并且在 Xcode 中运行时还能有条件地处理 Xcode 项目的插件，插件应在 *XcodeProjectPlugin* 模块可用时有条件地导入它。例如：
 
 ```swift
 #if canImport(XcodeProjectPlugin)
@@ -268,10 +217,8 @@ extension MyCommandPlugin: XcodeCommandPlugin {
 #endif
 ```
 
-The `XcodePluginContext` input structure is similar to the `PluginContext` structure, except that it provides access to an Xcode project. 
-The Xcode project uses Xcode naming and semantics for the project model, which is somewhat different from that of package manager.
-Some of the underlying types, such as `FileList`, or `Path`, are the same for `PackagePlugin` and `XcodeProjectPlugin`.
+`XcodePluginContext` 输入结构体与 `PluginContext` 结构体类似，只是它提供的是对 Xcode 项目的访问。Xcode 项目的项目模型使用 Xcode 的命名和语义，与包管理器的有些不同。一些底层类型（例如 `FileList` 或 `Path`）在 `PackagePlugin` 和 `XcodeProjectPlugin` 中是相同的。
 
-If any targets are chosen in the Xcode user interface, Xcode passes their names as `--target` arguments to the plugin.
+如果在 Xcode 用户界面中选择了某些 target，Xcode 会将它们的名称作为 `--target` 参数传给插件。
 
-Other IDEs or custom environments that use the package manager could similarly provide modules that define new entry points and extend the functionality of the core `PackagePlugin` APIs.
+其他使用包管理器的 IDE 或自定义环境也可以类似地提供模块，用来定义新的入口点，并扩展核心 `PackagePlugin` API 的功能。
