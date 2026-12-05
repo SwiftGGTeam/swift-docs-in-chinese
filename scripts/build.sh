@@ -1,52 +1,40 @@
 #!/bin/bash
-# 构建全部中文 DocC 文档，并合并成一个可静态托管的站点。
-# 用法：scripts/build.sh [输出目录，默认 _site]
+# 用 swiftlang/docs（docs.swift.org 的构建流程）构建整个文档站点，已翻译的文档替换为中文版。
+# 用法：scripts/build.sh [输出目录]   默认输出到 _site
+# 需要 Swift 6.4 工具链、git 和 python3；CI 中在 swift:6.4 容器里运行。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-OUT="${1:-_site}"
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"; rm -f PackageManagerDocs.docc/header.html MigrationGuide.docc/header.html PackageManagerDocs.docc/footer.html MigrationGuide.docc/footer.html' EXIT
+ROOT="$PWD"
+OUT="$(mkdir -p "${1:-_site}" && cd "${1:-_site}" && pwd)"
+WORK="${WORK:-$ROOT/.work}"
+REPO=$(python3 -c 'import json;print(json.load(open("zh.json"))["upstream"]["repo"])')
+REF=$(python3 -c 'import json;print(json.load(open("zh.json"))["upstream"]["ref"])')
 
-# 注意：模块名和 Info.plist 中的 CFBundleDisplayName 决定 URL 路径，必须保持英文，
-# 与 docs.swift.org 的路径一致；中文标题写在各文档根页面的 @DisplayName / 一级标题里。
-build() { # <catalog> <模块名> <bundle id>
-  cp templates/header.html "$1/header.html"
-  cp templates/footer.html "$1/footer.html"
-  local symbols=()
-  # SwiftPM 文档的根页面是空模块 ``PackageManagerDocs``，上游构建时有它的符号图；这里提供一个空的符号图
-  [ -d "symbols/$2" ] && symbols=(--additional-symbol-graph-dir "symbols/$2")
-  xcrun docc convert "$1" ${symbols[@]+"${symbols[@]}"} \
-    --experimental-enable-custom-templates \
-    --fallback-display-name "$2" \
-    --fallback-bundle-identifier "$3" \
-    --transform-for-static-hosting \
-    --output-path "$WORK/$(basename "$1" .docc).doccarchive"
-}
+rm -rf "$WORK/docs"
+mkdir -p "$WORK"
+git clone -q --depth 1 --branch "$REF" "$REPO" "$WORK/docs"
+echo "swiftlang/docs $REF @ $(git -C "$WORK/docs" rev-parse --short HEAD)"
 
-build PackageManagerDocs.docc PackageManagerDocs org.swift.swiftpm
-build MigrationGuide.docc MigrationGuide org.swift.migration.6
+python3 scripts/prepare.py "$WORK/docs"
+python3 "$WORK/docs/scripts/build_docs.py" --output-dir "$OUT" --workspace "$WORK/workspace"
 
-rm -rf "$OUT"
-xcrun docc merge "$WORK"/*.doccarchive \
-  --synthesized-landing-page-name "Swift 文档" \
-  --synthesized-landing-page-kind "文档" \
-  --output-path "$OUT"
-
-# 首页的分组与顺序和 docs.swift.org 保持一致（见 hub.json）
-python3 scripts/hub.py "$OUT"
-
-# 根路径跳转到文档首页
+# 站点根目录：跳转到文档首页；旧地址 /documentation/... 跳转到 /latest/documentation/...
 cat > "$OUT/index.html" <<'HTML'
 <!DOCTYPE html>
-<html lang="zh-Hans">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0;url=/documentation/">
-  <link rel="canonical" href="/documentation/">
-  <title>Swift 中文文档</title>
-</head>
-<body><p>正在跳转到<a href="/documentation/">文档首页</a>……</p></body>
-</html>
+<meta charset="utf-8">
+<title>Swift 文档</title>
+<meta http-equiv="refresh" content="0; url=/latest/documentation/">
+<link rel="canonical" href="https://docs.swiftgg.team/latest/documentation/">
 HTML
-[ -f CNAME ] && cp CNAME "$OUT/CNAME"
+cat > "$OUT/404.html" <<'HTML'
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>页面未找到</title>
+<script>
+  var p = location.pathname;
+  if (/^\/(documentation|tutorials|data|index)\//.test(p)) location.replace("/latest" + p + location.search + location.hash);
+  else location.replace("/latest/documentation/");
+</script>
+HTML
+cp CNAME "$OUT/CNAME"
 echo "已生成：$OUT"
