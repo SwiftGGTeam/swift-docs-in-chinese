@@ -6,6 +6,8 @@
 
 清除全局仓库缓存。
 
+## 概述
+
 ```
 package purge-cache [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

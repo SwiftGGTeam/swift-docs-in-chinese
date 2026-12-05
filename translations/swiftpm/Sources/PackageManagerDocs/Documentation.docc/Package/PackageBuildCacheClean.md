@@ -6,6 +6,8 @@
 
 删除磁盘上的构建缓存。
 
+## 概述
+
 ```
 package build-cache clean [--version] [--help]
 ```

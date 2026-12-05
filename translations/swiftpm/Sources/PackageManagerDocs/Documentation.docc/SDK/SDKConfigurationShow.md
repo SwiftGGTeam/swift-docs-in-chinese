@@ -7,6 +7,8 @@
 
 打印当前应用于指定 Swift SDK 和目标三元组的所有配置属性。
 
+## 概述
+
 ```
 sdk configuration show [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

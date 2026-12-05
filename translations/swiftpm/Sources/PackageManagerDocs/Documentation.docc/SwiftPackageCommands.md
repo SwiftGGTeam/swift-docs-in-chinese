@@ -6,7 +6,7 @@
     @PageImage(purpose: icon, source: command-icon)
 }
 
-## Overview
+## 概述
 
 包管理器命令概述……
 

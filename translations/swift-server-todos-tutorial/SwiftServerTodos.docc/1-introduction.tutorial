@@ -1,0 +1,95 @@
+@Tutorial(time: 5) {
+    @Intro(title: "简介") {
+        教程示例包含一个 Package.swift 文件，用于定义应用的依赖和 target；还有一个存放初始文件的 Sources 目录。Completed 文件夹中提供了完成后的教程代码。
+        
+        初始代码包含入门所需的全部文件。按照下面的步骤快速了解一下。
+    }
+    
+    @Section(title: "了解基础应用的各个部分") {
+        @ContentAndMedia {
+            仔细查看教程的初始（Starter）文件，留意每个文件的用途。然后构建并运行初始代码，确认它可以正常工作。**注意：** 第一步到第五步会依次切换这五个文件，第六步切换到终端。
+        }
+        
+        @Steps {
+            @Step {
+                **查看** `Package.swift`，其中包含本教程用到的依赖。
+                
+                初始代码依赖于 Web 框架 Vapor、用于管理服务生命周期的包 [Swift Service Lifecycle]((https://swiftpackageindex.com/swift-server/swift-service-lifecycle/documentation/servicelifecycle))、用于从不同来源读取配置的包 [Swift Configuration](https://swiftpackageindex.com/apple/swift-configuration/documentation/configuration)，以及用于添加基础日志的包 [Swift Log](https://swiftpackageindex.com/apple/swift-log/documentation/logging)。
+                
+                @Code(name: "Package.swift", file: 1-package.0.swift)
+            }
+            
+            @Step {
+                **查看** `Entrypoint.swift`
+
+                `Entrypoint.swift` 创建一个 `ConfigReader` 从环境变量中读取配置，配置日志服务，并设置 Vapor 应用。创建好 Vapor 应用后，你再创建一个服务来帮助管理应用的生命周期。
+
+                @Code(name: "Entrypoint.swift", file: 1-entrypoint.0.swift)
+            }
+
+            @Step {
+                **查看** `ServerService.swift`
+                
+                `ServerService.swift` 负责配置服务器，包括日志和两个初始路由。结构体 `ServerService` 遵循 Swift Service Lifecycle 中的协议 `Service`，该协议提供了运行应用所需的异步上下文。
+                
+                @Code(name: "ServerService.swift", file: 1-serverservice.0.swift)
+            }
+
+            @Step {
+                **查看** `Telemetry.swift`。
+
+                `Telemetry.swift` 提供了一个方法，用配置读取器来引导（bootstrap）日志系统；它还提供了日志中间件，该中间件在 `ServerService.swift` 的 `configureServer` 方法中被添加到 Vapor。
+
+                @Code(name: "Telemetry.swift", file: 1-telemetry.0.swift)
+            }
+
+            @Step {
+                **查看** `Database.swift`。
+                
+                `Database.swift` 提供了一个结构体，作为 TODO 的模型，应用会在 `ServerService.swift` 的初始路由中返回它。
+
+                @Code(name: "Database.swift", file: 1-database.0.swift)
+            }
+
+            @Step {
+                **运行** `swift run SwiftServerTodos`
+
+                打开终端，使用 `swift run` 命令构建并运行初始代码。
+
+                @Code(name: "Terminal", file: 1-bash.0.txt)
+            }
+
+            @Step {
+                **查看**终端中 run 命令的输出。
+                
+                应用启动后，会运行在 http://localhost:8080。
+                
+                @Code(name: "Terminal", file: 1-bash.1.txt, previousFile: 1-bash.0.txt)
+            }
+
+            @Step {
+                **运行** `% curl -i -X GET http://localhost:8080/todos`
+                
+                打开第二个终端，运行 `curl` 命令来访问应用。
+                
+                @Code(name: "Terminal", file: 1-curl.0.txt)
+            }
+
+            @Step {
+                **查看**第二个终端中应用返回的输出。
+                
+                这是应用中初始 `/todos` 路由的返回结果。
+                
+                @Code(name: "Terminal", file: 1-curl.1.txt, previousFile: 1-curl.0.txt)
+            }
+
+            @Step {
+                **查看**第一个终端中的输出。
+                
+                调用 curl 命令时，你还会在启动应用的控制台中看到这次请求的日志。
+                
+                @Code(name: "Terminal", file: 1-bash.2.txt, previousFile: 1-bash.1.txt)
+            }
+        }
+    }
+}

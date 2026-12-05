@@ -6,6 +6,8 @@
 
 计算二进制产物的校验和。
 
+## 概述
+
 ```
 package compute-checksum [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

@@ -44,7 +44,7 @@ let package = Package(
 
 > Note: 包版本的标签应包含语义化版本的全部三个部分：主版本号、次版本号和修订号。只包含其中一个或两个部分的标签不会被解释为语义化版本。
 
-在声明依赖时使用版本要求来限制包管理器可以选择的版本。版本要求可以是一个语义化版本范围、一个具体的语义化版本、一个分支名称或一个提交哈希。[Package.Dependency](https://docs.swift.org/latest/documentation/packagedescription/package/dependency) 的 API 参考文档定义了可使用的方法。
+在声明依赖时使用版本要求来限制包管理器可以选择的版本。版本要求可以是一个语义化版本范围、一个具体的语义化版本、一个分支名称或一个提交哈希。[Package.Dependency](https://docs.swiftgg.team/latest/documentation/packagedescription/package/dependency) 的 API 参考文档定义了可使用的方法。
 
 ### 带有 trait 的包
 

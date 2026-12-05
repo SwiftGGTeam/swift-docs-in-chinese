@@ -1,0 +1,49 @@
+@Article(time: 5) {
+    @Intro(title: "回顾与下一步") {
+        回顾你构建的内容，并了解到哪里查找资源，以构建可以部署到生产环境的项目。
+    }
+
+    ## 总结
+
+    ### 回顾
+
+    在本教程中，你用 Swift 构建了一个 TODO 管理应用的服务器端！具体来说，你：
+
+    1. 从一个使用 Vapor 的简单 Swift `HTTP` 服务开始，它对 `HTTP` `GET` 请求返回预先生成的响应。
+    2. 利用 `OpenAPI` 生成路由和处理器。
+    3. 加入 `Fluent` 与 PostgreSQL 数据库交互。
+    4. 集成 `OpenTelemetry` 实现分布式追踪和指标，并使用 Grafana 仪表盘将它们可视化。
+
+    这应该能让你初步体会如何用 Swift 编写 `HTTP` 服务！
+
+    下面列出了用到的全部工具：
+
+    * Swift OpenAPI 库
+        * [Meet Swift OpenAPI Generator](https://www.youtube.com/watch?v=US5Blei-5Kg&vl=en)
+    * [Vapor](https://vapor.codes)，提供 Web 框架。
+    * [Fluent ORM](https://docs.vapor.codes/fluent/overview/)，用于数据库持久化和迁移。
+    * [Swift Log](https://swiftpackageindex.com/apple/swift-log/1.15.0/documentation/logging)，为应用添加基础日志。
+    * [ServiceLifecycle](https://github.com/swift-server/swift-service-lifecycle/tree/main) 库，用于协调服务和信号处理。
+    * [Swift Configuration](https://github.com/apple/swift-configuration/tree/main) 库，用于读取应用配置。
+    * [Swift OTel](https://github.com/swift-otel/swift-otel)，用于集成 OpenTelemetry（导出追踪和指标）。
+    * [Swift Metrics](https://github.com/apple/swift-metrics)，提供指标 API。
+    * [Swift Distributed Tracing](https://github.com/apple/swift-distributed-tracing)，提供追踪 API。
+    * [Swift System Metrics](https://github.com/apple/swift-system-metrics)，自动收集 CPU、内存和进程指标。
+    * [Grafana OTEL LGTM](https://github.com/grafana/docker-otel-lgtm)，用于本地可观测性可视化。
+    * [docker compose](https://docs.docker.com/compose/)，帮助构建 Swift 服务并连接到 PostgreSQL。
+
+    ### 接下来该做什么？
+
+    除了本教程涉及的工具和库之外，还有大量可用于编写 Swift 服务的选择：
+
+    * HTTP
+        * [Vapor](https://vapor.codes) 是本教程使用的 Web 框架。
+        * [Hummingbird](https://hummingbird.codes) 是你可以使用的另一个 Web 框架。
+    * GRPC
+        * [Swift GRPC](https://github.com/grpc/grpc-swift) 是另一个库，你可以用它在 Swift 中构建以 API 为核心的云服务。
+    * OpenAPI 提供了在多种框架下将其用作客户端和服务器的示例：
+        * [Vapor 服务器示例](https://github.com/apple/swift-openapi-generator/tree/main/Examples/hello-world-vapor-server-example)
+        * [Hummingbird 服务器示例](https://github.com/apple/swift-openapi-generator/tree/main/Examples/hello-world-hummingbird-server-example)
+        * [HTTP 客户端示例](https://github.com/apple/swift-openapi-generator/tree/main/Examples/hello-world-async-http-client-example)
+        * [更多示例](https://github.com/apple/swift-openapi-generator/tree/main/Examples/)
+}

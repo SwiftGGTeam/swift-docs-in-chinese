@@ -6,6 +6,8 @@
 
 列出此包中可用的可执行文件。
 
+## 概述
+
 ```
 package show-executables [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

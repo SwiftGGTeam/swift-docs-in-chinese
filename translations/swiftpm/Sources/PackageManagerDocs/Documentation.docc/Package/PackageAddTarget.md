@@ -6,6 +6,8 @@
 
 向清单中添加一个新 target。
 
+## 概述
+
 ```
 package add-target [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

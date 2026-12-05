@@ -1,6 +1,9 @@
 {
   "note": "在 swiftlang/docs（docs.swift.org 的构建仓库）之上做的中文化配置，由 scripts/prepare.py 应用。",
-  "upstream": { "repo": "https://github.com/swiftlang/docs.git", "ref": "release/6.4.x" },
+  "upstream": {
+    "repo": "https://github.com/swiftlang/docs.git",
+    "ref": "release/6.4.x"
+  },
   "canonical_base_url": "https://docs.swiftgg.team/latest",
   "landing_page_name": "Swift 文档",
   "source_overrides": {
@@ -20,28 +23,34 @@
     },
     "titles": {
       "/documentation/the-swift-programming-language": "Swift 编程语言",
-      "/documentation/apiguidelines": "API 设计指南（英文）",
+      "/documentation/apiguidelines": "API 设计指南",
       "/documentation/swift": "标准库（英文）",
-      "/documentation/testing": "Testing（英文）",
-      "/documentation/libraries": "Swift 项目库（英文）",
-      "/documentation/swiftlydocs": "安装器（Swiftly）（英文）",
-      "/documentation/userdocs": "IDE 集成（英文）",
+      "/documentation/testing": "Testing",
+      "/documentation/libraries": "Swift 项目库",
+      "/documentation/swiftlydocs": "安装器（Swiftly）",
+      "/documentation/userdocs": "IDE 集成",
       "/documentation/packagemanagerdocs": "包管理器（SwiftPM）",
-      "/documentation/docc": "文档（DocC）（英文）",
-      "/documentation/swiftandroid": "Android（英文）",
-      "/documentation/swiftappleplatforms": "Apple 平台（英文）",
-      "/documentation/embeddedswift": "嵌入式 Swift（英文）",
-      "/documentation/swiftlinux": "Linux（英文）",
-      "/documentation/wasmguide": "WebAssembly（Wasm）（英文）",
-      "/documentation/swiftwindows": "Windows（英文）",
-      "/documentation/swiftjavadocumentation": "Swift 与 Java（英文）",
-      "/documentation/diagnostics": "编译器诊断（英文）",
+      "/documentation/docc": "文档（DocC）",
+      "/documentation/swiftandroid": "Android",
+      "/documentation/swiftappleplatforms": "Apple 平台",
+      "/documentation/embeddedswift": "嵌入式 Swift",
+      "/documentation/swiftlinux": "Linux",
+      "/documentation/wasmguide": "WebAssembly（Wasm）",
+      "/documentation/swiftwindows": "Windows",
+      "/documentation/swiftjavadocumentation": "Swift 与 Java",
+      "/documentation/diagnostics": "编译器诊断",
       "/documentation/migrationguide": "迁移到 Swift 6",
-      "/documentation/priorarticles": "历史文章（英文）"
+      "/documentation/priorarticles": "早期文章"
     },
     "links": {
-      "https://developer.apple.com/documentation/foundation": { "title": "Foundation", "url": "https://developer.apple.com/cn/documentation/foundation" },
-      "https://www.swift.org/documentation/cxx-interop/": { "title": "Swift 与 C++", "url": "https://swift.swiftgg.team/documentation/cxx-interop/" }
+      "https://developer.apple.com/documentation/foundation": {
+        "title": "Foundation",
+        "url": "https://developer.apple.com/cn/documentation/foundation"
+      },
+      "https://www.swift.org/documentation/cxx-interop/": {
+        "title": "Swift 与 C++",
+        "url": "https://swift.swiftgg.team/documentation/cxx-interop/"
+      }
     }
   }
 }

@@ -7,6 +7,8 @@
 
 打印文件系统中可用的 Swift SDK 的 ID 列表。
 
+## 概述
+
 ```
 sdk list [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

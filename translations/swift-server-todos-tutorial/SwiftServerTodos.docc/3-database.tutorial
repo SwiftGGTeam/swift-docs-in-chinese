@@ -1,0 +1,211 @@
+@Tutorial(time: 10) {
+    @Intro(title: "集成数据库") {
+        使用 Fluent ORM 将 PostgreSQL 数据库连接到教程应用。
+    }
+    
+    @Section(title: "搭建基础设施") {
+        @ContentAndMedia {
+            设置应用的依赖。
+        }
+        
+        @Steps {
+            @Step {
+                **运行** `% docker compose up postgres`
+
+                打开一个新终端，运行 docker compose 启动 Postgres 服务器。
+                
+                @Code(name: "Terminal", file: 3-bash.0.txt)
+            }
+        }
+    }
+
+    @Section(title: "配置数据库表和连接") {
+        @ContentAndMedia {
+            用 Fluent 在代码中以 Model 的形式定义表，然后通过迁移（Migration）在数据库中创建表。你将配置数据库连接，并了解应在何处为应用运行迁移。
+        }
+            
+        @Steps {
+            @Step {
+                **添加** Fluent 依赖
+                
+                打开 `Package.swift`，将 Fluent 依赖添加到 target 中。
+
+                @Code(name: "Package.swift", file: 3-package.0.swift, previousFile: 2-package.1.swift)
+            }
+            
+            @Step {
+                **编辑** `Database.swift`
+                
+                将 `TODO` 改为一个类，用来表示一张数据库表。**注意：** 这个类嵌套在父类型 `DB` 中，`DB` 为该类提供了命名空间。
+
+                @Code(name: "Database.swift", file: 3-database.0.swift, previousFile: 1-database.0.swift)
+            }
+
+            @Step {
+                **修改**这个类，使其遵循 Fluent 的 `Model`。
+                
+                这样该类就能受益于常见数据库操作的默认实现。
+
+                @Code(name: "Database.swift", file: 3-database.1.swift)
+            }
+
+            @Step {
+                **添加** `schema` 属性并定义一个 `ID`，以满足 `Model` 协议的要求。 
+                
+                `ID` 作为数据库的主键，`Field` 标识一个名为 contents、类型为字符串的列。
+                @Code(name: "Database.swift", file: 3-database.2.swift)
+            }
+
+            @Step {
+                **创建**一个 `Migrations` 枚举作为命名空间
+                
+                添加遵循 `AsyncMigration` 的 CreateTODOs，并提供桩代码，用于实现创建表的迁移。
+                
+                @Code(name: "Database.swift", file: 3-database.3.swift)
+            }
+
+            @Step {
+                **实现**迁移。
+                
+                `database.schema(_)` 和 `field(_)` 用于引用表，而 `create()` 和 `delete()` 方法完成主要工作。
+
+                @Code(name: "Database.swift", file: 3-database.4.swift)
+            }
+
+            @Step {
+                **创建** `configureDatabase` 函数
+                
+                该函数会配置到数据库的连接并运行迁移。 
+
+                @Code(name: "Database.swift", file: 3-database.5.swift)
+            }
+
+            @Step {
+                **定义**用于连接数据库的 URL。
+
+                这个 URL 要么从配置中读取，要么使用一个适用于大多数开发环境的默认值。
+
+                @Code(name: "Database.swift", file: 3-database.6.swift)
+            }
+
+            @Step {
+                **配置**该函数以运行数据库迁移
+                
+                数据库迁移会创建表。
+
+                @Code(name: "Database.swift", file: 3-database.7.swift)
+            }
+
+            @Step {
+                **添加**对 `configureDatabase(app:config:)` 的调用
+
+                以 `app` 和 `config` 的引用调用 `configureDatabase`，会使用该 URL 连接数据库，并在应用初始化服务器之前运行迁移。
+                
+                @Code(name: "Entrypoint.swift", file: 3-entrypoint.1.swift, previousFile: 3-entrypoint.0.swift)
+            }
+        }
+    }
+    @Section(title: "在路由中加入数据库层") {
+        @ContentAndMedia {
+            在前一节构建的 OpenAPI 桩代码的基础上，为 OpenAPI 路由添加持久化功能。
+        }
+    
+        @Steps {
+            @Step {
+                **编辑** `APIHandler.swift`
+                
+                添加一个 `DB` 属性，并导入 `Fluent` 和 `HTTPTypes`。
+                
+                @Code(name: "APIHandler.swift", file: 3-apihandler.0.swift, previousFile: 2-apihandler.5)
+            }
+
+            @Step {
+                **查看**创建新 TODO 的思路。
+                
+                在 OpenAPI 生成的类型中，已经有了为路由实现所需方法的桩代码。在上一章中，我们让创建 todo 的路由返回了 500 状态码。
+                
+                @Code(name: "APIHandler.swift", file: 3-apihandler.1.swift)
+            }
+
+            @Step {
+                **实现**读取 postgres 数据库的代码。
+
+                使用 `DB.TODO()` 方法从数据库实例化一个新的 TODO 对象。
+                
+                @Code(name: "APIHandler.swift", file: 3-apihandler.2.swift)
+            }
+
+            @Step {
+                **查看**列出所有可用 TODO 的思路。
+
+                查看注释掉的代码，评估从数据库中列出所有 TODO 的思路。
+
+                @Code(name: "APIHandler.swift", file: 3-apihandler.3.swift)
+            }
+
+            @Step {
+                **实现**从数据库获取并返回 TODO。
+
+                使用右侧的代码从数据库获取 TODO，并将它们存入一个数组。
+
+                @Code(name: "APIHandler.swift", file: 3-apihandler.4.swift)
+            }
+
+            @Step {
+                **编辑** `ServerService.swift`。
+                
+                将数据库作为参数传给 `APIHandler`。
+                
+                @Code(name: "ServerService.swift", file: 3-serverservice.1.swift, previousFile: 3-serverservice.0.swift)
+            }
+        }
+    }
+        
+    @Section(title: "运行并测试代码") {
+        @ContentAndMedia {
+            在终端中运行更新后的 Vapor 应用，试一试吧！
+        }
+        @Steps {
+            @Step {
+                **运行** `% swift run SwiftServerTodos`
+                
+                要测试你的成果，请在 2 个独立的终端中运行右侧的命令。在第一个终端中运行服务器。
+                
+                @Code(name: "Terminal 1", file: 3-bash-swiftrun.0.txt)
+            }
+
+            @Step {
+                **运行** `% curl -i -X POST \
+                -H "Content-Type: application/json" \
+                -d '{ "contents": "my first todo" }' \
+                localhost:8080/api/todos`
+                
+                在第二个终端中，运行 `curl` 发送 HTTP `POST` 请求来创建一个 TODO。 
+                @Code(name: "Terminal 2", file: 3-bash-curl.0.txt)
+            }
+
+            @Step {
+                **查看**第二个终端中的输出。
+                
+                输出中包含 `HTTP/1.1 201 Created`，并显示了新创建的 TODO。
+                @Code(name: "Terminal 2", file: 3-bash-curl.1.txt)
+            }
+
+            @Step {
+                **运行** `% curl localhost:8080/api/todos`
+                
+                创建新的 TODO 之后，发送 `GET` 请求获取所有 TODO。
+                
+                @Code(name: "Terminal 2", file: 3-bash-curl.2.txt)
+            }
+
+            @Step {
+                **查看**输出
+                
+                你应该能看到之前创建的 todo。
+
+                @Code(name: "Terminal 2", file: 3-bash-curl.3.txt)
+            }
+        }
+    }
+}

@@ -6,6 +6,8 @@
 
 重置整个缓存/构建目录。
 
+## 概述
+
 ```
 package reset [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

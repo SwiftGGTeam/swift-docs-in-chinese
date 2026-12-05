@@ -6,6 +6,8 @@
 
 打印当前生效的构建缓存配置。
 
+## 概述
+
 ```
 package build-cache get-configuration [--version] [--help]
 ```

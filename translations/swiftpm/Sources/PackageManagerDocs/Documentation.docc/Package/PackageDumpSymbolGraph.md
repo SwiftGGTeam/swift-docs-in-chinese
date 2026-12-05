@@ -6,6 +6,8 @@
 
 导出符号图。
 
+## 概述
+
 ```
 package dump-symbol-graph [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

@@ -6,6 +6,8 @@
 
 删除构建产物。
 
+## 概述
+
 ```
 package clean [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

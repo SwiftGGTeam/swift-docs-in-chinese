@@ -1,0 +1,86 @@
+@Tutorial(time: 5) {
+    @Intro(title: "设置开发环境") {
+        在学习如何编写 Swift 服务器端应用之前，请确保你已准备好合适的工具和示例代码。
+    }
+    
+    @Section(title: "检查已安装的工具") {
+        @ContentAndMedia {
+            开始本教程前，你需要安装兼容版本的 Swift、Git 和 Docker Compose。
+
+            按照下面的步骤检查已安装的软件，必要时将其更新或安装到最新版本。 
+        }
+        
+        @Steps {
+            @Step {
+                **运行** `% swift --version` 
+
+                确认你安装了 Swift 6.3 或更高版本。如果没有，请立即升级。Swift 的安装说明见 [swift.org/install](http://swift.org/install)。
+
+                @Code(name: "Terminal", file: "0-bash.0.txt")
+            }
+
+            @Step {
+                **运行** `% git --version`
+                
+                你将使用 `% git clone` 克隆本教程配套的仓库。`git` 的安装说明见[这里](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)。
+
+                @Code(name: "Terminal", file: "0-bash.1.txt")
+            }
+
+            @Step {
+                **运行** `% docker compose version`
+                
+                本教程需要你运行符合 [Compose 规范](https://www.compose-spec.io)的容器。Docker Desktop 的安装步骤见[这里](https://docs.docker.com/desktop/)。
+
+                @Code(name: "Terminal", file: "0-bash.2.txt")
+            }
+        }
+    }
+
+    @Section(title: "克隆并构建教程仓库") {
+        @ContentAndMedia {            
+            为了简化本教程中的示例，我们创建了一个示例仓库。要完成环境设置，你需要克隆并构建这个仓库。
+        }
+
+        @Steps {
+            @Step {
+                **运行** `% git clone`
+
+                使用右侧提供的 URL 克隆教程仓库。
+
+                @Code(name: "Terminal", file: "0-bash.2.0.txt")
+            }
+
+            @Step {
+                **运行** `% cd swift-server-todos-tutorial`
+                
+                进入克隆下来的目录。
+
+                @Code(name: "Terminal", file: "0-bash.2.1.txt")
+            }
+
+            @Step {
+                **运行** `% swift build --product SwiftServerTodos`
+                
+                `swift build --product` 借助 Swift 包管理器获取所有依赖，并为你指定的产品构建可执行二进制文件。这可能需要一两分钟。
+
+                @Code(name: "Terminal", file: "0-bash.2.2.txt")
+            }
+
+            @Step {
+                **运行** `% swift build --product SwiftServerTodos --show-bin-path`
+                
+                --show-bin-path 开关会返回 swift build 所生成的二进制文件的路径。
+
+                @Code(name: "Terminal", file: "0-bash.2.3.txt")
+            }
+
+            @Step {
+                **运行** `% ls .build/debug/SwiftServerTodos`
+                
+                这一步确认可执行二进制文件已经构建完成，你可以开始本教程了！
+
+                @Code(name: "Terminal", file: "0-bash.2.4.txt")
+            }
+        }
+}

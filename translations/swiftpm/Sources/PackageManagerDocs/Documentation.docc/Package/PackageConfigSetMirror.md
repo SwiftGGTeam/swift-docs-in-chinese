@@ -6,6 +6,8 @@
 
 为依赖设置镜像。
 
+## 概述
+
 ```
 package config set-mirror [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

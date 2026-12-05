@@ -7,6 +7,8 @@
 
 重置当前应用于指定 Swift SDK 和目标三元组的配置属性。如果没有指定具体属性，则重置该 Swift SDK 的所有属性。
 
+## 概述
+
 ```
 sdk configuration reset [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

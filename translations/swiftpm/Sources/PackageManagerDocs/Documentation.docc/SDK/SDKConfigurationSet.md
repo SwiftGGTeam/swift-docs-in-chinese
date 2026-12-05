@@ -7,6 +7,8 @@
 
 为已安装的 Swift SDK 设置配置选项。
 
+## 概述
+
 ```
 sdk configuration set [--package-path=<package-path>]
   [--cache-path=<cache-path>] [--config-path=<config-path>]

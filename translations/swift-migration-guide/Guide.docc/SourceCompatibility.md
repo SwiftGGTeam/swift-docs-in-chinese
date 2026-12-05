@@ -6,7 +6,7 @@ Swift 6 包含了一些可能影响源码兼容性的演进提案。在 Swift 5 
 
 > Note: 关于上一个版本的迁移指南，请参阅[迁移到 Swift 5][swift5]。
 
-[swift5]: https://www.swift.org/migration-guide-swift5/
+[swift5]: https://swift.swiftgg.team/migration-guide-swift5/
 
 ## 处理未来的枚举成员
 

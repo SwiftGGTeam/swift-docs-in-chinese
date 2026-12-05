@@ -75,6 +75,94 @@
 | retroactive conformance | 追溯遵循 | |
 | fix-it | 修复建议 | |
 
+## API 设计指南
+
+| 英文 | 中文 | 说明 |
+| --- | --- | --- |
+| argument / argument label | 实参 / 实参标签 | |
+| parameter | 参数 | |
+| free function | 自由函数 | |
+| base name | 基本名称 | |
+| mutating / nonmutating | 可变 / 非可变 | |
+| overload set | 重载集合 | |
+| term of art | 专业术语 | |
+
+## DocC
+
+| 英文 | 中文 | 说明 |
+| --- | --- | --- |
+| documentation catalog | 文档目录 | |
+| table of contents (page) | 目录页面 | |
+| directive | 指令 | |
+| symbol / symbol link | 符号 / 符号链接 | |
+| abstract | 摘要 | |
+| landing page | 着陆页 | |
+| article | 文章 | |
+| documentation extension file | 文档扩展文件 | |
+| topic group | 主题组 | |
+| aside | 旁注 | |
+| code listing | 代码清单 | |
+| snippet | 代码片段 | |
+| tutorial / section / step | 教程 / 小节 / 步骤 | |
+| chapter / volume | 章节 / 卷 | |
+| assessment | 评估 | |
+| documentation archive | 文档归档 | |
+| hosting base path | 托管基础路径 | |
+
+## 编译器与语言
+
+| 英文 | 中文 | 说明 |
+| --- | --- | --- |
+| attribute | 特性 | 与 TSPL 一致 |
+| existential type | 存在类型 | |
+| metatype | 元类型 | |
+| opaque type | 不透明类型 | |
+| primary associated type | 主关联类型 | |
+| witness table | 见证表 | |
+| mangling | 修饰（mangling） | |
+| specialization / monomorphization | 特化 / 单态化 | |
+| type erasure | 类型擦除 | |
+| diagnostic group | 诊断组 | |
+| isolated conformance | 隔离遵循 | |
+| complete concurrency checking | 完整并发检查 | |
+| backtrace / backtracer | 回溯 / 回溯器 | |
+| symbolication | 符号化 | |
+| stack frame / frame pointer | 栈帧 / 帧指针 | |
+
+## Testing
+
+| 英文 | 中文 | 说明 |
+| --- | --- | --- |
+| test suite / test function / test case | 测试套件 / 测试函数 / 测试用例 | |
+| parameterized test | 参数化测试 | |
+| expectation | 预期 | |
+| issue / known issue | 问题 / 已知问题 | |
+| exit test | 退出测试 | |
+| attachment / tag | 附件 / 标签 | |
+| trait | trait | 不译 |
+
+## 平台与工具
+
+| 英文 | 中文 | 说明 |
+| --- | --- | --- |
+| Embedded Swift | 嵌入式 Swift | |
+| baremetal | 裸机 | |
+| microcontroller / board | 微控制器 / 开发板 | |
+| firmware / flash | 固件 / 烧录 | |
+| peripheral / register / pin | 外设 / 寄存器 / 引脚 | |
+| linker script / vector table | 链接器脚本 / 向量表 | |
+| host / guest（Wasm） | 宿主 / 客体 | |
+| container image | 容器镜像 | |
+| snapshot / nightly snapshot | 快照 / 每日快照 | |
+| subcommand / flag | 子命令 / 标志 | |
+| workspace / command palette | 工作区 / 命令面板 | |
+| launch configuration | 启动配置 | |
+| code coverage | 代码覆盖率 | |
+| wrapper / binding（swift-java） | 包装 / 绑定 | |
+| Java constructor | 构造函数 | 与 Swift 的「构造器」区分 |
+| classpath / thunk / arena | 不译 | |
+| observability / telemetry / trace / metrics | 可观测性 / 遥测 / 追踪 / 指标 | |
+
 ## DocC 特殊标题
 
 `## Topics`、`## See Also` 是 DocC 的保留标题，保持英文；`## Overview` 译作「概述」，命令页的 `## Usage` 译作「用法」。
